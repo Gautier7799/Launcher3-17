@@ -32,6 +32,16 @@ jobs:
           distribution: temurin
           java-version: "21"
 
+      - name: Cache Gradle dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties', 'gradle/libs.versions.toml') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-
+
       - name: Inspect Android SDK and AOSP prerequisites
         working-directory: android/packages/apps/Launcher3
         shell: bash
