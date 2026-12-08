@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - build/baseline-apk
+      - build/standalone-gradle-fix
   workflow_dispatch:
 
 permissions:
