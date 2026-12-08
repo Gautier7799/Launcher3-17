@@ -43,9 +43,21 @@ The file name is derived from the checkout directory name (for example
 ### Emulator smoke test
 
 `.github/workflows/baseline-apk.yml` builds the APK and runs an API 37 emulator smoke test. The
-test installs the APK, sets it as the Home activity, launches it, and fails when logcat contains a
-`com.android.launcher3` fatal exception. The preinstalled launcher is disabled first because its
-taskbar sampling listener aborts SurfaceFlinger on the headless runner.
+test installs the APK, sets it as the Home activity, launches it, opens the launcher settings, and
+opens the widget picker. It fails when logcat contains a `com.android.launcher3` fatal exception.
+The preinstalled launcher is disabled first because its taskbar sampling listener aborts
+SurfaceFlinger on the headless runner.
+
+The widget picker is guarded by a signature permission, so the shell cannot start it directly.
+The debug build adds `WidgetPickerLauncherActivity` under `src/debug`; it starts the same
+`ACTION_PICK` intent from inside the launcher process for the smoke test.
+
+### Widget taps and deep links
+
+Android widgets do not have an iOS-style `widgetURL`. The app that provides a widget attaches a
+`PendingIntent` to each clickable view with `RemoteViews.setOnClickPendingIntent()`. That intent
+can open a deep link (`ACTION_VIEW` with a `Uri`), an explicit activity, or a broadcast. Launcher3
+hosts the widget and forwards touch events; the provider's `PendingIntent` decides what opens.
 
 ### Scope
 

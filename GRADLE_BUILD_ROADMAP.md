@@ -45,11 +45,15 @@ Delivered on `build/standalone-gradle-fix`:
 - KSP metadata generation is not wired yet, so both AppFunction services are removed from the
   merged manifest of the standalone product. `LauncherApplication` keeps the real provider API.
 - `aospWithoutQuickstepDebug` builds in a plain GitHub Actions checkout.
-- An API 37 emulator smoke job installs the APK, sets it as Home, launches it, and fails when
-  logcat contains a `com.android.launcher3` fatal exception. The job passes on the
-  `google_apis` image with hidden-API enforcement relaxed and the preinstalled Nexus Launcher
-  disabled, because that launcher's taskbar sampling listener aborts SurfaceFlinger.
+- An API 37 emulator smoke job installs the APK, sets it as Home, launches it, opens the launcher
+  settings, opens the widget picker, and fails when logcat contains a `com.android.launcher3` fatal
+  exception. The job passes on the `google_apis` image with hidden-API enforcement relaxed and the
+  preinstalled Nexus Launcher disabled, because that launcher's taskbar sampling listener aborts
+  SurfaceFlinger.
 - The launcher starts, loads the workspace and stays resumed on the emulator.
+- The settings activity and the widget picker open without a fatal exception. The picker crash was
+  a duplicate `androidx.compose.material3.MotionScheme` shim that shadowed Material3 1.4.0's
+  internal class; the shim is removed and the picker uses the real Material3 implementation.
 - Platform flag classes that are not on a normal app's boot classpath are packaged as standalone
   stubs with every flag disabled: `android.security.Flags`, `android.appwidget.flags.Flags`,
   `android.multiuser.Flags`, `com.android.providers.media.flags.Flags`,
@@ -63,10 +67,12 @@ Open:
 - `AarMetadata` checks are still disabled. The pinned AppFunctions artifacts declare
   `minCompileSdk 37` and AGP 9.1+, while the branch uses AGP 8.13.2.
 - Remaining AndroidX compatibility shims in `SharedLibWrapper/src/main/kotlin`
-  (`androidx.compose.*`) are documented adapters for APIs that are not public in the consumed
-  artifacts. They are not on the startup path.
-- The smoke test covers cold start and workspace load only. All Apps launch, shortcut creation,
-  widget binding and rotation are still manual checks (Phase 1 acceptance criteria).
+  (`androidx.compose.*`) are limited to APIs that are internal or missing in the consumed
+  artifacts: the expressive annotation, `LocalResources`, `PaddingValues.plus` and
+  `hideFromAccessibility`. They no longer replace a class that the Compose runtime itself uses.
+- The smoke test covers cold start, workspace load, launcher settings and opening the widget
+  picker. All Apps launch, shortcut creation, widget binding and rotation are still manual checks
+  (Phase 1 acceptance criteria).
 - Quickstep and Go remain out of scope (Phases 2 and 3).
 
 ## Phase 1: Produce a standalone Launcher3 APK
@@ -106,7 +112,9 @@ Open:
 - [ ] Put unavoidable compatibility code in a Launcher3-owned package.
 - [ ] Replace the placeholder `SvgPathParser.parseFeatures()` and `RoundedPolygon(features)`
       implementation with behavior that preserves the source path and icon shape.
-- [ ] Replace placeholder Material 3 motion and typography behavior with the intended APIs or a
+- [x] Use the real Material 3 `MotionScheme`; the widget picker no longer shadows
+      `androidx.compose.material3.MotionScheme` with a local interface.
+- [ ] Replace the remaining typography and expressive-annotation shims with the intended APIs or a
       documented Launcher3 compatibility layer.
 - [ ] Remove `SharedLibWrapper/src/main/kotlin` from the WidgetPicker source directories; consume
       it only through the `:SharedLibWrapper` project dependency.
@@ -139,6 +147,8 @@ Open:
 - [ ] It can be selected as the default Home application and completes a basic smoke test:
   - [x] cold start;
   - [x] workspace load;
+  - [x] launcher settings open;
+  - [x] widget picker opens;
   - [ ] All Apps open and launch;
   - [ ] shortcut creation;
   - [ ] widget bind flow;
