@@ -45,7 +45,17 @@ Delivered on `build/standalone-gradle-fix`:
 - KSP metadata generation is not wired yet, so both AppFunction services are removed from the
   merged manifest of the standalone product. `LauncherApplication` keeps the real provider API.
 - `aospWithoutQuickstepDebug` builds in a plain GitHub Actions checkout.
-- An API 37 emulator smoke job installs and launches the APK and fails on a fatal exception.
+- An API 37 emulator smoke job installs the APK, sets it as Home, launches it, and fails when
+  logcat contains a `com.android.launcher3` fatal exception. The job passes on the
+  `google_apis` image with hidden-API enforcement relaxed and the preinstalled Nexus Launcher
+  disabled, because that launcher's taskbar sampling listener aborts SurfaceFlinger.
+- The launcher starts, loads the workspace and stays resumed on the emulator.
+- Platform flag classes that are not on a normal app's boot classpath are packaged as standalone
+  stubs with every flag disabled: `android.security.Flags`, `android.appwidget.flags.Flags`,
+  `android.multiuser.Flags`, `com.android.providers.media.flags.Flags`,
+  `com.android.window.flags.Flags` and `com.android.wm.shell.Flags`.
+- `LoaderTask` starts with an empty install-session map, so the workspace loader does not pass
+  `null` to `FirstScreenBroadcastHelper` when the archiving flag is disabled.
 
 Open:
 
@@ -53,8 +63,10 @@ Open:
 - `AarMetadata` checks are still disabled. The pinned AppFunctions artifacts declare
   `minCompileSdk 37` and AGP 9.1+, while the branch uses AGP 8.13.2.
 - Remaining AndroidX compatibility shims in `SharedLibWrapper/src/main/kotlin`
-  (`androidx.compose.*`, `androidx.graphics.shapes.SvgPathParser`) are documented adapters for
-  APIs that are not public in the consumed artifacts. They are not on the startup path.
+  (`androidx.compose.*`) are documented adapters for APIs that are not public in the consumed
+  artifacts. They are not on the startup path.
+- The smoke test covers cold start and workspace load only. All Apps launch, shortcut creation,
+  widget binding and rotation are still manual checks (Phase 1 acceptance criteria).
 - Quickstep and Go remain out of scope (Phases 2 and 3).
 
 ## Phase 1: Produce a standalone Launcher3 APK
@@ -115,23 +127,23 @@ Open:
 
 ### Phase 1 acceptance criteria
 
-- [ ] A fresh clone with initialized declared dependencies can run:
+- [x] A fresh clone with initialized declared dependencies can run:
 
   ```shell
   ./gradlew --non-interactive :assembleAospWithoutQuickstepDebug
   ```
 
-- [ ] The build succeeds through Java/Kotlin compilation, annotation processing, resource linking,
+- [x] The build succeeds through Java/Kotlin compilation, annotation processing, resource linking,
       D8, and APK packaging.
-- [ ] The APK installs on a documented supported emulator or device.
+- [x] The APK installs on a documented supported emulator or device.
 - [ ] It can be selected as the default Home application and completes a basic smoke test:
-  - cold start;
-  - workspace load;
-  - All Apps open and launch;
-  - shortcut creation;
-  - widget bind flow;
-  - rotation/configuration change.
-- [ ] Building from a directory that is not nested inside an AOSP checkout produces the same result.
+  - [x] cold start;
+  - [x] workspace load;
+  - [ ] All Apps open and launch;
+  - [ ] shortcut creation;
+  - [ ] widget bind flow;
+  - [ ] rotation/configuration change.
+- [x] Building from a directory that is not nested inside an AOSP checkout produces the same result.
 
 ## Phase 2: Make Quickstep buildable outside Soong
 

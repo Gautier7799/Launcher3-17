@@ -40,6 +40,13 @@ build/outputs/apk/aospWithoutQuickstep/debug/*.apk
 The file name is derived from the checkout directory name (for example
 `Launcher3-aosp-withoutQuickstep-debug.apk` in CI).
 
+### Emulator smoke test
+
+`.github/workflows/baseline-apk.yml` builds the APK and runs an API 37 emulator smoke test. The
+test installs the APK, sets it as the Home activity, launches it, and fails when logcat contains a
+`com.android.launcher3` fatal exception. The preinstalled launcher is disabled first because its
+taskbar sampling listener aborts SurfaceFlinger on the headless runner.
+
 ### Scope
 
 - `minSdk` and `targetSdk` are both **37**. The source uses Android 17 APIs and is not expected to
@@ -49,5 +56,7 @@ The file name is derived from the checkout directory name (for example
   [GRADLE_BUILD_ROADMAP.md](GRADLE_BUILD_ROADMAP.md).
 - AppFunctions metadata is not generated for this product. The AndroidX AppFunctions runtime is on
   the classpath, but the AppFunction services are removed from the merged manifest.
+- Platform flag classes that are not on a normal app's boot classpath are packaged as standalone
+  `Flags` classes with every flag disabled.
 - SystemUI plugin, stats-log and bubble shims remain compile-only adapters. They are documented in
   [GRADLE_BUILD_ROADMAP.md](GRADLE_BUILD_ROADMAP.md).
