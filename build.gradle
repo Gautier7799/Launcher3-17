@@ -26,6 +26,9 @@ android {
         versionName "1.0"
         buildConfigField "boolean", "WIDGETS_ENABLED", "true"
         buildConfigField "boolean", "IS_STUDIO_BUILD", "false"
+        buildConfigField "boolean", "IS_DEBUG_DEVICE", "false"
+        buildConfigField "boolean", "NOTIFICATION_DOTS_ENABLED", "true"
+        buildConfigField "boolean", "QSB_ON_FIRST_SCREEN", "true"
     }
 
     buildFeatures {
@@ -173,6 +176,7 @@ allprojects {
         tasks.withType(KotlinCompile).configureEach {
             compilerOptions {
                 jvmTarget.set(JvmTarget.JVM_21)
+                freeCompilerArgs.add("-Xjvm-default=all")
             }
         }
     }
