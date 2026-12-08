@@ -231,6 +231,31 @@ jobs:
             exit 1
           fi
 
+      - name: Capture Material You screenshots
+        continue-on-error: true
+        run: |
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+
+          adb shell am start -W -n com.android.launcher3/.settings.SettingsActivity || true
+          sleep 5
+          adb exec-out screencap -p > settings.png
+
+          # Write the dock preference directly: the emulator has no reliable
+          # way to tap a switch by text without a UI automation dependency.
+          cat > prefs.xml <<'EOF'
+          <?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+          <map>
+              <boolean name="pref_ios_dock" value="true" />
+          </map>
+          EOF
+          adb push prefs.xml /data/local/tmp/prefs.xml
+          adb shell am force-stop com.android.launcher3 || true
+          adb shell run-as com.android.launcher3 sh -c \
+            'mkdir -p shared_prefs && cat /data/local/tmp/prefs.xml > shared_prefs/com.android.launcher3.prefs.xml' || true
+          adb shell am start -W -n com.android.launcher3/.Launcher || true
+          sleep 8
+          adb exec-out screencap -p > launcher-dock.png
+
       - name: Upload emulator logs
         if: always()
         uses: actions/upload-artifact@v4
@@ -244,6 +269,8 @@ jobs:
             settings-activities.txt
             widget-logcat.txt
             widget-activities.txt
+            settings.png
+            launcher-dock.png
             ${{ runner.temp }}/emulator.log
           if-no-files-found: warn
           retention-days: 14
