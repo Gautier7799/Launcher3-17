@@ -95,33 +95,57 @@ jobs:
             | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+          sudo chmod 666 /dev/kvm
           ls -l /dev/kvm
 
       - name: Install emulator and Android 17 system image
         run: |
+          export PATH="$ANDROID_HOME/emulator:$PATH"
           SDKMANAGER="$(ls "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | head -n1)"
           AVDMANAGER="$(ls "$ANDROID_HOME"/cmdline-tools/*/bin/avdmanager | head -n1)"
           yes | "$SDKMANAGER" --licenses >/dev/null || true
           "$SDKMANAGER" --install "platform-tools" "emulator" \
             "system-images;android-37.0;google_apis;x86_64"
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
           echo "no" | "$AVDMANAGER" create avd -n launcher-test \
-            -k "system-images;android-37.0;google_apis;x86_64" -d pixel_6 --force
+            -k "system-images;android-37.0;google_apis;x86_64" -d pixel_6 \
+            --path "$ANDROID_AVD_HOME/launcher-test.avd" --force
+          find "$ANDROID_AVD_HOME" -maxdepth 2 -print
+          emulator -list-avds
 
       - name: Boot emulator
+        timeout-minutes: 20
         run: |
           export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/avd"
+          emulator -list-avds
+          emulator -accel-check || true
           nohup emulator -avd launcher-test -no-window -no-audio -no-boot-anim \
-            -gpu swiftshader_indirect -no-snapshot -accel on \
+            -gpu swiftshader_indirect -no-snapshot -no-metrics -wipe-data \
+            -memory 4096 -cores 4 -accel on \
             > "$RUNNER_TEMP/emulator.log" 2>&1 &
-          adb wait-for-device
-          timeout 900 bash -c \
-            'until [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d "\r")" = "1" ]; do sleep 5; done'
+          if ! timeout 300 adb wait-for-device; then
+            echo "Emulator did not register with adb"
+            adb devices
+            tail -100 "$RUNNER_TEMP/emulator.log"
+            exit 1
+          fi
+          if ! timeout 900 bash -c \
+            'until [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d "\r")" = "1" ]; do sleep 5; done'; then
+            echo "Emulator did not finish booting"
+            adb devices
+            tail -100 "$RUNNER_TEMP/emulator.log"
+            exit 1
+          fi
           adb shell input keyevent 82 || true
 
       - name: Install, launch and capture logcat
         run: |
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
-          adb install -r apk/*.apk
+          adb shell pm list packages | grep launcher3 || true
+          adb shell pm uninstall --user 0 com.android.launcher3 || true
+          adb install -r -t apk/*.apk
           adb logcat -c
           adb shell cmd package set-home-activity com.android.launcher3/.Launcher || true
           adb shell am start -W -n com.android.launcher3/.Launcher || true
@@ -130,9 +154,10 @@ jobs:
           adb shell dumpsys activity activities > activities.txt || true
           adb logcat -d > logcat.txt
           echo "Launcher pid: $(cat pid.txt)"
-          if grep -q "FATAL EXCEPTION" logcat.txt; then
+          grep -E "mResumedActivity|topResumedActivity" activities.txt || true
+          if grep -q "Process: com.android.launcher3" logcat.txt; then
             echo "Launcher crashed on launch"
-            grep -n "FATAL EXCEPTION" -A 80 logcat.txt
+            grep -n "Process: com.android.launcher3" -B 5 -A 80 logcat.txt
             exit 1
           fi
           test -s pid.txt
