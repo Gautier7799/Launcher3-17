@@ -177,6 +177,44 @@ jobs:
           fi
           test -s pid.txt
 
+      - name: Open settings and widget picker
+        run: |
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+
+          adb logcat -c
+          adb shell am start -W -n com.android.launcher3/.settings.SettingsActivity || true
+          sleep 8
+          adb shell dumpsys activity activities > settings-activities.txt || true
+          adb logcat -d > settings-logcat.txt
+          if grep -q "Process: com.android.launcher3" settings-logcat.txt; then
+            echo "Launcher crashed opening settings"
+            grep -n "Process: com.android.launcher3" -B 5 -A 120 settings-logcat.txt
+            exit 1
+          fi
+          if ! grep -q "SettingsActivity" settings-activities.txt; then
+            echo "Settings activity did not open"
+            exit 1
+          fi
+
+          adb shell input keyevent KEYCODE_BACK || true
+          sleep 2
+          adb logcat -c
+          adb shell run-as com.android.launcher3 am start -W \
+            -a android.intent.action.PICK -p com.android.launcher3 || true
+          sleep 8
+          adb shell dumpsys activity activities > widget-activities.txt || true
+          adb logcat -d > widget-logcat.txt
+          if grep -q "Process: com.android.launcher3" widget-logcat.txt; then
+            echo "Launcher crashed opening the widget picker"
+            grep -n "Process: com.android.launcher3" -B 5 -A 120 widget-logcat.txt
+            exit 1
+          fi
+          if ! grep -q "WidgetPickerActivity" widget-activities.txt; then
+            echo "Widget picker activity did not open"
+            cat widget-activities.txt
+            exit 1
+          fi
+
       - name: Upload emulator logs
         if: always()
         uses: actions/upload-artifact@v4
@@ -186,6 +224,10 @@ jobs:
             logcat.txt
             pid.txt
             activities.txt
+            settings-logcat.txt
+            settings-activities.txt
+            widget-logcat.txt
+            widget-activities.txt
             ${{ runner.temp }}/emulator.log
           if-no-files-found: warn
           retention-days: 14
