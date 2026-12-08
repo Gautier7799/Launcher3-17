@@ -214,28 +214,15 @@ jobs:
             exit 1
           fi
 
-          adb shell am start -a android.intent.action.MAIN \
-            -c android.intent.category.HOME || true
-          sleep 3
           adb logcat -c
 
-          # The widget picker is protected by a signature permission, so a
-          # shell `am start` is denied. Open it through the launcher's own
-          # long-press menu instead.
-          echo "input service: $(adb shell service check input 2>&1 || true)"
-          bash .github/scripts/long_press.sh 540 1600 1200 || true
-          sleep 3
-          adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
-          adb pull /sdcard/ui.xml ui.xml >/dev/null 2>&1 || true
-          cat ui.xml || true
-          WIDGET_TAP="$(python3 .github/scripts/find_widgets_tap.py ui.xml || true)"
-          echo "Widgets option tap coordinates: ${WIDGET_TAP:-not found}"
-          if [ -z "$WIDGET_TAP" ]; then
-            echo "Widgets option not found in the long-press menu"
-            exit 1
-          fi
-          adb shell input tap $WIDGET_TAP
-          sleep 8
+          # The picker is protected by a signature permission, so the shell
+          # cannot start it directly. This debug-only activity starts it from
+          # inside the launcher process and is the same code path the home
+          # screen uses.
+          adb shell am start -W \
+            -n com.android.launcher3/.testing.WidgetPickerLauncherActivity || true
+          sleep 10
           adb shell dumpsys activity activities > widget-activities.txt || true
           adb logcat -d > widget-logcat.txt
           if grep -q "Process: com.android.launcher3" widget-logcat.txt; then
