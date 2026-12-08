@@ -105,11 +105,11 @@ jobs:
           AVDMANAGER="$(ls "$ANDROID_HOME"/cmdline-tools/*/bin/avdmanager | head -n1)"
           yes | "$SDKMANAGER" --licenses >/dev/null || true
           "$SDKMANAGER" --install "platform-tools" "emulator" \
-            "system-images;android-37.0;aosp_atd;x86_64"
+            "system-images;android-37.0;google_apis;x86_64"
           export ANDROID_AVD_HOME="$RUNNER_TEMP/avd"
           mkdir -p "$ANDROID_AVD_HOME"
           echo "no" | "$AVDMANAGER" create avd -n launcher-test \
-            -k "system-images;android-37.0;aosp_atd;x86_64" -d pixel_6 \
+            -k "system-images;android-37.0;google_apis;x86_64" -d pixel_6 \
             --path "$ANDROID_AVD_HOME/launcher-test.avd" --force
           find "$ANDROID_AVD_HOME" -maxdepth 2 -print
           emulator -list-avds
@@ -132,6 +132,13 @@ jobs:
             tail -100 "$RUNNER_TEMP/emulator.log"
             exit 1
           fi
+          # The preinstalled Nexus Launcher registers a taskbar region-sampling
+          # listener that aborts SurfaceFlinger on this image. Disable it before
+          # it can start, and turn off adaptive brightness.
+          timeout 120 bash -c \
+            'until adb shell pm disable-user --user 0 com.google.android.apps.nexuslauncher 2>/dev/null | grep -q disabled; do sleep 2; done' || true
+          adb shell settings put system screen_brightness_mode 0 || true
+          adb shell settings put secure adaptive_brightness 0 || true
           if ! timeout 900 bash -c \
             'until [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d "\r")" = "1" ]; do sleep 5; done'; then
             echo "Emulator did not finish booting"
@@ -140,6 +147,9 @@ jobs:
             exit 1
           fi
           adb shell input keyevent 82 || true
+          adb shell pm disable-user --user 0 com.google.android.apps.nexuslauncher || true
+          adb shell settings put system screen_brightness_mode 0 || true
+          adb shell settings put secure adaptive_brightness 0 || true
 
       - name: Install, launch and capture logcat
         run: |
@@ -151,6 +161,7 @@ jobs:
           adb shell settings put global hidden_api_policy 0 || true
           adb shell settings put global hidden_api_policy_pre_p_apps 0 || true
           adb shell settings put global hidden_api_policy_p_apps 0 || true
+          adb shell pm disable-user --user 0 com.google.android.apps.nexuslauncher || true
           adb shell cmd package set-home-activity com.android.launcher3/.Launcher || true
           adb shell am start -W -n com.android.launcher3/.Launcher || true
           sleep 20
