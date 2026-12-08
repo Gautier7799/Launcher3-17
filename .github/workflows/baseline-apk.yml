@@ -148,6 +148,9 @@ jobs:
           adb shell pm uninstall --user 0 com.android.launcher3 || true
           adb install -r -t apk/*.apk
           adb logcat -c
+          adb shell settings put global hidden_api_policy 0 || true
+          adb shell settings put global hidden_api_policy_pre_p_apps 0 || true
+          adb shell settings put global hidden_api_policy_p_apps 0 || true
           adb shell cmd package set-home-activity com.android.launcher3/.Launcher || true
           adb shell am start -W -n com.android.launcher3/.Launcher || true
           sleep 20
