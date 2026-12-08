@@ -215,7 +215,7 @@ public class SettingsActivity extends FragmentActivity
             PreferenceScreen screen = getPreferenceScreen();
             for (int i = screen.getPreferenceCount() - 1; i >= 0; i--) {
                 Preference preference = screen.getPreference(i);
-                if (!initPreference(preference)) {
+                if (!initPreferenceTree(preference)) {
                     screen.removePreference(preference);
                 }
             }
@@ -303,9 +303,28 @@ public class SettingsActivity extends FragmentActivity
          * Initializes a preference. This is called for every preference. Returning false here
          * will remove that preference from the list.
          */
+        private boolean initPreferenceTree(Preference preference) {
+            if (!initPreference(preference)) {
+                return false;
+            }
+            if (preference instanceof PreferenceGroup group) {
+                for (int i = group.getPreferenceCount() - 1; i >= 0; i--) {
+                    Preference child = group.getPreference(i);
+                    if (!initPreferenceTree(child)) {
+                        group.removePreference(child);
+                    }
+                }
+            }
+            return true;
+        }
+
         protected boolean initPreference(Preference preference) {
             LauncherDisplayInfo info = DisplayController.INSTANCE.get(getContext()).getInfo();
-            switch (preference.getKey()) {
+            String key = preference.getKey();
+            if (key == null) {
+                return true;
+            }
+            switch (key) {
                 case NOTIFICATION_DOTS_PREFERENCE_KEY:
                     return BuildConfig.NOTIFICATION_DOTS_ENABLED;
                 case DEVELOPER_OPTIONS_KEY:
