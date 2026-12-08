@@ -83,6 +83,11 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
+      - name: Checkout workflow scripts
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/scripts
+
       - name: Download baseline APK
         uses: actions/download-artifact@v4
         with:
@@ -210,7 +215,7 @@ jobs:
           adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
           adb pull /sdcard/ui.xml ui.xml >/dev/null 2>&1 || true
           cat ui.xml || true
-          WIDGET_TAP="$(python3 .github/scripts/find_widgets_tap.py ui.xml)"
+          WIDGET_TAP="$(python3 .github/scripts/find_widgets_tap.py ui.xml || true)"
           echo "Widgets option tap coordinates: ${WIDGET_TAP:-not found}"
           if [ -z "$WIDGET_TAP" ]; then
             echo "Widgets option not found in the long-press menu"
