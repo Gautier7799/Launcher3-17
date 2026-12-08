@@ -77,6 +77,13 @@ android {
         }
     }
 
+    // Keep debug APKs small enough to download and install on emulators.
+    packagingOptions {
+        dex {
+            useLegacyPackaging = true
+        }
+    }
+
     // Disable release builds for now
     android.variantFilter { variant ->
         if (variant.buildType.name.endsWith('release')) {

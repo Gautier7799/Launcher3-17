@@ -123,7 +123,7 @@ jobs:
           emulator -accel-check || true
           nohup emulator -avd launcher-test -no-window -no-audio -no-boot-anim \
             -gpu swiftshader_indirect -no-snapshot -no-metrics -wipe-data \
-            -memory 4096 -cores 4 -accel on \
+            -memory 4096 -cores 4 -partition-size 4096 -accel on \
             > "$RUNNER_TEMP/emulator.log" 2>&1 &
           if ! timeout 300 adb wait-for-device; then
             echo "Emulator did not register with adb"
