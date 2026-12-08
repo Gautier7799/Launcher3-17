@@ -179,6 +179,15 @@ allprojects {
                 freeCompilerArgs.add("-Xjvm-default=all")
             }
         }
+
+        tasks.withType(JavaCompile).configureEach {
+            doFirst {
+                // The Android 17 sources need the API 37 platform classes, including
+                // java.lang.runtime.SwitchBootstraps, which the API 35 SDK jar lacks.
+                options.bootstrapClasspath =
+                        files("${rootDir}/aosp-android-jar/android-37/android.jar")
+            }
+        }
     }
 
     plugins.withId('com.google.protobuf') {
