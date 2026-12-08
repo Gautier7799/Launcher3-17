@@ -30,6 +30,33 @@ runtime requirements:
 The first milestone is `aospWithoutQuickstepDebug`. Quickstep and Go must not block delivery of
 that milestone.
 
+## Status (2026-12-08)
+
+Delivered on `build/standalone-gradle-fix`:
+
+- SDK levels are aligned to Android 17: `compileSdkVersion "android-37.0"`, `minSdk 37`,
+  `targetSdk 37`.
+- MSDL is built from the pinned `systemui/msdllib` source as the `:MSDL` Gradle module. The
+  placeholder MSDL stubs in `SharedLibWrapper` are removed.
+- AppFunctions uses the real `androidx.appfunctions:appfunctions` and
+  `androidx.appfunctions:appfunctions-service` artifacts. Their API matches the Android 17 source
+  (`AppFunctionContext`, `AppFunctionConfiguration.Builder.addEnclosingClassFactory(Class,
+  Function0)`), and the placeholder classes in the `androidx.appfunctions` namespace are removed.
+- KSP metadata generation is not wired yet, so both AppFunction services are removed from the
+  merged manifest of the standalone product. `LauncherApplication` keeps the real provider API.
+- `aospWithoutQuickstepDebug` builds in a plain GitHub Actions checkout.
+- An API 37 emulator smoke job installs and launches the APK and fails on a fatal exception.
+
+Open:
+
+- The KSP AppFunctions processor and generated metadata (Phase 1 AppFunctions item 2).
+- `AarMetadata` checks are still disabled. The pinned AppFunctions artifacts declare
+  `minCompileSdk 37` and AGP 9.1+, while the branch uses AGP 8.13.2.
+- Remaining AndroidX compatibility shims in `SharedLibWrapper/src/main/kotlin`
+  (`androidx.compose.*`, `androidx.graphics.shapes.SvgPathParser`) are documented adapters for
+  APIs that are not public in the consumed artifacts. They are not on the startup path.
+- Quickstep and Go remain out of scope (Phases 2 and 3).
+
 ## Phase 1: Produce a standalone Launcher3 APK
 
 ### AppFunctions

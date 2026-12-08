@@ -38,6 +38,9 @@ project(':AnimationLib').projectDir = new File(rootDir, 'systemui/animationlib')
 include ':WidgetPicker'
 project(':WidgetPicker').projectDir = new File(rootDir, 'modules/widgetpicker')
 
+include ':MSDL'
+project(':MSDL').projectDir = new File(rootDir, 'modules/msdl')
+
 // TODO: handle these dummy projects.
 include ':SharedLibWrapper'
 include ':NexusLauncher:Flags'

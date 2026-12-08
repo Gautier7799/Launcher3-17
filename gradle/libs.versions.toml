@@ -11,6 +11,7 @@ androidx-constraintlayout = "2.2.0"
 androidx-fragment = "1.8.6"
 androidx-slice-view = "1.0.0"
 androidx-window = "1.3.0"
+androidx-appfunctions = "1.0.0-alpha09"
 material = "1.12.0"
 lottie = "6.6.2"
 protobuf = "4.29.3"
@@ -33,6 +34,8 @@ androidx-constraintlayout = { module = "androidx.constraintlayout:constraintlayo
 androidx-fragment = { module = "androidx.fragment:fragment", version.ref = "androidx-fragment" }
 androidx-slice-view = { module = "androidx.slice:slice-view", version.ref = "androidx-slice-view" }
 androidx-window = { module = "androidx.window:window", version.ref = "androidx-window" }
+androidx-appfunctions = { module = "androidx.appfunctions:appfunctions", version.ref = "androidx-appfunctions" }
+androidx-appfunctions-service = { module = "androidx.appfunctions:appfunctions-service", version.ref = "androidx-appfunctions" }
 androidx-compose-bom = { module = "androidx.compose:compose-bom", version.ref = "compose-bom" }
 androidx-compose-ui = { module = "androidx.compose.ui:ui" }
 androidx-compose-material3 = { module = "androidx.compose.material3:material3" }

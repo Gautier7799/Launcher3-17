@@ -19,6 +19,7 @@
 -->
 <manifest
     xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     package="com.android.launcher3">
     <uses-sdk android:targetSdkVersion="33" android:minSdkVersion="30"/>
     <!--
@@ -43,10 +44,13 @@
         android:restoreAnyVersion="true"
         android:supportsRtl="true" >
 
-        <!-- App Functions Metadata -->
-        <property
-            android:name="android.app.appfunctions.app_metadata"
-            android:resource="@xml/app_metadata" />
+        <!-- AppFunctions metadata generation is not part of the standalone product. -->
+        <service
+            android:name="androidx.appfunctions.service.ExtensionAppFunctionService"
+            tools:node="remove" />
+        <service
+            android:name="androidx.appfunctions.service.PlatformAppFunctionService"
+            tools:node="remove" />
 
         <!--
         Main launcher activity. When extending only change the name, and keep all the
@@ -92,15 +96,6 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
-
-        <service
-            android:name="androidx.appfunctions.service.ExtensionAppFunctionService"
-            android:permission="android.permission.BIND_APP_FUNCTION_SERVICE"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.app.appfunctions.AppFunctionService" />
-            </intent-filter>
-        </service>
 
     </application>
 </manifest>

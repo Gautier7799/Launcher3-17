@@ -70,8 +70,6 @@ android {
 
         withQuickstep {
             dimension "recents"
-
-            minSdkVersion 28
         }
 
         withoutQuickstep {
@@ -152,8 +150,8 @@ allprojects {
         android {
             compileSdkVersion "android-37.0"
             defaultConfig {
-                minSdk 26
-                targetSdk 35
+                minSdk 37
+                targetSdk 37
                 vectorDrawables.useSupportLibrary = true
             }
             sourceSets {
@@ -244,9 +242,13 @@ dependencies {
     implementation libs.androidx.lifecycle.viewmodel.compose
     implementation libs.androidx.graphics.shapes
 
+    implementation libs.androidx.appfunctions
+    implementation libs.androidx.appfunctions.service
+
     implementation project(':IconLoader')
     implementation project(':AnimationLib')
     implementation project(':WidgetPicker')
+    implementation project(':MSDL')
     implementation project(':SharedLibWrapper')
 
     // Recents lib dependency (Quickstep variant only).
