@@ -231,7 +231,7 @@ public class LoaderTask implements Runnable {
         mPmHelper = pmHelper;
         mSessionHelper = sessionHelper;
         mIconCache = iconCache;
-        mInstallingPkgsCached = null;
+        mInstallingPkgsCached = new HashMap<>();
         mFolderNameProviderFactory = folderNameProviderFactory;
         mRestoreEventLoggerProvider = restoreEventLoggerFactory;
         mExtraItemsProvider = extraItemsProvider;
