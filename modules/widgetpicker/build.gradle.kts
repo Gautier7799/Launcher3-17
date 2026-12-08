@@ -45,7 +45,7 @@ android {
     sourceSets {
         named("main") {
             java.srcDirs("src")
-            kotlin.srcDirs("src", "${rootDir}/SharedLibWrapper/src/main/kotlin")
+            kotlin.srcDirs("src")
             res.setSrcDirs(listOf("res"))
             manifest.srcFile("AndroidManifest.xml")
         }
