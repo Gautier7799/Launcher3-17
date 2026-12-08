@@ -210,22 +210,7 @@ jobs:
           adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
           adb pull /sdcard/ui.xml ui.xml >/dev/null 2>&1 || true
           cat ui.xml || true
-          WIDGET_TAP="$(python3 - <<'PY'
-import re
-try:
-    xml = open("ui.xml", encoding="utf-8", errors="ignore").read()
-except FileNotFoundError:
-    raise SystemExit
-for match in re.finditer(r"<node[^>]*>", xml):
-    node = match.group(0)
-    if 'text="Widgets"' in node:
-        bounds = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', node)
-        if bounds:
-            x1, y1, x2, y2 = map(int, bounds.groups())
-            print(f"{(x1 + x2) // 2} {(y1 + y2) // 2}")
-            break
-PY
-)"
+          WIDGET_TAP="$(python3 .github/scripts/find_widgets_tap.py ui.xml)"
           echo "Widgets option tap coordinates: ${WIDGET_TAP:-not found}"
           if [ -z "$WIDGET_TAP" ]; then
             echo "Widgets option not found in the long-press menu"
