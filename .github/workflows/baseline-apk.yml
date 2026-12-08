@@ -77,3 +77,75 @@ jobs:
           path: android/packages/apps/Launcher3/build/outputs/apk/aospWithoutQuickstep/debug/*.apk
           if-no-files-found: error
           retention-days: 14
+
+  emulator-smoke:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Download baseline APK
+        uses: actions/download-artifact@v4
+        with:
+          name: launcher3-baseline-aosp-without-quickstep
+          path: apk
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          ls -l /dev/kvm
+
+      - name: Install emulator and Android 17 system image
+        run: |
+          SDKMANAGER="$(ls "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | head -n1)"
+          AVDMANAGER="$(ls "$ANDROID_HOME"/cmdline-tools/*/bin/avdmanager | head -n1)"
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" --install "platform-tools" "emulator" \
+            "system-images;android-37.0;google_apis;x86_64"
+          echo "no" | "$AVDMANAGER" create avd -n launcher-test \
+            -k "system-images;android-37.0;google_apis;x86_64" -d pixel_6 --force
+
+      - name: Boot emulator
+        run: |
+          export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+          nohup emulator -avd launcher-test -no-window -no-audio -no-boot-anim \
+            -gpu swiftshader_indirect -no-snapshot -accel on \
+            > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          adb wait-for-device
+          timeout 900 bash -c \
+            'until [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d "\r")" = "1" ]; do sleep 5; done'
+          adb shell input keyevent 82 || true
+
+      - name: Install, launch and capture logcat
+        run: |
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          adb install -r apk/*.apk
+          adb logcat -c
+          adb shell cmd package set-home-activity com.android.launcher3/.Launcher || true
+          adb shell am start -W -n com.android.launcher3/.Launcher || true
+          sleep 20
+          adb shell pidof com.android.launcher3 > pid.txt || true
+          adb shell dumpsys activity activities > activities.txt || true
+          adb logcat -d > logcat.txt
+          echo "Launcher pid: $(cat pid.txt)"
+          if grep -q "FATAL EXCEPTION" logcat.txt; then
+            echo "Launcher crashed on launch"
+            grep -n "FATAL EXCEPTION" -A 80 logcat.txt
+            exit 1
+          fi
+          test -s pid.txt
+
+      - name: Upload emulator logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: launcher3-emulator-logcat
+          path: |
+            logcat.txt
+            pid.txt
+            activities.txt
+            ${{ runner.temp }}/emulator.log
+          if-no-files-found: warn
+          retention-days: 14
