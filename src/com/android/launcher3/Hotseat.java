@@ -25,7 +25,10 @@ import android.animation.AnimatorSet;
 import android.animation.ObjectAnimator;
 import android.animation.ValueAnimator;
 import android.content.Context;
+import android.content.res.Resources;
 import android.graphics.Rect;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.InsetDrawable;
 import android.util.AttributeSet;
 import android.view.Gravity;
 import android.view.MotionEvent;
@@ -98,6 +101,12 @@ public class Hotseat extends CellLayout implements Insettable {
     private final MultiPropertyFactory mIconsTranslationXFactory;
 
     private final View mQsb;
+
+    private final LauncherPrefChangeListener mPrefListener = key -> {
+        if (LauncherPrefs.IOS_DOCK.getSharedPrefKey().equals(key)) {
+            updateDockBackground();
+        }
+    };
 
     public Hotseat(Context context) {
         this(context, null);
@@ -197,6 +206,7 @@ public class Hotseat extends CellLayout implements Insettable {
         } else {
             setGridSize(dp.getHotseatProfile().getNumShownIcons(), 1);
         }
+        updateDockBackground();
     }
 
     /**
@@ -297,6 +307,43 @@ public class Hotseat extends CellLayout implements Insettable {
         setPadding(padding.left, padding.top + topOverlap, padding.right, padding.bottom);
         setLayoutParams(lp);
         InsettableFrameLayout.dispatchInsets(this, insets);
+        updateDockBackground();
+    }
+
+    @Override
+    protected void onAttachedToWindow() {
+        super.onAttachedToWindow();
+        LauncherPrefs.get(getContext()).addListener(mPrefListener, LauncherPrefs.IOS_DOCK);
+        updateDockBackground();
+    }
+
+    @Override
+    protected void onDetachedFromWindow() {
+        LauncherPrefs.get(getContext()).removeListener(mPrefListener, LauncherPrefs.IOS_DOCK);
+        super.onDetachedFromWindow();
+    }
+
+    private void updateDockBackground() {
+        ShortcutAndWidgetContainer icons = getShortcutsAndWidgets();
+        if (icons == null) {
+            return;
+        }
+        boolean enabled = LauncherPrefs.get(getContext()).get(LauncherPrefs.IOS_DOCK);
+        if (!enabled || mHasVerticalHotseat) {
+            icons.setBackground(null);
+            return;
+        }
+        Resources res = getResources();
+        int inset = res.getDimensionPixelSize(R.dimen.ios_dock_inset);
+        int topInset = inset + mActivity.getDeviceProfile().getHotseatProfile().getQsbHeight();
+        GradientDrawable shape = new GradientDrawable();
+        shape.setShape(GradientDrawable.RECTANGLE);
+        shape.setCornerRadius(res.getDimension(R.dimen.ios_dock_corner_radius));
+        shape.setColor(res.getColor(R.color.ios_dock_background, getContext().getTheme()));
+        shape.setStroke(
+                res.getDimensionPixelSize(R.dimen.ios_dock_stroke_width),
+                res.getColor(R.color.ios_dock_stroke, getContext().getTheme()));
+        icons.setBackground(new InsetDrawable(shape, inset, topInset, inset, inset));
     }
 
     public void setWorkspace(Workspace<?> w) {

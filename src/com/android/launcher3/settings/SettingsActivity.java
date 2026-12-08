@@ -49,14 +49,17 @@ import androidx.preference.PreferenceFragmentCompat.OnPreferenceStartScreenCallb
 import androidx.preference.PreferenceGroup;
 import androidx.preference.PreferenceGroup.PreferencePositionCallback;
 import androidx.preference.PreferenceScreen;
+import androidx.preference.SwitchPreferenceCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.android.launcher3.BuildConfig;
 import com.android.launcher3.InvariantDeviceProfile;
 import com.android.launcher3.LauncherFiles;
 import com.android.launcher3.R;
+import com.android.launcher3.dagger.LauncherComponentProvider;
 import com.android.launcher3.display.DisplayController;
 import com.android.launcher3.display.LauncherDisplayInfo;
+import com.android.launcher3.graphics.theme.ThemePreference;
 import com.android.launcher3.util.SafeCloseable;
 import com.android.launcher3.util.SettingsCache;
 
@@ -72,6 +75,8 @@ public class SettingsActivity extends FragmentActivity
     public static final String FIXED_LANDSCAPE_MODE = "pref_fixed_landscape_mode";
 
     private static final String NOTIFICATION_DOTS_PREFERENCE_KEY = "pref_icon_badging";
+    private static final String THEMED_ICONS_KEY = "pref_themed_icons";
+    private static final String ABOUT_VERSION_KEY = "pref_about_version";
 
     public static final String EXTRA_FRAGMENT_ARGS = ":settings:fragment_args";
 
@@ -328,6 +333,22 @@ public class SettingsActivity extends FragmentActivity
                             }
                     );
                     return !info.isLargeScreen(info.realBounds);
+                case THEMED_ICONS_KEY:
+                    SwitchPreferenceCompat themedIcons = (SwitchPreferenceCompat) preference;
+                    ThemePreference themePreference =
+                            LauncherComponentProvider.get(getContext()).getThemePreference();
+                    themedIcons.setChecked(
+                            ThemePreference.MONO_THEME_VALUE.equals(themePreference.getValue()));
+                    themedIcons.setOnPreferenceChangeListener((pref, newValue) -> {
+                        themePreference.setValue((Boolean) newValue
+                                ? ThemePreference.MONO_THEME_VALUE
+                                : null);
+                        return true;
+                    });
+                    return true;
+                case ABOUT_VERSION_KEY:
+                    preference.setSummary(BuildConfig.VERSION_NAME);
+                    return true;
             }
             return true;
         }

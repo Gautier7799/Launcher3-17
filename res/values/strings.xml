@@ -437,6 +437,21 @@
     <!-- Text description of the setting that allows the automatic placement of launcher shortcuts for applications and games installed on the device [CHAR LIMIT=NONE] -->
     <string name="auto_add_shortcuts_description">For new apps</string>
 
+    <!-- Settings category for appearance options [CHAR LIMIT=50] -->
+    <string name="settings_category_appearance">Appearance</string>
+    <!-- Settings category for app information [CHAR LIMIT=50] -->
+    <string name="settings_category_about">About</string>
+    <!-- Title for the themed icons setting [CHAR LIMIT=50] -->
+    <string name="themed_icons_title">Themed icons</string>
+    <!-- Summary for the themed icons setting [CHAR LIMIT=100] -->
+    <string name="themed_icons_summary">Tint app icons with colors from your wallpaper</string>
+    <!-- Title for the iOS-style dock setting [CHAR LIMIT=50] -->
+    <string name="ios_dock_title">iOS-style dock</string>
+    <!-- Summary for the iOS-style dock setting [CHAR LIMIT=100] -->
+    <string name="ios_dock_summary">Show a rounded, translucent dock behind the hotseat icons</string>
+    <!-- Title for the launcher version setting [CHAR LIMIT=50] -->
+    <string name="about_version_title">Version</string>
+
     <!-- Label on an icon that references an uninstalled package, for which we have no information about when it might be installed. [CHAR_LIMIT=15] -->
     <string name="package_state_unknown">Unknown</string>
 

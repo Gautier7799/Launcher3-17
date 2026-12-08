@@ -37,4 +37,26 @@
         launcher:logIdOn="613"
         launcher:logIdOff="614" />
 
+    <PreferenceCategory android:title="@string/settings_category_appearance">
+        <SwitchPreferenceCompat
+            android:key="pref_themed_icons"
+            android:title="@string/themed_icons_title"
+            android:summary="@string/themed_icons_summary"
+            android:persistent="false" />
+
+        <SwitchPreferenceCompat
+            android:key="pref_ios_dock"
+            android:title="@string/ios_dock_title"
+            android:summary="@string/ios_dock_summary"
+            android:defaultValue="false"
+            android:persistent="true" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="@string/settings_category_about">
+        <Preference
+            android:key="pref_about_version"
+            android:title="@string/about_version_title"
+            android:persistent="false" />
+    </PreferenceCategory>
+
 </androidx.preference.PreferenceScreen>

@@ -324,6 +324,9 @@ constructor(@ApplicationContext private val encryptedContext: Context) {
         val WORKSPACE_ITEMS_LABEL_HIDDEN = backedUpItem("pref_workspace_items_label_hidden", false)
 
         @JvmField
+        val IOS_DOCK = backedUpItem("pref_ios_dock", false)
+
+        @JvmField
         val EXPANDED_POPUP_MENU_SECTION =
             backedUpItem("pref_expanded_popup_menu", ExpandedSection.SYSTEM)
 
