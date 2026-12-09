@@ -40,13 +40,32 @@ build/outputs/apk/aospWithoutQuickstep/debug/*.apk
 The file name is derived from the checkout directory name (for example
 `Launcher3-aosp-withoutQuickstep-debug.apk` in CI).
 
+### Settings and dock
+
+The launcher settings activity uses a Material 3 dynamic-color theme and a Material toolbar. The
+top of the list has an **Appearance** category with two live switches:
+
+- **Themed icons** writes the existing `icon_theme_id` preference through `ThemePreference`, so
+  the workspace updates without restarting the launcher.
+- **iOS-style dock** writes `pref_ios_dock`; the hotseat draws a rounded translucent dock behind
+  the icons while the switch is on. The dock is skipped on vertical (landscape) hotseats.
+
+An **About** category shows the build version.
+
 ### Emulator smoke test
 
 `.github/workflows/baseline-apk.yml` builds the APK and runs an API 37 emulator smoke test. The
 test installs the APK, sets it as the Home activity, launches it, opens the launcher settings, and
-opens the widget picker. It fails when logcat contains a `com.android.launcher3` fatal exception.
-The preinstalled launcher is disabled first because its taskbar sampling listener aborts
-SurfaceFlinger on the headless runner.
+opens the widget picker. It also verifies that the Appearance and About preference categories
+render, writes `pref_ios_dock` through the app's data directory, and checks that the launcher
+restarts and stays resumed with the dock enabled. It fails when logcat contains a
+`com.android.launcher3` fatal exception. The preinstalled launcher is disabled first because its
+taskbar sampling listener aborts SurfaceFlinger on the headless runner.
+
+The API 37 `google_apis` image cannot serve `adb shell screencap`: the goldfish mapper aborts with
+`Assertion failed: !rcEnc->featureInfo()->hasReadColorBufferDma`. The workflow captures the
+settings and dock screenshots through the emulator console with
+`adb emu screenrecord screenshot` instead.
 
 The widget picker is guarded by a signature permission, so the shell cannot start it directly.
 The debug build adds `WidgetPickerLauncherActivity` under `src/debug`; it starts the same

@@ -30,7 +30,7 @@ runtime requirements:
 The first milestone is `aospWithoutQuickstepDebug`. Quickstep and Go must not block delivery of
 that milestone.
 
-## Status (2026-12-08)
+## Status (2026-12-09)
 
 Delivered on `build/standalone-gradle-fix`:
 
@@ -54,6 +54,15 @@ Delivered on `build/standalone-gradle-fix`:
 - The settings activity and the widget picker open without a fatal exception. The picker crash was
   a duplicate `androidx.compose.material3.MotionScheme` shim that shadowed Material3 1.4.0's
   internal class; the shim is removed and the picker uses the real Material3 implementation.
+- The settings activity uses a Material 3 dynamic-color theme with a Material toolbar, an
+  Appearance category (themed icons and an iOS-style dock switch) and an About category. The
+  themed-icons switch drives `ThemePreference`; the dock switch drives `pref_ios_dock`, which the
+  hotseat reads to draw a rounded translucent background behind its icons.
+- The emulator smoke test checks that the new preference categories render, writes the dock
+  preference through the app data directory, and verifies the launcher restarts and stays resumed
+  with the dock enabled. The API 37 image cannot serve `adb shell screencap` because the goldfish
+  mapper aborts on `hasReadColorBufferDma`; the workflow takes the settings and dock screenshots
+  with `adb emu screenrecord screenshot` instead.
 - Platform flag classes that are not on a normal app's boot classpath are packaged as standalone
   stubs with every flag disabled: `android.security.Flags`, `android.appwidget.flags.Flags`,
   `android.multiuser.Flags`, `com.android.providers.media.flags.Flags`,
