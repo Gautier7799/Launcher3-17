@@ -117,6 +117,7 @@ public class Hotseat extends CellLayout implements Insettable {
     private final LauncherPrefChangeListener mPrefListener = key -> {
         if (LauncherPrefs.IOS_DOCK.getSharedPrefKey().equals(key)
                 || LauncherPrefs.IOS_DOCK_OPACITY.getSharedPrefKey().equals(key)) {
+            updateDockIconContainerPadding();
             updateDockBackground();
         }
     };
@@ -318,7 +319,13 @@ public class Hotseat extends CellLayout implements Insettable {
         }
 
         Rect padding = grid.getHotseatLayoutPadding(getContext());
-        setPadding(padding.left, padding.top + topOverlap, padding.right, padding.bottom);
+        int dockSidePadding = (!grid.isVerticalBarLayout()
+                && LauncherPrefs.get(getContext()).get(LauncherPrefs.IOS_DOCK))
+                ? getResources().getDimensionPixelSize(R.dimen.ios_dock_min_side_inset)
+                        + getResources().getDimensionPixelSize(R.dimen.ios_dock_horizontal_padding)
+                : 0;
+        setPadding(padding.left + dockSidePadding, padding.top + topOverlap,
+                padding.right + dockSidePadding, padding.bottom);
         setLayoutParams(lp);
         InsettableFrameLayout.dispatchInsets(this, insets);
         updateDockBackground();
