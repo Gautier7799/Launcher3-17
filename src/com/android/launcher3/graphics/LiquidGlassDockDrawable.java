@@ -60,6 +60,9 @@ public class LiquidGlassDockDrawable extends Drawable {
 
     /** Sets the pre-blurred backdrop that is painted under the glass. */
     public void setBackdrop(Bitmap backdrop) {
+        if (mBackdrop != null && mBackdrop != backdrop && !mBackdrop.isRecycled()) {
+            mBackdrop.recycle();
+        }
         mBackdrop = backdrop;
         mDark = isDark(backdrop);
         invalidateSelf();
