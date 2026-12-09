@@ -330,7 +330,6 @@ public class Hotseat extends CellLayout implements Insettable {
         LauncherPrefs.get(getContext()).addListener(mPrefListener,
                 LauncherPrefs.IOS_DOCK, LauncherPrefs.IOS_DOCK_OPACITY);
         updateDockBackground();
-        post(this::requestDockBackdrop);
     }
 
     @Override
@@ -387,7 +386,6 @@ public class Hotseat extends CellLayout implements Insettable {
                 getHeight() - mDockBounds.bottom));
         setElevation(8 * res.getDisplayMetrics().density);
         icons.setBackground(null);
-        requestDockBackdrop();
     }
 
     private Rect getDockCapsuleBounds(ShortcutAndWidgetContainer icons) {
@@ -424,21 +422,16 @@ public class Hotseat extends CellLayout implements Insettable {
         if (!foundIcon || iconBounds.isEmpty()) return new Rect();
 
         Resources res = getResources();
-        int horizontalPadding = res.getDimensionPixelSize(R.dimen.ios_dock_horizontal_padding);
-        int minimumSideInset = Math.min(
-                res.getDimensionPixelSize(R.dimen.ios_dock_min_side_inset), containerWidth / 4);
-        int maximumCapsuleWidth = Math.max(1, containerWidth - minimumSideInset * 2);
-        int capsuleWidth = Math.min(maximumCapsuleWidth,
-                iconBounds.width() + horizontalPadding * 2);
+        // Match Lawnchair's DockCapsuleGeometry: a nearly full-width panel, centred on
+        // the actual icon row, with a small screen-edge margin (not a content-width pill).
+        int sideMargin = res.getDimensionPixelSize(R.dimen.ios_dock_min_side_inset);
         int capsuleHeight = Math.min(containerHeight,
                 res.getDimensionPixelSize(R.dimen.ios_dock_height));
-
-        int desiredLeft = iconBounds.centerX() - capsuleWidth / 2;
-        int left = Math.max(minimumSideInset,
-                Math.min(desiredLeft, containerWidth - minimumSideInset - capsuleWidth));
+        int left = Math.min(sideMargin, containerWidth / 2);
+        int right = Math.max(left, containerWidth - sideMargin);
         int top = Math.max(0, Math.min(containerHeight - capsuleHeight,
                 iconBounds.centerY() - capsuleHeight / 2));
-        return new Rect(left, top, left + capsuleWidth, top + capsuleHeight);
+        return new Rect(left, top, right, top + capsuleHeight);
     }
 
     private boolean isNightMode() {
