@@ -428,13 +428,20 @@ public class Hotseat extends CellLayout implements Insettable {
         if (!foundIcon || iconBounds.isEmpty()) return new Rect();
 
         Resources res = getResources();
-        // Match Lawnchair's DockCapsuleGeometry: a nearly full-width panel, centred on
-        // the actual icon row, with a small screen-edge margin (not a content-width pill).
+        // Lawnchair draws the capsule on its outer icons container, which already carries
+        // the DeviceProfile hotseat padding. This CellLayout is both the host and icon grid,
+        // so reproduce those outer bounds explicitly instead of stretching the glass to
+        // the physical screen edges. The extra 12dp inner padding is already applied in
+        // setInsets() to keep the icon grid inside this panel.
+        DeviceProfile dp = mActivity.getDeviceProfile();
+        Rect hotseatPadding = dp.getHotseatLayoutPadding(getContext());
         int sideMargin = res.getDimensionPixelSize(R.dimen.ios_dock_min_side_inset);
         int capsuleHeight = Math.min(containerHeight,
                 res.getDimensionPixelSize(R.dimen.ios_dock_height));
-        int left = Math.min(sideMargin, containerWidth / 2);
-        int right = Math.max(left, containerWidth - sideMargin);
+        int left = Math.max(0, Math.min(containerWidth / 2,
+                hotseatPadding.left + sideMargin));
+        int right = Math.max(left, Math.min(containerWidth,
+                containerWidth - hotseatPadding.right - sideMargin));
         int top = Math.max(0, Math.min(containerHeight - capsuleHeight,
                 iconBounds.centerY() - capsuleHeight / 2));
         return new Rect(left, top, right, top + capsuleHeight);
