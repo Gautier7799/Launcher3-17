@@ -117,7 +117,6 @@ public class Hotseat extends CellLayout implements Insettable {
     private final LauncherPrefChangeListener mPrefListener = key -> {
         if (LauncherPrefs.IOS_DOCK.getSharedPrefKey().equals(key)
                 || LauncherPrefs.IOS_DOCK_OPACITY.getSharedPrefKey().equals(key)) {
-            updateDockIconContainerPadding();
             updateDockBackground();
         }
     };
