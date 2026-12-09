@@ -400,11 +400,20 @@ public class CellLayout extends ViewGroup {
                         deviceProfile.getFolderProfile().getCellLayoutBorderSpacePx());
                 break;
             case HOTSEAT:
-                // Match Lawnchair: the hotseat's calculated border spacing is stored directly
-                // on DeviceProfile. HotseatProfile.getBorderSpace() is zero on non-scalable
-                // grids and would spread the dock icons across oversized cells.
-                mBorderSpace = new Point(deviceProfile.hotseatBorderSpace,
-                        deviceProfile.hotseatBorderSpace);
+                // Match Lawnchair's DeviceProfile calculation. A non-scalable AOSP grid reports
+                // zero from HotseatProfile.getBorderSpace(), but the dock still needs the
+                // calculated spacing for its actual hotseat width.
+                int hotseatIcons = deviceProfile.getHotseatProfile().getNumShownIcons();
+                int iconSize = deviceProfile.getWorkspaceProfile().getIconSizePx();
+                int hotseatWidth = deviceProfile.getWorkspaceProfile()
+                        .getIconToIconWidthForColumns(
+                                deviceProfile.getHotseatProfile().getColumnSpan());
+                int hotseatBorderSpace = hotseatIcons > 1
+                        ? (hotseatWidth - iconSize * hotseatIcons) / (hotseatIcons - 1)
+                        : 0;
+                hotseatBorderSpace = Math.min(hotseatBorderSpace,
+                        deviceProfile.getHotseatProfile().getMaxIconSpacePx());
+                mBorderSpace = new Point(hotseatBorderSpace, hotseatBorderSpace);
                 break;
             case WORKSPACE:
             default:
