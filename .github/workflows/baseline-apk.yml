@@ -5,6 +5,7 @@ on:
     branches:
       - build/baseline-apk
       - build/standalone-gradle-fix
+      - work/ios-dock-transfer-20261209
   workflow_dispatch:
 
 permissions:
