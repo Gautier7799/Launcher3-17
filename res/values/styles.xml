@@ -494,6 +494,14 @@
         <item name="android:backgroundDimAmount">0.6</item>
     </style>
 
+    <style name="AppLibraryTheme" parent="@style/ProxyActivityStarterTheme">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:backgroundDimEnabled">false</item>
+    </style>
+
     <style name="ProxyActivityStarterTheme" parent="@android:style/Theme.Translucent.NoTitleBar">
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:statusBarColor">@android:color/transparent</item>

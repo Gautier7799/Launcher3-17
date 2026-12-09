@@ -101,6 +101,17 @@ object WorkspaceLongPressOptions {
             }
         )
 
+        add(
+            PopupData(
+                R.drawable.ic_apps,
+                R.string.app_library,
+                SYSTEM_SHORTCUT,
+                IGNORE,
+            ) { ac, _, _ ->
+                (ac as? Launcher)?.openAppLibrary()
+            }
+        )
+
         if (Flags.condoPlanner()) {
             add(
                 PopupData(

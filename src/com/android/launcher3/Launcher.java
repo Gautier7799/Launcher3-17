@@ -211,6 +211,7 @@ import com.android.launcher3.util.ActivityResultInfo;
 import com.android.launcher3.util.BackPressHandler;
 import com.android.launcher3.util.CannedAnimationCoordinator;
 import com.android.launcher3.util.ContextTracker;
+import com.android.launcher3.applibrary.AppLibraryActivity;
 import com.android.launcher3.settings.SettingsActivity;
 import com.android.launcher3.util.IntSet;
 import com.android.launcher3.util.ItemInflater;
@@ -2267,6 +2268,18 @@ public class Launcher extends StatefulActivity<LauncherState>
      * page if we want to.
      */
     public void onPageEndTransition() {}
+
+    private long mLastAppLibraryOpen;
+
+    /** Opens the iOS-style App Library, used when the workspace overscrolls past the last page. */
+    public void openAppLibrary() {
+        long now = SystemClock.uptimeMillis();
+        if (now - mLastAppLibraryOpen < 1000) {
+            return;
+        }
+        mLastAppLibraryOpen = now;
+        startActivity(new Intent(this, AppLibraryActivity.class));
+    }
 
     /** Called to updated any prediction info by the {@link #modelCallbacks} */
     public void bindPredictedContainerInfo(PredictedContainerInfo info) { }

@@ -323,6 +323,34 @@ jobs:
           fi
           capture_screenshot launcher-dock.png
 
+          # App Library opens on the workspace overscroll gesture; start it directly here so
+          # the smoke test can verify the Compose screen and its category data.
+          adb logcat -c
+          adb shell am start -W -n com.android.launcher3/.applibrary.AppLibraryActivity || true
+          sleep 10
+          adb shell dumpsys activity activities > app-library-activities.txt || true
+          adb logcat -d > app-library-logcat.txt
+          if ! grep -q "topResumedActivity=.*com.android.launcher3/.applibrary.AppLibraryActivity" app-library-activities.txt; then
+            echo "App Library activity did not open"
+            cat app-library-activities.txt
+            exit 1
+          fi
+          if grep -q "Process: com.android.launcher3" app-library-logcat.txt; then
+            echo "Launcher crashed opening App Library"
+            grep -n "Process: com.android.launcher3" -B 5 -A 120 app-library-logcat.txt
+            exit 1
+          fi
+          adb shell uiautomator dump /sdcard/app-library-ui.xml
+          adb pull /sdcard/app-library-ui.xml app-library-ui.xml
+          for text in "App Library" "Search apps" "Utilities"; do
+            if ! grep -q "$text" app-library-ui.xml; then
+              echo "Missing App Library text: $text"
+              cat app-library-ui.xml
+              exit 1
+            fi
+          done
+          capture_screenshot app-library.png
+
       - name: Upload emulator logs
         if: always()
         uses: actions/upload-artifact@v6
@@ -339,6 +367,10 @@ jobs:
             settings-ui.xml
             settings.png
             launcher-dock.png
+            app-library.png
+            app-library-ui.xml
+            app-library-activities.txt
+            app-library-logcat.txt
             dock-prefs.xml
             dock-activities.txt
             dock-logcat.txt

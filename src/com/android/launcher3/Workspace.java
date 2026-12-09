@@ -1355,6 +1355,14 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
         updateChildrenLayersEnabled();
     }
 
+    @Override
+    protected void onEdgeAbsorbingScroll() {
+        super.onEdgeAbsorbingScroll();
+        if (!mEdgeGlowRight.isFinished() && getCurrentPage() == getPageCount() - 1) {
+            mLauncher.openAppLibrary();
+        }
+    }
+
     protected void onPageEndTransition() {
         super.onPageEndTransition();
         updateChildrenLayersEnabled();
