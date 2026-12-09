@@ -48,7 +48,7 @@
             android:key="pref_ios_dock"
             android:title="@string/ios_dock_title"
             android:summary="@string/ios_dock_summary"
-            android:defaultValue="false"
+            android:defaultValue="true"
             android:persistent="true" />
     </PreferenceCategory>
 
