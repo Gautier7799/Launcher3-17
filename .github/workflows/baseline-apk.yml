@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - build/baseline-apk
+      - feature/ios-dock-lawnchair-port-ready
       - build/standalone-gradle-fix
   workflow_dispatch:
 
