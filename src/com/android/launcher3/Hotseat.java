@@ -405,8 +405,8 @@ public class Hotseat extends CellLayout implements Insettable {
 
     private void captureDockBackdropNow(Drawable restore, ShortcutAndWidgetContainer icons,
             float iconsAlpha) {
-        if (mDockDrawable == null || getWidth() == 0 || getHeight() == 0
-                || !(getContext() instanceof Activity)) {
+        Activity activity = getActivity();
+        if (mDockDrawable == null || getWidth() == 0 || getHeight() == 0 || activity == null) {
             setBackground(restore);
             if (icons != null) {
                 icons.setAlpha(iconsAlpha);
@@ -422,7 +422,7 @@ public class Hotseat extends CellLayout implements Insettable {
             Rect source = new Rect(location[0], location[1],
                     location[0] + width, location[1] + height);
             Bitmap bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
-            PixelCopy.request(((Activity) getContext()).getWindow(), source, bitmap, result -> {
+            PixelCopy.request(activity.getWindow(), source, bitmap, result -> {
                 if (result == PixelCopy.SUCCESS) {
                     mDockDrawable.setBackdrop(blurBackdrop(bitmap));
                 } else {
@@ -441,6 +441,13 @@ public class Hotseat extends CellLayout implements Insettable {
             }
             mDockBackdropRequested = false;
         }
+    }
+
+    private @Nullable Activity getActivity() {
+        if (mActivity instanceof Activity) {
+            return (Activity) mActivity;
+        }
+        return getContext() instanceof Activity ? (Activity) getContext() : null;
     }
 
     private static Bitmap blurBackdrop(Bitmap source) {

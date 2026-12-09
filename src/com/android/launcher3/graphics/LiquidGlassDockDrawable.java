@@ -46,7 +46,7 @@ public class LiquidGlassDockDrawable extends Drawable {
     private final Outline mOutline = new Outline();
     private final float mCornerRadius;
     private final float mStrokeWidth;
-    private final boolean mDark;
+    private boolean mDark;
 
     private Bitmap mBackdrop;
     private int mAlpha = 255;
@@ -61,7 +61,27 @@ public class LiquidGlassDockDrawable extends Drawable {
     /** Sets the pre-blurred backdrop that is painted under the glass. */
     public void setBackdrop(Bitmap backdrop) {
         mBackdrop = backdrop;
+        mDark = isDark(backdrop);
         invalidateSelf();
+    }
+
+    private static boolean isDark(Bitmap bitmap) {
+        if (bitmap == null) {
+            return false;
+        }
+        long luminance = 0;
+        int samples = 0;
+        int stepX = Math.max(1, bitmap.getWidth() / 8);
+        int stepY = Math.max(1, bitmap.getHeight() / 8);
+        for (int x = 0; x < bitmap.getWidth(); x += stepX) {
+            for (int y = 0; y < bitmap.getHeight(); y += stepY) {
+                int color = bitmap.getPixel(x, y);
+                luminance += (299L * Color.red(color) + 587L * Color.green(color)
+                        + 114L * Color.blue(color)) / 1000L;
+                samples++;
+            }
+        }
+        return samples > 0 && luminance / samples < 128;
     }
 
     public boolean hasBackdrop() {
