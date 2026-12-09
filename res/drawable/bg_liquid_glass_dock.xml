@@ -18,7 +18,7 @@
     <item>
         <shape android:shape="rectangle">
             <corners android:radius="28dp" />
-            <solid android:color="@color/ios_dock_background" />
+            <solid android:color="#4DFFFFFF" />
         </shape>
     </item>
     <item>
@@ -26,9 +26,9 @@
             <corners android:radius="28dp" />
             <gradient
                 android:angle="270"
-                android:centerColor="#1AFFFFFF"
+                android:centerColor="#33FFFFFF"
                 android:endColor="#00FFFFFF"
-                android:startColor="#80FFFFFF"
+                android:startColor="#B3FFFFFF"
                 android:type="linear" />
         </shape>
     </item>

@@ -113,7 +113,8 @@ public class LiquidGlassDockDrawable extends Drawable {
             mBackdropPaint.setShader(null);
         }
 
-        mTintPaint.setColor(scaled(mDark ? 0x33000000 : 0x26FFFFFF));
+        // Keep the glass light over a dark wallpaper; the backdrop still supplies the hue.
+        mTintPaint.setColor(scaled(mDark ? 0x40FFFFFF : 0x33FFFFFF));
         canvas.drawRect(mRect, mTintPaint);
 
         mHighlightPaint.setShader(new LinearGradient(mRect.left, mRect.top,
