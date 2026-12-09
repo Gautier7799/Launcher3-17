@@ -96,7 +96,7 @@ fun AppLibraryScreen(
     Box(
         Modifier
             .fillMaxSize()
-            .background(Color.Black.copy(alpha = 0.62f))
+            .background(Color(0xFF0B0B10))
     ) {
         Column(
             Modifier
