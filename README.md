@@ -47,8 +47,15 @@ top of the list has an **Appearance** category with two live switches:
 
 - **Themed icons** writes the existing `icon_theme_id` preference through `ThemePreference`, so
   the workspace updates without restarting the launcher.
-- **iOS-style dock** writes `pref_ios_dock`; the hotseat draws a rounded translucent dock behind
-  the icons. It is on by default and is skipped on vertical (landscape) hotseats.
+- **Dock background** writes `pref_ios_dock`; the hotseat draws a liquid-glass pill behind the
+  icons. The glass uses a blurred PixelCopy of the launcher behind the dock, a wallpaper-derived
+  tint, a specular rim and a soft elevation shadow. It is on by default and is skipped on vertical
+  (landscape) hotseats.
+- **Dock background opacity** writes `pref_ios_dock_opacity` (10-100%) and controls how much of
+  the wallpaper shows through the glass.
+
+A glass settings gear in the top-right opens the same screen. The home-screen app drawer button
+was removed; swipe up or use the workspace long-press **All apps** entry instead.
 
 The hotseat has no search bar in this standalone product: `config_show_search_bar` is `false`, so
 the hotseat does not reserve the QSB height and the icons sit at the bottom of the screen. On a
@@ -62,8 +69,9 @@ An **About** category shows the build version.
 `.github/workflows/baseline-apk.yml` builds the APK and runs an API 37 emulator smoke test. The
 test installs the APK, sets it as the Home activity, launches it, opens the launcher settings, and
 opens the widget picker. It also verifies that the Appearance and About preference categories
-render, writes `pref_ios_dock` through the app's data directory, and checks that the launcher
-restarts and stays resumed with the dock enabled. It fails when logcat contains a
+render (including **Dock background** and **Dock background opacity**), writes `pref_ios_dock`
+through the app's data directory, and checks that the launcher restarts and stays resumed with the
+dock enabled. It fails when logcat contains a
 `com.android.launcher3` fatal exception. The preinstalled launcher is disabled first because its
 taskbar sampling listener aborts SurfaceFlinger on the headless runner.
 
