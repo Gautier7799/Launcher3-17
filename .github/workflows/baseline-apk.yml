@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - build/baseline-apk
+      - feature/ios-dock-lawnchair-port
   workflow_dispatch:
 
 permissions:
