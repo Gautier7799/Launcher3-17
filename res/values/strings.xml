@@ -708,4 +708,9 @@
     <string name="folder_creator_add" translatable="false">Add</string>
     <string name="folder_creator_cancel" translatable="false">Cancel</string>
 
+    <string name="settings_category_appearance">Appearance</string>
+    <string name="ios_dock_title">iOS Dock</string>
+    <string name="ios_dock_summary">Show a floating glass capsule around the dock icons</string>
+    <string name="ios_dock_opacity_title">Dock glass opacity</string>
+    <string name="ios_dock_opacity_summary">Adjust the transparency of the dock glass</string>
 </resources>
