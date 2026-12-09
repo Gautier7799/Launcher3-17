@@ -24,14 +24,20 @@ import static com.android.launcher3.util.MultiTranslateDelegate.INDEX_BUBBLE_ADJ
 import android.animation.AnimatorSet;
 import android.animation.ObjectAnimator;
 import android.animation.ValueAnimator;
+import android.app.Activity;
 import android.content.Context;
+import android.content.res.Configuration;
 import android.content.res.Resources;
+import android.graphics.Bitmap;
 import android.graphics.Rect;
-import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.InsetDrawable;
+import android.os.Handler;
+import android.os.Looper;
 import android.util.AttributeSet;
 import android.view.Gravity;
 import android.view.MotionEvent;
+import android.view.PixelCopy;
 import android.view.View;
 import android.view.ViewDebug;
 import android.view.ViewGroup;
@@ -44,6 +50,7 @@ import com.android.launcher3.ShortcutAndWidgetContainer.TranslationProvider;
 import com.android.launcher3.celllayout.CellLayoutLayoutParams;
 import com.android.launcher3.dagger.LauncherComponentProvider;
 import com.android.launcher3.dragndrop.SystemDragItemInfo;
+import com.android.launcher3.graphics.LiquidGlassDockDrawable;
 import com.android.launcher3.homescreenfiles.HomeScreenFilesUtilsKt;
 import com.android.launcher3.model.data.ItemInfo;
 import com.android.launcher3.model.data.LauncherAppWidgetInfo;
@@ -102,8 +109,12 @@ public class Hotseat extends CellLayout implements Insettable {
 
     private final View mQsb;
 
+    private @Nullable LiquidGlassDockDrawable mDockDrawable;
+    private boolean mDockBackdropRequested;
+
     private final LauncherPrefChangeListener mPrefListener = key -> {
-        if (LauncherPrefs.IOS_DOCK.getSharedPrefKey().equals(key)) {
+        if (LauncherPrefs.IOS_DOCK.getSharedPrefKey().equals(key)
+                || LauncherPrefs.IOS_DOCK_OPACITY.getSharedPrefKey().equals(key)) {
             updateDockBackground();
         }
     };
@@ -334,25 +345,115 @@ public class Hotseat extends CellLayout implements Insettable {
         boolean enabled = LauncherPrefs.get(getContext()).get(LauncherPrefs.IOS_DOCK);
         if (!enabled || mHasVerticalHotseat) {
             setBackground(null);
+            setElevation(0);
             icons.setBackground(null);
             return;
         }
         Resources res = getResources();
         int opacity = LauncherPrefs.get(getContext()).get(LauncherPrefs.IOS_DOCK_OPACITY);
         opacity = Math.max(0, Math.min(100, opacity));
-        int baseColor = res.getColor(R.color.ios_dock_background, getContext().getTheme());
         int alpha = Math.round(255f * opacity / 100f);
-        int color = (baseColor & 0x00FFFFFF) | (alpha << 24);
 
-        GradientDrawable shape = new GradientDrawable();
-        shape.setShape(GradientDrawable.RECTANGLE);
-        shape.setCornerRadius(res.getDimension(R.dimen.ios_dock_corner_radius));
-        shape.setColor(color);
+        if (mDockDrawable == null) {
+            mDockDrawable = new LiquidGlassDockDrawable(
+                    res.getDimension(R.dimen.ios_dock_corner_radius),
+                    res.getDisplayMetrics().density,
+                    isNightMode());
+        }
+        mDockDrawable.setAlpha(alpha);
+        int hInset = res.getDimensionPixelSize(R.dimen.ios_dock_horizontal_inset);
+        int vInset = res.getDimensionPixelSize(R.dimen.ios_dock_vertical_inset);
 
-        // Draw on the hotseat itself so the background spans the full dock width, the way
-        // Lawnchair's dock does, and keep it out of the bottom navigation-bar padding.
-        setBackground(new InsetDrawable(shape, 0, getPaddingTop(), 0, getPaddingBottom()));
+        // Draw on the hotseat itself so the glass spans the full dock width, and keep it out
+        // of the bottom navigation-bar padding.
+        setBackground(new InsetDrawable(mDockDrawable, hInset, vInset, hInset,
+                vInset + getPaddingBottom()));
+        setElevation(8 * res.getDisplayMetrics().density);
         icons.setBackground(null);
+        requestDockBackdrop();
+    }
+
+    private boolean isNightMode() {
+        return (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
+                == Configuration.UI_MODE_NIGHT_YES;
+    }
+
+    private void requestDockBackdrop() {
+        if (mDockDrawable == null || mDockDrawable.hasBackdrop() || mDockBackdropRequested
+                || getWidth() == 0 || getHeight() == 0) {
+            return;
+        }
+        mDockBackdropRequested = true;
+        postDelayed(this::captureDockBackdrop, 120);
+    }
+
+    private void captureDockBackdrop() {
+        if (mDockDrawable == null || getWidth() == 0 || getHeight() == 0) {
+            mDockBackdropRequested = false;
+            return;
+        }
+        Drawable restore = getBackground();
+        ShortcutAndWidgetContainer icons = getShortcutsAndWidgets();
+        float iconsAlpha = icons == null ? 1f : icons.getAlpha();
+        if (icons != null) {
+            icons.setAlpha(0f);
+        }
+        // Hide the glass for one frame so PixelCopy captures the launcher behind it.
+        setBackground(null);
+        postDelayed(() -> captureDockBackdropNow(restore, icons, iconsAlpha), 80);
+    }
+
+    private void captureDockBackdropNow(Drawable restore, ShortcutAndWidgetContainer icons,
+            float iconsAlpha) {
+        if (mDockDrawable == null || getWidth() == 0 || getHeight() == 0
+                || !(getContext() instanceof Activity)) {
+            setBackground(restore);
+            if (icons != null) {
+                icons.setAlpha(iconsAlpha);
+            }
+            mDockBackdropRequested = false;
+            return;
+        }
+        try {
+            int width = getWidth();
+            int height = getHeight();
+            int[] location = new int[2];
+            getLocationInWindow(location);
+            Rect source = new Rect(location[0], location[1],
+                    location[0] + width, location[1] + height);
+            Bitmap bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
+            PixelCopy.request(((Activity) getContext()).getWindow(), source, bitmap, result -> {
+                if (result == PixelCopy.SUCCESS) {
+                    mDockDrawable.setBackdrop(blurBackdrop(bitmap));
+                } else {
+                    bitmap.recycle();
+                }
+                setBackground(restore);
+                if (icons != null) {
+                    icons.setAlpha(iconsAlpha);
+                }
+                mDockBackdropRequested = false;
+            }, new Handler(Looper.getMainLooper()));
+        } catch (Throwable t) {
+            setBackground(restore);
+            if (icons != null) {
+                icons.setAlpha(iconsAlpha);
+            }
+            mDockBackdropRequested = false;
+        }
+    }
+
+    private static Bitmap blurBackdrop(Bitmap source) {
+        int width = Math.max(1, source.getWidth() / 10);
+        int height = Math.max(1, source.getHeight() / 10);
+        Bitmap small = Bitmap.createScaledBitmap(source, width, height, true);
+        Bitmap blurred = Bitmap.createScaledBitmap(small, source.getWidth(), source.getHeight(),
+                true);
+        if (small != blurred) {
+            small.recycle();
+        }
+        source.recycle();
+        return blurred;
     }
 
     public void setWorkspace(Workspace<?> w) {

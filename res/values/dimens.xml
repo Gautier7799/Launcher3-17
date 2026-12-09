@@ -418,9 +418,9 @@
     <dimen name="qsb_search_icon_tap_size">48dp</dimen>
     <dimen name="qsb_search_icon_padding_start">10dp</dimen>
     <dimen name="qsb_search_icon_padding_end">8dp</dimen>
-    <dimen name="ios_dock_corner_radius">8dp</dimen>
-    <dimen name="ios_dock_inset">0dp</dimen>
-    <dimen name="ios_dock_stroke_width">0dp</dimen>
+    <dimen name="ios_dock_corner_radius">28dp</dimen>
+    <dimen name="ios_dock_horizontal_inset">12dp</dimen>
+    <dimen name="ios_dock_vertical_inset">8dp</dimen>
 
     <dimen name="min_hotseat_icon_space">18dp</dimen>
     <dimen name="max_hotseat_icon_space">50dp</dimen>
