@@ -211,6 +211,7 @@ import com.android.launcher3.util.ActivityResultInfo;
 import com.android.launcher3.util.BackPressHandler;
 import com.android.launcher3.util.CannedAnimationCoordinator;
 import com.android.launcher3.util.ContextTracker;
+import com.android.launcher3.settings.SettingsActivity;
 import com.android.launcher3.util.IntSet;
 import com.android.launcher3.util.ItemInflater;
 import com.android.launcher3.util.KeyboardShortcutsDelegate;
@@ -1177,7 +1178,8 @@ public class Launcher extends StatefulActivity<LauncherState>
         mOverviewPanel = findViewById(R.id.overview_panel);
         mHotseat = findViewById(R.id.hotseat);
         mHotseat.setWorkspace(mWorkspace);
-        findViewById(R.id.home_all_apps_button).setOnClickListener(v -> toggleAllApps(false));
+        findViewById(R.id.home_settings_button).setOnClickListener(v ->
+                startActivity(new Intent(this, SettingsActivity.class)));
 
         // Setup the drag layer
         mDragLayer.setup(mDragController, mWorkspace);

@@ -328,6 +328,7 @@ public class Hotseat extends CellLayout implements Insettable {
         LauncherPrefs.get(getContext()).addListener(mPrefListener,
                 LauncherPrefs.IOS_DOCK, LauncherPrefs.IOS_DOCK_OPACITY);
         updateDockBackground();
+        post(this::requestDockBackdrop);
     }
 
     @Override
