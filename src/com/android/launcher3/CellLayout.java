@@ -400,8 +400,11 @@ public class CellLayout extends ViewGroup {
                         deviceProfile.getFolderProfile().getCellLayoutBorderSpacePx());
                 break;
             case HOTSEAT:
-                mBorderSpace = new Point(deviceProfile.getHotseatProfile().getBorderSpace(),
-                        deviceProfile.getHotseatProfile().getBorderSpace());
+                // Match Lawnchair: the hotseat's calculated border spacing is stored directly
+                // on DeviceProfile. HotseatProfile.getBorderSpace() is zero on non-scalable
+                // grids and would spread the dock icons across oversized cells.
+                mBorderSpace = new Point(deviceProfile.hotseatBorderSpace,
+                        deviceProfile.hotseatBorderSpace);
                 break;
             case WORKSPACE:
             default:
