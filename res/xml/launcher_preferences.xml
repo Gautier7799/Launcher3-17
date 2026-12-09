@@ -53,6 +53,17 @@
             android:persistent="true" />
 
         <SeekBarPreference
+            android:key="pref_ios_dock_icon_scale"
+            android:title="@string/ios_dock_icon_scale_title"
+            android:summary="@string/ios_dock_icon_scale_summary"
+            android:defaultValue="100"
+            android:min="100"
+            android:max="125"
+            android:persistent="true"
+            app:seekBarIncrement="5"
+            app:showSeekBarValue="true" />
+
+        <SeekBarPreference
             android:key="pref_ios_dock_opacity"
             android:title="@string/ios_dock_opacity_title"
             android:summary="@string/ios_dock_opacity_summary"

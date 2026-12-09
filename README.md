@@ -51,12 +51,14 @@ top of the list has an **Appearance** category with live controls:
   icons. The glass uses a blurred PixelCopy of the launcher behind the dock, a wallpaper-derived
   tint, a specular rim and a soft elevation shadow. It is on by default and is skipped on vertical
   (landscape) hotseats.
+- **Dock icon size** writes `pref_ios_dock_icon_scale` (100-125%) and scales only the dock icons.
 - **Dock background opacity** writes `pref_ios_dock_opacity` (10-100%) and controls how much of
   the wallpaper shows through the glass.
 
-The dock shows four icons, like the reference iPhone layout. A glass settings gear in the top-right
-opens the same screen. The home-screen app drawer button was removed; swipe up or use the
-workspace long-press **All apps** entry instead.
+The dock shows four 68dp icons, like the reference iPhone layout. Long-press an empty area of the
+home screen and choose **Home settings** to reach this screen; there is no settings icon on the
+home screen. The home-screen app drawer button was removed; swipe up or use the workspace
+long-press **All apps** entry instead.
 
 ### App Library
 
@@ -78,7 +80,7 @@ An **About** category shows the build version.
 `.github/workflows/baseline-apk.yml` builds the APK and runs an API 37 emulator smoke test. The
 test installs the APK, sets it as the Home activity, launches it, opens the launcher settings, and
 opens the widget picker. It also verifies that the Appearance and About preference categories
-render (including **Dock background** and **Dock background opacity**), writes `pref_ios_dock`
+render (including **Dock background**, **Dock icon size** and **Dock background opacity**), writes `pref_ios_dock`
 through the app's data directory, and checks that the launcher restarts and stays resumed with the
 dock enabled. It also starts the App Library, checks that the title, search field and a category
 render, and captures `app-library.png`. It fails when logcat contains a

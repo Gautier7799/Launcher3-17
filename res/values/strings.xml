@@ -452,6 +452,8 @@
     <string name="ios_dock_summary">Show a rounded background behind the dock icons</string>
 
     <!-- Title for the dock background opacity setting [CHAR LIMIT=50] -->
+    <string name="ios_dock_icon_scale_title">Dock icon size</string>
+    <string name="ios_dock_icon_scale_summary">Scale dock icons from 100% to 125%</string>
     <string name="ios_dock_opacity_title">Dock background opacity</string>
 
     <!-- Summary for the dock background opacity setting [CHAR LIMIT=100] -->

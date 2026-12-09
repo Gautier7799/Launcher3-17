@@ -26,6 +26,7 @@ import android.animation.ObjectAnimator;
 import android.animation.ValueAnimator;
 import android.app.Activity;
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.content.res.Resources;
 import android.graphics.Bitmap;
@@ -464,6 +465,20 @@ public class Hotseat extends CellLayout implements Insettable {
         return blurred;
     }
 
+    /** Applies the user-selected dock icon scale from launcher settings. */
+    public void updateDockIconScale() {
+        SharedPreferences prefs = getContext().getSharedPreferences(
+                LauncherFiles.SHARED_PREFERENCES_KEY, Context.MODE_PRIVATE);
+        float scale = prefs.getInt("pref_ios_dock_icon_scale", 100) / 100f;
+        for (int i = 0; i < getChildCount(); i++) {
+            if (getChildAt(i) == mQsb) {
+                continue;
+            }
+            getChildAt(i).setScaleX(scale);
+            getChildAt(i).setScaleY(scale);
+        }
+    }
+
     public void setWorkspace(Workspace<?> w) {
         mWorkspace = w;
         setCellLayoutContainer(w);
@@ -512,6 +527,7 @@ public class Hotseat extends CellLayout implements Insettable {
     @Override
     protected void onLayout(boolean changed, int l, int t, int r, int b) {
         super.onLayout(changed, l, t, r, b);
+        updateDockIconScale();
 
         int qsbMeasuredWidth = mQsb.getMeasuredWidth();
         int left;

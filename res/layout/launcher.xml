@@ -50,20 +50,6 @@
             android:id="@+id/hotseat"
             layout="@layout/hotseat" />
 
-        <ImageButton
-            android:id="@+id/home_settings_button"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
-            android:layout_gravity="top|end"
-            android:layout_marginTop="48dp"
-            android:layout_marginEnd="16dp"
-            android:background="@drawable/bg_liquid_glass_dock"
-            android:contentDescription="@string/settings_button_text"
-            android:elevation="6dp"
-            android:padding="10dp"
-            android:src="@drawable/ic_setting"
-            android:tint="?android:attr/textColorPrimary" />
-
         <!-- Keep these behind the workspace so that they are not visible when
          we go into AllApps -->
 
