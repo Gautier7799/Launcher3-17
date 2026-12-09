@@ -1177,6 +1177,7 @@ public class Launcher extends StatefulActivity<LauncherState>
         mOverviewPanel = findViewById(R.id.overview_panel);
         mHotseat = findViewById(R.id.hotseat);
         mHotseat.setWorkspace(mWorkspace);
+        findViewById(R.id.home_all_apps_button).setOnClickListener(v -> toggleAllApps(false));
 
         // Setup the drag layer
         mDragLayer.setup(mDragController, mWorkspace);

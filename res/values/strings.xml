@@ -445,10 +445,16 @@
     <string name="themed_icons_title">Themed icons</string>
     <!-- Summary for the themed icons setting [CHAR LIMIT=100] -->
     <string name="themed_icons_summary">Tint app icons with colors from your wallpaper</string>
-    <!-- Title for the iOS-style dock setting [CHAR LIMIT=50] -->
-    <string name="ios_dock_title">iOS-style dock</string>
-    <!-- Summary for the iOS-style dock setting [CHAR LIMIT=100] -->
-    <string name="ios_dock_summary">Show a rounded, translucent dock behind the hotseat icons</string>
+    <!-- Title for the dock background setting [CHAR LIMIT=50] -->
+    <string name="ios_dock_title">Dock background</string>
+    <!-- Summary for the dock background setting [CHAR LIMIT=100] -->
+    <string name="ios_dock_summary">Show a rounded background behind the dock icons</string>
+
+    <!-- Title for the dock background opacity setting [CHAR LIMIT=50] -->
+    <string name="ios_dock_opacity_title">Dock background opacity</string>
+
+    <!-- Summary for the dock background opacity setting [CHAR LIMIT=100] -->
+    <string name="ios_dock_opacity_summary">Adjust how much the dock background covers the wallpaper</string>
     <!-- Title for the launcher version setting [CHAR LIMIT=50] -->
     <string name="about_version_title">Version</string>
 

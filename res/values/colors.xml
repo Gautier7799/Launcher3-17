@@ -11,7 +11,7 @@
     <color name="spring_loaded_panel_color">#40FFFFFF</color>
     <color name="spring_loaded_highlighted_panel_border_color">#FFF</color>
 
-    <color name="ios_dock_background">#80FFFFFF</color>
+    <color name="ios_dock_background">#FFF2F2F7</color>
     <color name="ios_dock_stroke">#1A000000</color>
 
     

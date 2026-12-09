@@ -314,13 +314,15 @@ public class Hotseat extends CellLayout implements Insettable {
     @Override
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
-        LauncherPrefs.get(getContext()).addListener(mPrefListener, LauncherPrefs.IOS_DOCK);
+        LauncherPrefs.get(getContext()).addListener(mPrefListener,
+                LauncherPrefs.IOS_DOCK, LauncherPrefs.IOS_DOCK_OPACITY);
         updateDockBackground();
     }
 
     @Override
     protected void onDetachedFromWindow() {
-        LauncherPrefs.get(getContext()).removeListener(mPrefListener, LauncherPrefs.IOS_DOCK);
+        LauncherPrefs.get(getContext()).removeListener(mPrefListener,
+                LauncherPrefs.IOS_DOCK, LauncherPrefs.IOS_DOCK_OPACITY);
         super.onDetachedFromWindow();
     }
 
@@ -331,32 +333,26 @@ public class Hotseat extends CellLayout implements Insettable {
         }
         boolean enabled = LauncherPrefs.get(getContext()).get(LauncherPrefs.IOS_DOCK);
         if (!enabled || mHasVerticalHotseat) {
+            setBackground(null);
             icons.setBackground(null);
             return;
         }
         Resources res = getResources();
-        int inset = res.getDimensionPixelSize(R.dimen.ios_dock_inset);
-        DeviceProfile dp = mActivity.getDeviceProfile();
-        int qsbHeight = dp.getHotseatProfile().getQsbHeight();
-        int qsbInsetTop = 0;
-        int qsbInsetBottom = 0;
-        if (mQsb.getVisibility() == View.VISIBLE && qsbHeight > 0
-                && !dp.getHotseatProfile().isQsbInline()) {
-            if (dp.getDeviceProperties().getTaskbarConfiguration().isTaskbarPresent()) {
-                qsbInsetTop = qsbHeight;
-            } else {
-                qsbInsetBottom = qsbHeight;
-            }
-        }
+        int opacity = LauncherPrefs.get(getContext()).get(LauncherPrefs.IOS_DOCK_OPACITY);
+        opacity = Math.max(0, Math.min(100, opacity));
+        int baseColor = res.getColor(R.color.ios_dock_background, getContext().getTheme());
+        int alpha = Math.round(255f * opacity / 100f);
+        int color = (baseColor & 0x00FFFFFF) | (alpha << 24);
+
         GradientDrawable shape = new GradientDrawable();
         shape.setShape(GradientDrawable.RECTANGLE);
         shape.setCornerRadius(res.getDimension(R.dimen.ios_dock_corner_radius));
-        shape.setColor(res.getColor(R.color.ios_dock_background, getContext().getTheme()));
-        shape.setStroke(
-                res.getDimensionPixelSize(R.dimen.ios_dock_stroke_width),
-                res.getColor(R.color.ios_dock_stroke, getContext().getTheme()));
-        icons.setBackground(new InsetDrawable(shape,
-                inset, inset + qsbInsetTop, inset, inset + qsbInsetBottom));
+        shape.setColor(color);
+
+        // Draw on the hotseat itself so the background spans the full dock width, the way
+        // Lawnchair's dock does, and keep it out of the bottom navigation-bar padding.
+        setBackground(new InsetDrawable(shape, 0, getPaddingTop(), 0, getPaddingBottom()));
+        icons.setBackground(null);
     }
 
     public void setWorkspace(Workspace<?> w) {

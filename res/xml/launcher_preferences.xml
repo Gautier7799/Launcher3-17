@@ -16,6 +16,7 @@
 
 <androidx.preference.PreferenceScreen
     xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:launcher="http://schemas.android.com/apk/res-auto">
 
     <com.android.launcher3.settings.NotificationDotsPreference
@@ -50,6 +51,17 @@
             android:summary="@string/ios_dock_summary"
             android:defaultValue="true"
             android:persistent="true" />
+
+        <SeekBarPreference
+            android:key="pref_ios_dock_opacity"
+            android:title="@string/ios_dock_opacity_title"
+            android:summary="@string/ios_dock_opacity_summary"
+            android:defaultValue="60"
+            android:min="10"
+            android:max="100"
+            android:persistent="true"
+            app:seekBarIncrement="5"
+            app:showSeekBarValue="true" />
     </PreferenceCategory>
 
     <PreferenceCategory android:title="@string/settings_category_about">
