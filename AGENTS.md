@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Agents MUST read and strictly follow all rules defined in [`CONTRIBUTING.md`](CONTRIBUTING.md).
+Agents MUST read and follow the build and verification rules in [`README.md`](README.md) and [`GRADLE_BUILD_ROADMAP.md`](GRADLE_BUILD_ROADMAP.md).
 
 **Instructions for AI Agents:**
 
