@@ -323,8 +323,26 @@ jobs:
           fi
           capture_screenshot launcher-dock.png
 
-          # App Library opens on the workspace overscroll gesture; start it directly here so
-          # the smoke test can verify the Compose screen and its category data.
+          # Swipe left until the workspace overscrolls. One page opens App Library
+          # immediately; on a multi-page workspace the extra swipes reach the last page.
+          adb shell am force-stop com.android.launcher3 || true
+          adb shell am start -W -n com.android.launcher3/.Launcher || true
+          sleep 15
+          for i in 1 2 3; do
+            adb shell input swipe 900 1200 100 1200 250
+            sleep 2
+          done
+          sleep 5
+          adb shell dumpsys activity activities > app-library-gesture-activities.txt || true
+          if ! grep -q "topResumedActivity=.*com.android.launcher3/.applibrary.AppLibraryActivity" app-library-gesture-activities.txt; then
+            echo "App Library did not open from the swipe gesture"
+            cat app-library-gesture-activities.txt
+            exit 1
+          fi
+
+          # Start it directly too, so the Compose screen and category data are checked even if
+          # the gesture changes.
+
           adb logcat -c
           adb shell am start -W -n com.android.launcher3/.applibrary.AppLibraryActivity || true
           sleep 10
@@ -370,6 +388,7 @@ jobs:
             app-library.png
             app-library-ui.xml
             app-library-activities.txt
+            app-library-gesture-activities.txt
             app-library-logcat.txt
             dock-prefs.xml
             dock-activities.txt
