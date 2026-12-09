@@ -243,8 +243,10 @@ jobs:
             mkdir -p "$dir"
             # screencap aborts on the API 37 image (the goldfish mapper asserts
             # on hasReadColorBufferDma); the console screenshot reads the host
-            # framebuffer instead.
-            adb emu screenrecord screenshot "$dir"
+            # framebuffer instead. The console command can block, so cap it.
+            if ! timeout 30 adb emu screenrecord screenshot "$dir"; then
+              echo "The emulator console screenshot failed or timed out"
+            fi
             local shot
             shot="$(find "$dir" -maxdepth 1 -name '*.png' -print -quit)"
             if [ -z "$shot" ]; then

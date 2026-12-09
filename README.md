@@ -48,7 +48,12 @@ top of the list has an **Appearance** category with two live switches:
 - **Themed icons** writes the existing `icon_theme_id` preference through `ThemePreference`, so
   the workspace updates without restarting the launcher.
 - **iOS-style dock** writes `pref_ios_dock`; the hotseat draws a rounded translucent dock behind
-  the icons while the switch is on. The dock is skipped on vertical (landscape) hotseats.
+  the icons. It is on by default and is skipped on vertical (landscape) hotseats.
+
+The hotseat has no search bar in this standalone product: `config_show_search_bar` is `false`, so
+the hotseat does not reserve the QSB height and the icons sit at the bottom of the screen. On a
+fresh database, when the AOSP default layout cannot resolve its package names, the default layout
+parser fills an empty hotseat (and an entirely empty workspace) with the installed launcher apps.
 
 An **About** category shows the build version.
 
@@ -65,7 +70,7 @@ taskbar sampling listener aborts SurfaceFlinger on the headless runner.
 The API 37 `google_apis` image cannot serve `adb shell screencap`: the goldfish mapper aborts with
 `Assertion failed: !rcEnc->featureInfo()->hasReadColorBufferDma`. The workflow captures the
 settings and dock screenshots through the emulator console with
-`adb emu screenrecord screenshot` instead.
+`adb emu screenrecord screenshot` (capped at 30 seconds so a stuck console cannot hang the job).
 
 The widget picker is guarded by a signature permission, so the shell cannot start it directly.
 The debug build adds `WidgetPickerLauncherActivity` under `src/debug`; it starts the same

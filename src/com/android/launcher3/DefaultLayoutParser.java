@@ -8,10 +8,14 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ActivityInfo;
 import android.content.pm.ApplicationInfo;
+import android.content.pm.LauncherActivityInfo;
+import android.content.pm.LauncherApps;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.content.res.Resources;
+import android.database.DatabaseUtils;
 import android.os.Bundle;
+import android.os.Process;
 import android.text.TextUtils;
 import android.util.ArrayMap;
 import android.util.Log;
@@ -26,6 +30,8 @@ import org.xmlpull.v1.XmlPullParserException;
 
 import java.io.IOException;
 import java.net.URISyntaxException;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 /**
@@ -57,6 +63,94 @@ public class DefaultLayoutParser extends AutoInstallsLayout {
     public DefaultLayoutParser(Context context, LauncherWidgetHolder appWidgetHolder,
             LayoutParserCallback callback, Resources sourceRes, int layoutId) {
         super(context, appWidgetHolder, callback, sourceRes, layoutId, TAG_FAVORITES);
+    }
+
+    @Override
+    protected int parseLayout(XmlElement rootElement)
+            throws XmlPullParserException, IOException {
+        int count = super.parseLayout(rootElement);
+        if (getHotseatCount() == 0) {
+            count += addFallbackHotseat();
+        }
+        if (count == 0) {
+            count += addFallbackWorkspace();
+        }
+        return count;
+    }
+
+    /**
+     * The AOSP default layout only resolves AOSP package names. On devices where those packages
+     * are missing the hotseat is left empty, so fill it with the first installed launcher apps.
+     */
+    private int addFallbackHotseat() {
+        List<LauncherActivityInfo> apps = getFallbackApps();
+        int max = Math.min(Math.max(1, mIdp.numDatabaseHotseatIcons), apps.size());
+        int added = 0;
+        for (int i = 0; i < max; i++) {
+            if (addFallbackItem(apps.get(i), Favorites.CONTAINER_HOTSEAT, i, i, 0)) {
+                added++;
+            }
+        }
+        return added;
+    }
+
+    /**
+     * When the default layout adds nothing at all, put the remaining installed apps on the first
+     * workspace screen so the home screen is not blank.
+     */
+    private int addFallbackWorkspace() {
+        List<LauncherActivityInfo> apps = getFallbackApps();
+        int start = Math.min(Math.max(1, mIdp.numDatabaseHotseatIcons), apps.size());
+        int columns = Math.max(1, mIdp.numColumns);
+        int capacity = columns * Math.max(1, mIdp.numRows);
+        int added = 0;
+        for (int i = start; i < apps.size() && i - start < capacity; i++) {
+            int position = i - start;
+            int x = position % columns;
+            int y = position / columns;
+            if (addFallbackItem(apps.get(i), Favorites.CONTAINER_DESKTOP, 0, x, y)) {
+                added++;
+            }
+        }
+        return added;
+    }
+
+    private boolean addFallbackItem(LauncherActivityInfo app, int container, int screen,
+            int cellX, int cellY) {
+        Intent intent = new Intent(Intent.ACTION_MAIN)
+                .addCategory(Intent.CATEGORY_LAUNCHER)
+                .setComponent(app.getComponentName())
+                .setFlags(Intent.FLAG_ACTIVITY_NEW_TASK
+                        | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
+        mValues.clear();
+        mValues.put(Favorites.CONTAINER, container);
+        mValues.put(Favorites.SCREEN, screen);
+        mValues.put(Favorites.CELLX, cellX);
+        mValues.put(Favorites.CELLY, cellY);
+        CharSequence label = app.getLabel();
+        return addShortcut(label == null ? app.getComponentName().getPackageName() : label.toString(),
+                intent, Favorites.ITEM_TYPE_APPLICATION) >= 0;
+    }
+
+    private List<LauncherActivityInfo> getFallbackApps() {
+        LauncherApps launcherApps = mContext.getSystemService(LauncherApps.class);
+        if (launcherApps == null) {
+            return new ArrayList<>();
+        }
+        List<LauncherActivityInfo> apps = new ArrayList<>(
+                launcherApps.getActivityList(null, Process.myUserHandle()));
+        String self = mContext.getPackageName();
+        apps.removeIf(app -> self.equals(app.getComponentName().getPackageName()));
+        apps.sort(Comparator.comparing(
+                (LauncherActivityInfo app) -> String.valueOf(app.getLabel()),
+                String.CASE_INSENSITIVE_ORDER));
+        return apps;
+    }
+
+    private int getHotseatCount() {
+        return (int) DatabaseUtils.queryNumEntries(mDb, Favorites.TABLE_NAME,
+                Favorites.CONTAINER + "=?",
+                new String[]{String.valueOf(Favorites.CONTAINER_HOTSEAT)});
     }
 
     @Override

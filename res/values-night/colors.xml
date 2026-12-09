@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     
-    <color name="ios_dock_background">#4D000000</color>
+    <color name="ios_dock_background">#80000000</color>
     <color name="ios_dock_stroke">#1AFFFFFF</color>
     <color name="home_screen_files_folder_icon_color">@color/system_primary_dark</color>
 <color name="materialColorBackground">@android:color/system_background_dark</color>

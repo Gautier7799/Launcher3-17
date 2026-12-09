@@ -291,7 +291,8 @@ public class Hotseat extends CellLayout implements Insettable {
                 lp.width = grid.getHotseatProfile().getBarSizePx() + insets.right;
             }
         } else {
-            mQsb.setVisibility(View.VISIBLE);
+            mQsb.setVisibility(getResources().getBoolean(R.bool.config_show_search_bar)
+                    ? View.VISIBLE : View.GONE);
             lp.gravity = Gravity.BOTTOM;
             lp.width = ViewGroup.LayoutParams.MATCH_PARENT;
 
@@ -335,7 +336,18 @@ public class Hotseat extends CellLayout implements Insettable {
         }
         Resources res = getResources();
         int inset = res.getDimensionPixelSize(R.dimen.ios_dock_inset);
-        int topInset = inset + mActivity.getDeviceProfile().getHotseatProfile().getQsbHeight();
+        DeviceProfile dp = mActivity.getDeviceProfile();
+        int qsbHeight = dp.getHotseatProfile().getQsbHeight();
+        int qsbInsetTop = 0;
+        int qsbInsetBottom = 0;
+        if (mQsb.getVisibility() == View.VISIBLE && qsbHeight > 0
+                && !dp.getHotseatProfile().isQsbInline()) {
+            if (dp.getDeviceProperties().getTaskbarConfiguration().isTaskbarPresent()) {
+                qsbInsetTop = qsbHeight;
+            } else {
+                qsbInsetBottom = qsbHeight;
+            }
+        }
         GradientDrawable shape = new GradientDrawable();
         shape.setShape(GradientDrawable.RECTANGLE);
         shape.setCornerRadius(res.getDimension(R.dimen.ios_dock_corner_radius));
@@ -343,7 +355,8 @@ public class Hotseat extends CellLayout implements Insettable {
         shape.setStroke(
                 res.getDimensionPixelSize(R.dimen.ios_dock_stroke_width),
                 res.getColor(R.color.ios_dock_stroke, getContext().getTheme()));
-        icons.setBackground(new InsetDrawable(shape, inset, topInset, inset, inset));
+        icons.setBackground(new InsetDrawable(shape,
+                inset, inset + qsbInsetTop, inset, inset + qsbInsetBottom));
     }
 
     public void setWorkspace(Workspace<?> w) {

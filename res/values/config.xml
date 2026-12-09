@@ -213,6 +213,11 @@
 
     <bool name="config_widgetPickerSupportsBlurTokens">false</bool>
 
+    <!-- Whether the hotseat reserves space for the on-device search widget. The standalone
+         iOS-style product has no search bar, so the hotseat icons sit at the bottom of the
+         screen and the dock wraps them. -->
+    <bool name="config_show_search_bar">false</bool>
+
     <!-- Disables the full workspace blur and zoom effects behind surfaces like the "All apps" panel
          or the widget picker. -->
     <bool name="reduce_workspace_blur_usage">false</bool>
