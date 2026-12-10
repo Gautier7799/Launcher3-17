@@ -65,16 +65,18 @@ class DockCapsule private constructor(private val host: Hotseat) {
         )
 
         // Ultra-thin Liquid Glass: the wallpaper remains visible through the 14% tint.
-        val panel = android.graphics.drawable.GradientDrawable().apply {
-            setColor(Color.argb(alpha, 255, 255, 255))
-            this.cornerRadius = cornerRadius
-        }
+        val panel = LiquidGlassDrawable(
+            fillColor = Color.argb(alpha, 255, 255, 255),
+            cornerRadiusPx = cornerRadius,
+            borderWidthPx = dp(DockCapsuleGeometry.GLASS_BORDER_WIDTH_DP).coerceAtLeast(1)
+                .toFloat(),
+        )
         host.background = InsetDrawable(
             panel,
             sideMargin,
             top,
             sideMargin,
-            bottom + host.paddingBottom,
+            bottom,
         )
         android.util.Log.d("DockCapsule", "panel h=$panelHeight top=$top bottom=$bottom padBottom=${host.paddingBottom} bg=$host.background bounds=${host.background?.bounds}")
         // The icon row must stay transparent so the capsule behind it is visible.
