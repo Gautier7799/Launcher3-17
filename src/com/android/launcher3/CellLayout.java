@@ -420,9 +420,9 @@ public class CellLayout extends ViewGroup {
                 mBorderSpace = new Point(hotseatBorderSpace, hotseatBorderSpace);
                 if (LauncherPrefs.get(getContext()).get(LauncherPrefs.IOS_DOCK)) {
                     int iconSize = deviceProfile.getWorkspaceProfile().getIconSizePx();
-                    // Tighten only the horizontal dock gaps. The icon views retain their full
-                    // size; their transparent side insets may overlap by 8dp.
-                    int iconOverlap = Math.round(8 * getResources().getDisplayMetrics().density);
+                    // Tighten only the horizontal dock gaps. Keep icon sizes unchanged.
+                    // A 13dp overlap targets the requested 30-35px visual gap on Pixel 8.
+                    int iconOverlap = Math.round(13 * getResources().getDisplayMetrics().density);
                     mBorderSpace = new Point(-iconOverlap, 0);
                     mCellWidth = mFixedCellWidth = iconSize;
                     mCellHeight = mFixedCellHeight =
