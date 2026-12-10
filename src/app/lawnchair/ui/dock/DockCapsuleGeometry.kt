@@ -23,11 +23,17 @@ object DockCapsuleGeometry {
     /** Padding between the panel edge and the icon row, in dp. */
     const val INNER_PADDING_DP = 12
 
+    /**
+     * Extra horizontal padding for the dock icon row. The Hotseat grid distributes four icons
+     * across the full width; this brings the row in to the compact iOS spacing.
+     */
+    const val ICON_ROW_HORIZONTAL_PADDING_DP = 44
+
     /** Corner radius in dp (iOS-style continuous corners, not a full pill). */
     const val CORNER_RADIUS_DP = 32
 
     /** Gap between the dock panel and the bottom navigation bar, in dp. */
-    const val BOTTOM_MARGIN_DP = 12
+    const val BOTTOM_MARGIN_DP = 24
 
     /** Height of the floating search pill above the dock, in dp. */
     const val SEARCH_PILL_HEIGHT_DP = 28
@@ -74,6 +80,10 @@ object DockCapsuleGeometry {
 
     /** Returns the icon-row padding inside the panel, in px. */
     fun innerPaddingPx(density: Float): Int = (INNER_PADDING_DP * density).roundToInt()
+
+    /** Returns the horizontal padding for the dock icon row, in px. */
+    fun iconRowHorizontalPaddingPx(density: Float): Int =
+        (ICON_ROW_HORIZONTAL_PADDING_DP * density).roundToInt()
 
     /** Returns the total container padding applied on each side, in px. */
     fun containerPaddingPx(density: Float): Int = sideMarginPx(density) + innerPaddingPx(density)

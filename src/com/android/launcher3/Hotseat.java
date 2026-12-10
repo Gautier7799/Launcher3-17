@@ -320,7 +320,7 @@ public class Hotseat extends CellLayout implements Insettable {
         Rect padding = grid.getHotseatLayoutPadding(getContext());
         int innerPadding = grid.isVerticalBarLayout()
                 ? 0
-                : DockCapsuleGeometry.INSTANCE.innerPaddingPx(
+                : DockCapsuleGeometry.INSTANCE.iconRowHorizontalPaddingPx(
                         getResources().getDisplayMetrics().density);
         setPadding(padding.left + innerPadding, padding.top + topOverlap,
                 padding.right + innerPadding, padding.bottom);
