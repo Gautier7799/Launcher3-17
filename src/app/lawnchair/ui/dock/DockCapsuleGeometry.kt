@@ -27,7 +27,7 @@ object DockCapsuleGeometry {
      * Extra horizontal padding for the dock icon row. The Hotseat grid distributes four icons
      * across the full width; this brings the row in to the compact iOS spacing.
      */
-    const val ICON_ROW_HORIZONTAL_PADDING_DP = 44
+    const val ICON_ROW_HORIZONTAL_PADDING_DP = 60
 
     /** Corner radius in dp (iOS-style continuous corners, not a full pill). */
     const val CORNER_RADIUS_DP = 32
