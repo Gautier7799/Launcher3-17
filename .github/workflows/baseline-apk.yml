@@ -336,6 +336,9 @@ jobs:
           capture_screenshot launcher-dock.png
 
           # Swipe inward from the right edge to open the Caddy side panel.
+          adb shell settings put global window_animation_scale 0 || true
+          adb shell settings put global transition_animation_scale 0 || true
+          adb shell settings put global animator_duration_scale 0 || true
           adb shell am force-stop com.android.launcher3 || true
           adb shell am start -W -n com.android.launcher3/.Launcher || true
           sleep 15
@@ -357,8 +360,21 @@ jobs:
             grep -n "Process: com.android.launcher3" -B 5 -A 120 app-library-logcat.txt
             exit 1
           fi
-          adb shell uiautomator dump /sdcard/app-library-ui.xml
-          adb pull /sdcard/app-library-ui.xml app-library-ui.xml
+          if ! grep -q "CaddyAppLibrary categories=" app-library-logcat.txt; then
+            echo "Caddy App Library did not bind"
+            grep -n "CaddyAppLibrary" app-library-logcat.txt || true
+            exit 1
+          fi
+          for attempt in 1 2 3; do
+            adb shell uiautomator dump /sdcard/app-library-ui.xml && break
+            sleep 3
+          done
+          adb pull /sdcard/app-library-ui.xml app-library-ui.xml || true
+          if [ ! -s app-library-ui.xml ]; then
+            echo "Could not dump the App Library UI"
+            capture_screenshot app-library.png
+            exit 1
+          fi
           if ! grep -q "App Library" app-library-ui.xml; then
             echo "Missing App Library title"
             cat app-library-ui.xml

@@ -21,6 +21,7 @@ import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.util.AttributeSet
+import android.util.Log
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.LayoutInflater
@@ -99,6 +100,7 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
         content.removeAllViews()
         val apps = launcher.appsView?.appsStore?.apps?.toList().orEmpty()
         val categories = CaddyHomeCardSource.build(context, apps)
+        Log.i(TAG, "CaddyAppLibrary categories=${categories.size} apps=${apps.size}")
 
         content.addView(buildSearchHeader())
         if (categories.isEmpty()) return
@@ -312,6 +314,7 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
     private fun dp(value: Float): Int = (value * resources.displayMetrics.density).toInt()
 
     companion object {
+        private const val TAG = "CaddyAppLibrary"
         private const val FEATURED_APP_COUNT = 4
         private const val CLOSE_DURATION_MS = 150L
         private const val OPEN_DURATION_MS = 180L
