@@ -123,7 +123,10 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
             useDefaultMargins = false
             setPadding(dp(16f), dp(8f), dp(16f), dp(28f))
         }
-        scroll.addView(grid)
+        scroll.addView(grid, ViewGroup.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+        ))
         content.addView(
             scroll,
             LayoutParams(LayoutParams.MATCH_PARENT, 0).apply { weight = 1f },
@@ -132,6 +135,8 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
         val resolveApp = appResolver(apps)
         categories.forEachIndexed { index, category ->
             val categoryApps = category.appKeys.mapNotNull(resolveApp)
+            Log.i(TAG, "category ${category.title} keys=${category.appKeys.size} "
+                    + "resolved=${categoryApps.size}")
             if (categoryApps.isEmpty()) return@forEachIndexed
             val card = buildCategoryCard(category.title, categoryApps)
             val params = GridLayout.LayoutParams(

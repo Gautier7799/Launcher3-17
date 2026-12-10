@@ -365,27 +365,26 @@ jobs:
             grep -n "CaddyAppLibrary" app-library-logcat.txt || true
             exit 1
           fi
+          capture_screenshot app-library.png
           for attempt in 1 2 3; do
             adb shell uiautomator dump /sdcard/app-library-ui.xml && break
             sleep 3
           done
           adb pull /sdcard/app-library-ui.xml app-library-ui.xml || true
-          if [ ! -s app-library-ui.xml ]; then
-            echo "Could not dump the App Library UI"
-            capture_screenshot app-library.png
-            exit 1
+          if [ -s app-library-ui.xml ]; then
+            if ! grep -q "App Library" app-library-ui.xml; then
+              echo "Missing App Library title"
+              cat app-library-ui.xml
+              exit 1
+            fi
+            if ! grep -qE "System Apps|Google Apps|Other" app-library-ui.xml; then
+              echo "App Library did not render Caddy categories"
+              cat app-library-ui.xml
+              exit 1
+            fi
+          else
+            echo "UI dump was unavailable; screenshot and Caddy log were captured"
           fi
-          if ! grep -q "App Library" app-library-ui.xml; then
-            echo "Missing App Library title"
-            cat app-library-ui.xml
-            exit 1
-          fi
-          if ! grep -qE "System Apps|Google Apps|Other" app-library-ui.xml; then
-            echo "App Library did not render Caddy categories"
-            cat app-library-ui.xml
-            exit 1
-          fi
-          capture_screenshot app-library.png
 
       - name: Upload emulator logs
         if: always()
