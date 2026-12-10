@@ -327,8 +327,7 @@ public class Hotseat extends CellLayout implements Insettable {
                         + getResources().getDimensionPixelSize(R.dimen.ios_dock_horizontal_padding)
                 : 0;
         int iosDockVerticalInset = iosDock
-                ? Math.max(0, (Math.min(lp.height,
-                        getResources().getDimensionPixelSize(R.dimen.ios_dock_height))
+                ? Math.max(0, (getResources().getDimensionPixelSize(R.dimen.ios_dock_height)
                         - grid.getWorkspaceProfile().getIconSizePx()) / 2)
                 : 0;
         setPadding(padding.left + mDockSidePadding,
