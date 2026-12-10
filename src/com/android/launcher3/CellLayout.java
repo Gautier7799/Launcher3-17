@@ -449,6 +449,10 @@ public class CellLayout extends ViewGroup {
      */
     public void resetCellSize(DeviceProfile deviceProfile) {
         resetCellSizeInternal(deviceProfile);
+        if (mShortcutsAndWidgets != null) {
+            mShortcutsAndWidgets.setCellDimensions(mCellWidth, mCellHeight,
+                    mCountX, mCountY, mBorderSpace);
+        }
         requestLayout();
     }
 
