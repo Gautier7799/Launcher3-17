@@ -40,7 +40,6 @@ class DockCapsule private constructor(private val host: Hotseat) {
     fun update() = updateBounds()
 
     private fun updateBounds() {
-        if (host.shortcutsAndWidgets == null) return
         val width = host.width
         val height = host.height
         if (width <= 0 || height <= 0) return
@@ -80,6 +79,7 @@ class DockCapsule private constructor(private val host: Hotseat) {
         )
         host.isClickable = false
         host.isFocusable = false
+        host.invalidate()
     }
 
     private fun attach() {
