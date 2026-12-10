@@ -24,21 +24,15 @@ import static com.android.launcher3.util.MultiTranslateDelegate.INDEX_BUBBLE_ADJ
 import android.animation.AnimatorSet;
 import android.animation.ObjectAnimator;
 import android.animation.ValueAnimator;
-import android.app.Activity;
 import android.content.Context;
 import android.content.SharedPreferences;
-import android.content.res.Configuration;
 import android.content.res.Resources;
-import android.graphics.Bitmap;
+import android.graphics.Color;
 import android.graphics.Rect;
-import android.graphics.drawable.Drawable;
 import android.graphics.drawable.InsetDrawable;
-import android.os.Handler;
-import android.os.Looper;
 import android.util.AttributeSet;
 import android.view.Gravity;
 import android.view.MotionEvent;
-import android.view.PixelCopy;
 import android.view.View;
 import android.view.ViewDebug;
 import android.view.ViewGroup;
@@ -51,7 +45,7 @@ import com.android.launcher3.ShortcutAndWidgetContainer.TranslationProvider;
 import com.android.launcher3.celllayout.CellLayoutLayoutParams;
 import com.android.launcher3.dagger.LauncherComponentProvider;
 import com.android.launcher3.dragndrop.SystemDragItemInfo;
-import com.android.launcher3.graphics.LiquidGlassDockDrawable;
+import com.android.launcher3.graphics.LiquidGlassDrawable;
 import com.android.launcher3.homescreenfiles.HomeScreenFilesUtilsKt;
 import com.android.launcher3.model.data.ItemInfo;
 import com.android.launcher3.model.data.LauncherAppWidgetInfo;
@@ -110,9 +104,8 @@ public class Hotseat extends CellLayout implements Insettable {
 
     private final View mQsb;
 
-    private @Nullable LiquidGlassDockDrawable mDockDrawable;
+    private @Nullable LiquidGlassDrawable mDockDrawable;
     private final Rect mDockBounds = new Rect();
-    private boolean mDockBackdropRequested;
 
     private final LauncherPrefChangeListener mPrefListener = key -> {
         if (LauncherPrefs.IOS_DOCK.getSharedPrefKey().equals(key)
@@ -352,7 +345,6 @@ public class Hotseat extends CellLayout implements Insettable {
         boolean enabled = LauncherPrefs.get(getContext()).get(LauncherPrefs.IOS_DOCK);
         if (!enabled || mHasVerticalHotseat) {
             mDockBounds.setEmpty();
-            if (mDockDrawable != null) mDockDrawable.setBackdrop(null);
             setBackground(null);
             setElevation(0);
             icons.setBackground(null);
@@ -371,19 +363,16 @@ public class Hotseat extends CellLayout implements Insettable {
 
         Resources res = getResources();
         if (mDockDrawable == null) {
-            mDockDrawable = new LiquidGlassDockDrawable(
+            mDockDrawable = new LiquidGlassDrawable(
+                    Color.argb(36, 255, 255, 255),
                     res.getDimension(R.dimen.ios_dock_corner_radius),
-                    res.getDisplayMetrics().density,
-                    isNightMode());
+                    res.getDisplayMetrics().density);
         }
 
         int opacity = LauncherPrefs.get(getContext()).get(LauncherPrefs.IOS_DOCK_OPACITY);
         mDockDrawable.setAlpha(Math.round(255f * Math.max(0, Math.min(100, opacity)) / 100f));
 
-        if (!mDockBounds.equals(capsule)) {
-            mDockBounds.set(capsule);
-            mDockDrawable.setBackdrop(null);
-        }
+        mDockBounds.set(capsule);
 
         setBackground(new InsetDrawable(mDockDrawable,
                 mDockBounds.left,
@@ -445,93 +434,6 @@ public class Hotseat extends CellLayout implements Insettable {
         int top = Math.max(0, Math.min(containerHeight - capsuleHeight,
                 iconBounds.centerY() - capsuleHeight / 2));
         return new Rect(left, top, right, top + capsuleHeight);
-    }
-
-    private boolean isNightMode() {
-        return (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
-                == Configuration.UI_MODE_NIGHT_YES;
-    }
-
-    private void requestDockBackdrop() {
-        if (mDockDrawable == null || mDockDrawable.hasBackdrop() || mDockBackdropRequested
-                || mDockBounds.isEmpty() || getWidth() == 0 || getHeight() == 0) {
-            return;
-        }
-        mDockBackdropRequested = true;
-        postDelayed(this::captureDockBackdrop, 120);
-    }
-
-    private void captureDockBackdrop() {
-        if (mDockDrawable == null || mDockBounds.isEmpty() || getWidth() == 0 || getHeight() == 0) {
-            mDockBackdropRequested = false;
-            return;
-        }
-        Drawable restore = getBackground();
-        Rect captureBounds = new Rect(mDockBounds);
-        ShortcutAndWidgetContainer icons = getShortcutsAndWidgets();
-        float iconsAlpha = icons == null ? 1f : icons.getAlpha();
-        if (icons != null) icons.setAlpha(0f);
-        setBackground(null);
-        postDelayed(() -> captureDockBackdropNow(restore, captureBounds, icons, iconsAlpha), 80);
-    }
-
-    private void captureDockBackdropNow(Drawable restore, Rect captureBounds,
-            ShortcutAndWidgetContainer icons, float iconsAlpha) {
-        Activity activity = getActivity();
-        if (mDockDrawable == null || captureBounds.isEmpty() || getWidth() == 0
-                || getHeight() == 0 || activity == null) {
-            if (icons != null) icons.setAlpha(iconsAlpha);
-            mDockBackdropRequested = false;
-            updateDockBackground();
-            return;
-        }
-        try {
-            int width = captureBounds.width();
-            int height = captureBounds.height();
-            int[] location = new int[2];
-            getLocationInWindow(location);
-            Rect source = new Rect(location[0] + captureBounds.left,
-                    location[1] + captureBounds.top,
-                    location[0] + captureBounds.right,
-                    location[1] + captureBounds.bottom);
-            Bitmap bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
-            PixelCopy.request(activity.getWindow(), source, bitmap, result -> {
-                boolean sameCapsule = mDockBounds.equals(captureBounds);
-                if (result == PixelCopy.SUCCESS && sameCapsule
-                        && LauncherPrefs.get(getContext()).get(LauncherPrefs.IOS_DOCK)) {
-                    mDockDrawable.setBackdrop(blurBackdrop(bitmap));
-                } else {
-                    bitmap.recycle();
-                }
-                if (icons != null) icons.setAlpha(iconsAlpha);
-                mDockBackdropRequested = false;
-                if (sameCapsule) {
-                    setBackground(restore);
-                } else {
-                    updateDockBackground();
-                }
-            }, new Handler(Looper.getMainLooper()));
-        } catch (Throwable t) {
-            if (icons != null) icons.setAlpha(iconsAlpha);
-            mDockBackdropRequested = false;
-            updateDockBackground();
-        }
-    }
-
-    private @Nullable Activity getActivity() {
-        if (mActivity instanceof Activity) return (Activity) mActivity;
-        return getContext() instanceof Activity ? (Activity) getContext() : null;
-    }
-
-    private static Bitmap blurBackdrop(Bitmap source) {
-        int width = Math.max(1, source.getWidth() / 10);
-        int height = Math.max(1, source.getHeight() / 10);
-        Bitmap small = Bitmap.createScaledBitmap(source, width, height, true);
-        Bitmap blurred = Bitmap.createScaledBitmap(small, source.getWidth(), source.getHeight(),
-                true);
-        if (small != blurred) small.recycle();
-        source.recycle();
-        return blurred;
     }
 
     /** Applies the user-selected dock icon scale from launcher settings. */
