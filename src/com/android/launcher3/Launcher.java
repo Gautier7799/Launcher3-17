@@ -2278,7 +2278,7 @@ public class Launcher extends StatefulActivity<LauncherState>
             return;
         }
         mLastAppLibraryOpen = now;
-        startActivity(new Intent(this, AppLibraryActivity.class));
+        app.lawnchair.homecards.CaddyAppLibraryPage.show(this);
     }
 
     /** Called to updated any prediction info by the {@link #modelCallbacks} */

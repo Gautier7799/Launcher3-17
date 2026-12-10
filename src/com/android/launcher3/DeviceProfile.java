@@ -445,9 +445,9 @@ public class DeviceProfile {
         );
 
         if (!isVerticalLayout) {
-            int dockBarHeight = com.android.launcher3.graphics.DockCapsuleGeometry
+            int dockBarHeight = app.lawnchair.ui.dock.DockCapsuleGeometry.INSTANCE
                     .preferredHeightPx(mMetrics.density)
-                    + com.android.launcher3.graphics.DockCapsuleGeometry
+                    + app.lawnchair.ui.dock.DockCapsuleGeometry.INSTANCE
                             .bottomMarginPx(mMetrics.density);
             mHotseatProfile = mHotseatProfile.withMinimumBarSize(dockBarHeight);
         }
