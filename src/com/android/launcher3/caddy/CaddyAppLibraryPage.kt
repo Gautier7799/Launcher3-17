@@ -71,7 +71,6 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
         addView(root, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
 
         scrim.setBackgroundColor(Color.argb(120, 0, 0, 0))
-        scrim.setOnClickListener { (context as? Launcher)?.let { close(it) } }
         root.addView(scrim, FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.MATCH_PARENT,
             FrameLayout.LayoutParams.MATCH_PARENT,
@@ -89,6 +88,7 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
         }
         panel.clipToOutline = true
         panel.elevation = dp(18f).toFloat()
+        panel.isClickable = true
         panelWidth = minOf((resources.displayMetrics.widthPixels * 0.92f).toInt(), dp(460f))
         root.addView(panel, FrameLayout.LayoutParams(
             panelWidth,
@@ -308,7 +308,7 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
     }
 
     override fun handleClose(animate: Boolean) {
-        Log.i(TAG, "CaddyAppLibrary closing")
+        Log.i(TAG, "CaddyAppLibrary closing", Throwable("close"))
         boundLauncher?.appsView?.appsStore?.removeUpdateListener(appsUpdatedListener)
         boundLauncher = null
         val duration = if (animate) CLOSE_DURATION_MS else 0L
