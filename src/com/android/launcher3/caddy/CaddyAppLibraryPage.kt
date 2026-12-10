@@ -35,6 +35,7 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import com.android.launcher3.AbstractFloatingView
+import com.android.launcher3.allapps.AllAppsStore
 import com.android.launcher3.BubbleTextView
 import com.android.launcher3.Launcher
 import com.android.launcher3.R
@@ -58,6 +59,10 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
     private val panel = FrameLayout(context)
     private val scrim = View(context)
     private var panelWidth = 0
+    private var boundLauncher: Launcher? = null
+    private val appsUpdatedListener = AllAppsStore.OnUpdateListener {
+        boundLauncher?.let { if (mIsOpen) bind(it) }
+    }
 
     init {
         setBackgroundColor(Color.TRANSPARENT)
@@ -97,6 +102,11 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
     }
 
     fun bind(launcher: Launcher) {
+        if (boundLauncher !== launcher) {
+            boundLauncher?.appsView?.appsStore?.removeUpdateListener(appsUpdatedListener)
+            boundLauncher = launcher
+            launcher.appsView?.appsStore?.addUpdateListener(appsUpdatedListener)
+        }
         content.removeAllViews()
         val apps = launcher.appsView?.appsStore?.apps?.toList().orEmpty()
         val categories = CaddyHomeCardSource.build(context, apps)
@@ -298,6 +308,9 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
     }
 
     override fun handleClose(animate: Boolean) {
+        Log.i(TAG, "CaddyAppLibrary closing")
+        boundLauncher?.appsView?.appsStore?.removeUpdateListener(appsUpdatedListener)
+        boundLauncher = null
         val duration = if (animate) CLOSE_DURATION_MS else 0L
         panel.animate().cancel()
         scrim.animate().cancel()
@@ -332,8 +345,8 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
             }
             val page = CaddyAppLibraryPage(launcher)
             page.bind(launcher)
-            page.panel.translationX = page.panelWidth.toFloat()
-            page.scrim.alpha = 0f
+            page.panel.translationX = 0f
+            page.scrim.alpha = 1f
             page.markOpen()
             launcher.dragLayer.addView(
                 page,
@@ -342,8 +355,8 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
                     ViewGroup.LayoutParams.MATCH_PARENT,
                 ),
             )
-            page.panel.animate().translationX(0f).setDuration(OPEN_DURATION_MS).start()
-            page.scrim.animate().alpha(1f).setDuration(OPEN_DURATION_MS).start()
+            Log.i(TAG, "CaddyAppLibrary shown width=${page.panelWidth} "
+                    + "attached=${page.isAttachedToWindow}")
         }
 
         /** Closes the App Library if it is open. */
