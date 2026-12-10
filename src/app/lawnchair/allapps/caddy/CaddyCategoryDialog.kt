@@ -134,7 +134,7 @@ object CaddyCategoryDialog {
             val appIcon = LayoutInflater.from(context)
                 .inflate(R.layout.all_apps_icon, iconFrame, false) as BubbleTextView
             appIcon.applyFromApplicationInfo(app)
-            appIcon.setTextVisibility(false)
+            appIcon.setContainerTextVisibility(false)
             appIcon.setLongPressTimeoutFactor(1f)
             appIcon.contentDescription = app.title
             appIcon.setOnClickListener { view ->

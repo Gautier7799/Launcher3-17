@@ -450,6 +450,34 @@ private constructor(
         }
 
         /**
+         * Shows the standard long-press popup for [icon], used by views that are not part of the
+         * workspace's normal long-press flow (for example the Caddy App Library cards).
+         */
+        @JvmStatic
+        fun showForIcon(icon: BubbleTextView): PopupContainerWithArrow<*>? {
+            val activityContext = ActivityContext.lookupContext(icon.context)
+            if (getOpen(activityContext) != null) {
+                icon.clearFocus()
+                return null
+            }
+            val item = icon.tag as? ItemInfo ?: return null
+            val deepShortcutCount =
+                activityContext.activityComponent.popupDataProvider.getShortcutCountForItem(item)
+            val container = create<Launcher>(
+                context = icon.context,
+                originalView = icon,
+                itemInfo = item,
+            )
+            if (Flags.expandableLongPressMenu()) {
+                container.showComposePopup(emptyList(), deepShortcutCount)
+            } else {
+                container.populateAndShowRows(deepShortcutCount, emptyList())
+            }
+            container.requestFocus()
+            return container
+        }
+
+        /**
          * Finds the first instance of the Widgets Shortcut from the SystemShortcut List
          *
          * @param systemShortcuts List of SystemShortcut instances to search

@@ -61,8 +61,8 @@ import com.android.launcher3.util.MultiPropertyFactory;
 import com.android.launcher3.util.MultiPropertyFactory.MultiProperty;
 import com.android.launcher3.util.MultiTranslateDelegate;
 import com.android.launcher3.util.MultiValueAlpha;
+import app.lawnchair.ui.dock.DockCapsule;
 import app.lawnchair.ui.dock.DockCapsuleGeometry;
-import app.lawnchair.ui.dock.LiquidGlassDrawable;
 import com.android.launcher3.views.ActivityContext;
 import com.android.launcher3.widget.PendingAddWidgetInfo;
 
@@ -112,7 +112,7 @@ public class Hotseat extends CellLayout implements Insettable {
 
     private final View mQsb;
 
-    private @Nullable LiquidGlassDrawable mDockDrawable;
+    private @Nullable DockCapsule mDockCapsule;
 
     private final LauncherPrefChangeListener mPrefListener = key -> {
         if (LauncherPrefs.IOS_DOCK.getSharedPrefKey().equals(key)
@@ -332,7 +332,7 @@ public class Hotseat extends CellLayout implements Insettable {
     @Override
     protected void onSizeChanged(int w, int h, int oldw, int oldh) {
         super.onSizeChanged(w, h, oldw, oldh);
-        if (mDockDrawable != null) {
+        if (mDockCapsule != null) {
             updateDockBackground();
         }
     }
@@ -353,41 +353,16 @@ public class Hotseat extends CellLayout implements Insettable {
     }
 
     private void updateDockBackground() {
-        ShortcutAndWidgetContainer icons = getShortcutsAndWidgets();
-        if (icons == null) {
-            return;
-        }
-        boolean enabled = LauncherPrefs.get(getContext()).get(LauncherPrefs.IOS_DOCK);
-        if (!enabled || mHasVerticalHotseat) {
+        if (mHasVerticalHotseat) {
             setBackground(null);
             setElevation(0);
-            icons.setBackground(null);
             return;
         }
-        Resources res = getResources();
-        float density = res.getDisplayMetrics().density;
-        int opacity = LauncherPrefs.get(getContext()).get(LauncherPrefs.IOS_DOCK_OPACITY);
-        opacity = Math.max(0, Math.min(100, opacity));
-        int alpha = Math.round(255f * opacity / 100f);
-        int tintAlpha = Math.round(255f * DockCapsuleGeometry.GLASS_TINT_PERCENT / 100f);
-        int tint = Color.argb(tintAlpha, 255, 255, 255);
-        int panelHeight = DockCapsuleGeometry.INSTANCE.panelHeightPx(getHeight(), density);
-        float cornerRadius = DockCapsuleGeometry.INSTANCE.cornerRadiusPx(panelHeight, density);
-        mDockDrawable = new LiquidGlassDrawable(
-                tint,
-                cornerRadius,
-                density * DockCapsuleGeometry.GLASS_BORDER_WIDTH_DP);
-        mDockDrawable.setAlpha(alpha);
-        int hInset = DockCapsuleGeometry.INSTANCE.sideMarginPx(density);
-        int bottomInset = DockCapsuleGeometry.INSTANCE.bottomMarginPx(density);
-        int topInset = Math.max(0, getHeight() - panelHeight - bottomInset);
-
-        // The 12dp icon padding is applied by setInsets; this InsetDrawable owns only the
-        // 2dp capsule margin and the 90dp panel height.
-        setBackground(new InsetDrawable(mDockDrawable, hInset, topInset, hInset,
-                bottomInset + getPaddingBottom()));
-        setElevation(8 * density);
-        icons.setBackground(null);
+        if (mDockCapsule == null) {
+            mDockCapsule = DockCapsule.apply(this);
+        } else {
+            mDockCapsule.update();
+        }
     }
 
     /** Applies the user-selected dock icon scale from launcher settings. */
