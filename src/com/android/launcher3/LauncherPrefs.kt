@@ -330,6 +330,9 @@ constructor(@ApplicationContext private val encryptedContext: Context) {
         val IOS_DOCK_OPACITY = backedUpItem("pref_ios_dock_opacity", 60)
 
         @JvmField
+        val IOS_DOCK_ICON_SPACING = backedUpItem("pref_ios_dock_icon_spacing", 0)
+
+        @JvmField
         val EXPANDED_POPUP_MENU_SECTION =
             backedUpItem("pref_expanded_popup_menu", ExpandedSection.SYSTEM)
 

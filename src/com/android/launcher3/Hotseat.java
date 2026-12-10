@@ -112,6 +112,10 @@ public class Hotseat extends CellLayout implements Insettable {
         if (LauncherPrefs.IOS_DOCK.getSharedPrefKey().equals(key)
                 || LauncherPrefs.IOS_DOCK_OPACITY.getSharedPrefKey().equals(key)) {
             updateDockBackground();
+        } else if (LauncherPrefs.IOS_DOCK_ICON_SPACING.getSharedPrefKey().equals(key)
+                && mActivity != null) {
+            resetCellSize(mActivity.getDeviceProfile());
+            updateDockBackground();
         }
     };
 
@@ -333,14 +337,16 @@ public class Hotseat extends CellLayout implements Insettable {
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
         LauncherPrefs.get(getContext()).addListener(mPrefListener,
-                LauncherPrefs.IOS_DOCK, LauncherPrefs.IOS_DOCK_OPACITY);
+                LauncherPrefs.IOS_DOCK, LauncherPrefs.IOS_DOCK_OPACITY,
+                LauncherPrefs.IOS_DOCK_ICON_SPACING);
         updateDockBackground();
     }
 
     @Override
     protected void onDetachedFromWindow() {
         LauncherPrefs.get(getContext()).removeListener(mPrefListener,
-                LauncherPrefs.IOS_DOCK, LauncherPrefs.IOS_DOCK_OPACITY);
+                LauncherPrefs.IOS_DOCK, LauncherPrefs.IOS_DOCK_OPACITY,
+                LauncherPrefs.IOS_DOCK_ICON_SPACING);
         super.onDetachedFromWindow();
     }
 
@@ -397,13 +403,12 @@ public class Hotseat extends CellLayout implements Insettable {
                 ? getResources().getDimensionPixelSize(R.dimen.ios_dock_min_side_inset)
                         + getResources().getDimensionPixelSize(R.dimen.ios_dock_horizontal_padding)
                 : 0;
-        if (desired == mDockSidePadding) return false;
+        if (desired == mDockSidePadding && getPaddingLeft() == desired) return false;
 
-        int delta = desired - mDockSidePadding;
-        android.util.Log.d("DockSpacing", "set desired=" + desired + " delta=" + delta);
+        android.util.Log.d("DockSpacing", "set desired=" + desired
+                + " actual=" + getPaddingLeft());
         mDockSidePadding = desired;
-        setPadding(getPaddingLeft() + delta, getPaddingTop(),
-                getPaddingRight() + delta, getPaddingBottom());
+        setPadding(desired, getPaddingTop(), desired, getPaddingBottom());
         requestLayout();
         post(this::updateDockBackground);
         return true;

@@ -413,8 +413,8 @@ public class CellLayout extends ViewGroup {
                         : 0;
                 int maxHotseatBorderSpace =
                         LauncherPrefs.get(getContext()).get(LauncherPrefs.IOS_DOCK)
-                                ? getResources().getDimensionPixelSize(
-                                        R.dimen.ios_dock_icon_spacing)
+                                ? LauncherPrefs.get(getContext())
+                                        .get(LauncherPrefs.IOS_DOCK_ICON_SPACING)
                                 : deviceProfile.getHotseatProfile().getMaxIconSpacePx();
                 hotseatBorderSpace = Math.min(hotseatBorderSpace, maxHotseatBorderSpace);
                 mBorderSpace = new Point(hotseatBorderSpace, hotseatBorderSpace);

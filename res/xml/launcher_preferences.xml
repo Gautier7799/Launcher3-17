@@ -64,6 +64,17 @@
             app:showSeekBarValue="true" />
 
         <SeekBarPreference
+            android:key="pref_ios_dock_icon_spacing"
+            android:title="@string/ios_dock_icon_spacing_title"
+            android:summary="@string/ios_dock_icon_spacing_summary"
+            android:defaultValue="0"
+            android:min="0"
+            android:max="24"
+            android:persistent="true"
+            app:seekBarIncrement="1"
+            app:showSeekBarValue="true" />
+
+        <SeekBarPreference
             android:key="pref_ios_dock_opacity"
             android:title="@string/ios_dock_opacity_title"
             android:summary="@string/ios_dock_opacity_summary"
