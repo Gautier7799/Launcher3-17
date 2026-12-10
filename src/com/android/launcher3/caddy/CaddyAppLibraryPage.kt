@@ -65,6 +65,7 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
     }
 
     init {
+        content.orientation = VERTICAL
         setBackgroundColor(Color.TRANSPARENT)
         isClickable = true
         isFocusable = true
