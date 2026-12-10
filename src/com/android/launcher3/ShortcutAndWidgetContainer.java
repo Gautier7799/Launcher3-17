@@ -149,6 +149,14 @@ public class ShortcutAndWidgetContainer extends ViewGroup implements FolderIcon.
     }
 
     public int getCellContentHeight() {
+        // The iOS dock uses a fixed hotseat cell height and centers the whole grid
+        // inside its capsule from Hotseat.setInsets(). Do not derive the icon's
+        // internal vertical padding from a transient first measure of this container:
+        // the measured height can change after startup and make icons jump upward.
+        if (mContainerType == HOTSEAT
+                && LauncherPrefs.get(getContext()).get(LauncherPrefs.IOS_DOCK)) {
+            return mActivity.getDeviceProfile().getCellContentHeight(mContainerType);
+        }
         return Math.min(getMeasuredHeight(),
                 mActivity.getDeviceProfile().getCellContentHeight(mContainerType));
     }
