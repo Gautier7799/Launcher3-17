@@ -1371,10 +1371,18 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
                 mSwipeStartPage = getCurrentPage();
             }
             case MotionEvent.ACTION_UP -> {
-                if (!mDragController.isDragging()
-                        && mSwipeStartPage == getPageCount() - 1
-                        && mSwipeStartX - ev.getX() > mSwipeTouchSlop
-                        && Math.abs(mSwipeStartY - ev.getY()) < mSwipeTouchSlop * 2) {
+                float dx = ev.getX() - mSwipeStartX;
+                boolean horizontalSwipe = Math.abs(dx) > mSwipeTouchSlop
+                        && Math.abs(mSwipeStartY - ev.getY()) < mSwipeTouchSlop * 2;
+                int edgeWidth = (int) (24 * getResources().getDisplayMetrics().density);
+                boolean fromRightEdge = mSwipeStartX >= getWidth() - edgeWidth;
+                boolean fromLeftEdge = mSwipeStartX <= edgeWidth;
+                boolean lastPageOverscroll = mSwipeStartPage == getPageCount() - 1
+                        && dx < -mSwipeTouchSlop;
+                if (!mDragController.isDragging() && horizontalSwipe
+                        && (lastPageOverscroll
+                        || (fromRightEdge && dx < -mSwipeTouchSlop)
+                        || (fromLeftEdge && dx > mSwipeTouchSlop))) {
                     mLauncher.openAppLibrary();
                 }
             }

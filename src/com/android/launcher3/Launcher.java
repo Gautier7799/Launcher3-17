@@ -211,7 +211,7 @@ import com.android.launcher3.util.ActivityResultInfo;
 import com.android.launcher3.util.BackPressHandler;
 import com.android.launcher3.util.CannedAnimationCoordinator;
 import com.android.launcher3.util.ContextTracker;
-import com.android.launcher3.applibrary.AppLibraryActivity;
+import com.android.launcher3.caddy.CaddyAppLibraryPage;
 import com.android.launcher3.util.IntSet;
 import com.android.launcher3.util.ItemInflater;
 import com.android.launcher3.util.KeyboardShortcutsDelegate;
@@ -2271,14 +2271,14 @@ public class Launcher extends StatefulActivity<LauncherState>
 
     private long mLastAppLibraryOpen;
 
-    /** Opens the iOS-style App Library, used when the workspace overscrolls past the last page. */
+    /** Opens the Caddy App Library overlay from a workspace edge swipe. */
     public void openAppLibrary() {
         long now = SystemClock.uptimeMillis();
         if (now - mLastAppLibraryOpen < 1000) {
             return;
         }
         mLastAppLibraryOpen = now;
-        startActivity(new Intent(this, AppLibraryActivity.class));
+        CaddyAppLibraryPage.show(this);
     }
 
     /** Called to updated any prediction info by the {@link #modelCallbacks} */
