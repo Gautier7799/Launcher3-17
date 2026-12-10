@@ -79,6 +79,8 @@ class DockCapsule private constructor(private val host: Hotseat) {
             bottom + host.paddingBottom,
         )
         android.util.Log.d("DockCapsule", "panel h=$panelHeight top=$top bottom=$bottom bg=$host.background")
+        // The icon row must stay transparent so the capsule behind it is visible.
+        host.shortcutsAndWidgets?.background = null
         host.isClickable = false
         host.isFocusable = false
         host.invalidate()
