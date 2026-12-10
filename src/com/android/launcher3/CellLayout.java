@@ -422,7 +422,9 @@ public class CellLayout extends ViewGroup {
                     int dockIconSize = deviceProfile.getWorkspaceProfile().getIconSizePx();
                     int spacing = LauncherPrefs.get(getContext())
                             .get(LauncherPrefs.IOS_DOCK_ICON_SPACING);
-                    mBorderSpace = new Point(Math.max(0, spacing), 0);
+                    int minimumIconSpacing = Math.round(
+                            8 * getResources().getDisplayMetrics().density);
+                    mBorderSpace = new Point(Math.max(minimumIconSpacing, spacing), 0);
                     mCellWidth = mFixedCellWidth = dockIconSize;
                     mCellHeight = mFixedCellHeight =
                             deviceProfile.getCellContentHeight(HOTSEAT);
