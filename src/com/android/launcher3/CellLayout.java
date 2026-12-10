@@ -418,6 +418,16 @@ public class CellLayout extends ViewGroup {
                                 : deviceProfile.getHotseatProfile().getMaxIconSpacePx();
                 hotseatBorderSpace = Math.min(hotseatBorderSpace, maxHotseatBorderSpace);
                 mBorderSpace = new Point(hotseatBorderSpace, hotseatBorderSpace);
+                if (LauncherPrefs.get(getContext()).get(LauncherPrefs.IOS_DOCK)) {
+                    int iconSize = deviceProfile.getWorkspaceProfile().getIconSizePx();
+                    int spacing = LauncherPrefs.get(getContext())
+                            .get(LauncherPrefs.IOS_DOCK_ICON_SPACING);
+                    mCellWidth = mFixedCellWidth = iconSize + spacing;
+                    mCellHeight = mFixedCellHeight =
+                            deviceProfile.getCellContentHeight(HOTSEAT);
+                    mShortcutsAndWidgets.setCellDimensions(mCellWidth, mCellHeight,
+                            mCountX, mCountY, mBorderSpace);
+                }
                 break;
             case WORKSPACE:
             default:
@@ -426,8 +436,11 @@ public class CellLayout extends ViewGroup {
                 break;
         }
 
-        mCellWidth = mCellHeight = -1;
-        mFixedCellWidth = mFixedCellHeight = -1;
+        if (!(mContainerType == HOTSEAT
+                && LauncherPrefs.get(getContext()).get(LauncherPrefs.IOS_DOCK))) {
+            mCellWidth = mCellHeight = -1;
+            mFixedCellWidth = mFixedCellHeight = -1;
+        }
     }
 
     /**

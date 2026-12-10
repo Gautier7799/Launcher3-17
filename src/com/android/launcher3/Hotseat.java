@@ -396,17 +396,12 @@ public class Hotseat extends CellLayout implements Insettable {
     }
 
     private boolean syncDockSidePadding(boolean enabled) {
-        android.util.Log.d("DockSpacing", "sync enabled=" + enabled + " current=" + mDockSidePadding
-                + " padding=" + getPaddingLeft() + "/" + getPaddingRight()
-                + " width=" + getWidth());
         int desired = enabled
                 ? getResources().getDimensionPixelSize(R.dimen.ios_dock_min_side_inset)
                         + getResources().getDimensionPixelSize(R.dimen.ios_dock_horizontal_padding)
                 : 0;
         if (desired == mDockSidePadding && getPaddingLeft() == desired) return false;
 
-        android.util.Log.d("DockSpacing", "set desired=" + desired
-                + " actual=" + getPaddingLeft());
         mDockSidePadding = desired;
         setPadding(desired, getPaddingTop(), desired, getPaddingBottom());
         requestLayout();
@@ -421,8 +416,6 @@ public class Hotseat extends CellLayout implements Insettable {
             return new Rect();
         }
 
-        android.util.Log.d("DockSpacing", "bounds padding=" + getPaddingLeft() + "/" + getPaddingRight()
-                + " width=" + getWidth() + " cell=" + getCellWidth());
         Rect iconBounds = new Rect();
         boolean foundIcon = false;
         for (int i = 0; i < icons.getChildCount(); i++) {
