@@ -334,14 +334,21 @@ jobs:
           done
           sleep 5
           adb shell dumpsys activity activities > app-library-gesture-activities.txt || true
-          if ! grep -q "topResumedActivity=.*com.android.launcher3/.applibrary.AppLibraryActivity" app-library-gesture-activities.txt; then
+          if ! grep -q "topResumedActivity=.*com.android.launcher3/.Launcher" app-library-gesture-activities.txt; then
             echo "App Library did not open from the swipe gesture"
             cat app-library-gesture-activities.txt
             exit 1
           fi
+          adb shell uiautomator dump /sdcard/app-library-gesture-ui.xml
+          adb pull /sdcard/app-library-gesture-ui.xml app-library-gesture-ui.xml
+          if ! grep -q "App Library" app-library-gesture-ui.xml; then
+            echo "The Caddy App Library overlay is not visible after the swipe"
+            cat app-library-gesture-ui.xml
+            exit 1
+          fi
 
-          # Start it directly too, so the Compose screen and category data are checked even if
-          # the gesture changes.
+          # Start the standalone App Library activity too, so the Compose screen and category
+          # data stay covered even though the home gesture uses the Caddy overlay.
 
           adb logcat -c
           adb shell am start -W -n com.android.launcher3/.applibrary.AppLibraryActivity || true
