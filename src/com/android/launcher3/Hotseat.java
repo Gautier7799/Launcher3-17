@@ -354,7 +354,6 @@ public class Hotseat extends CellLayout implements Insettable {
         Rect capsule = getDockCapsuleBounds(icons);
         if (capsule.isEmpty()) {
             mDockBounds.setEmpty();
-            if (mDockDrawable != null) mDockDrawable.setBackdrop(null);
             setBackground(null);
             setElevation(0);
             icons.setBackground(null);
