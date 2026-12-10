@@ -426,8 +426,10 @@ public class CellLayout extends ViewGroup {
                             8 * getResources().getDisplayMetrics().density);
                     mBorderSpace = new Point(Math.max(minimumIconSpacing, spacing), 0);
                     mCellWidth = mFixedCellWidth = dockIconSize;
-                    mCellHeight = mFixedCellHeight =
-                            deviceProfile.getCellContentHeight(HOTSEAT);
+                    // Let onMeasure derive the height from the capsule. A fixed icon-sized
+                    // height pins the icons to the top of the capsule.
+                    mCellHeight = -1;
+                    mFixedCellHeight = -1;
                 }
                 break;
             case WORKSPACE:
@@ -437,8 +439,11 @@ public class CellLayout extends ViewGroup {
                 break;
         }
 
-        if (!(mContainerType == HOTSEAT
-                && LauncherPrefs.get(getContext()).get(LauncherPrefs.IOS_DOCK))) {
+        if (mContainerType == HOTSEAT
+                && LauncherPrefs.get(getContext()).get(LauncherPrefs.IOS_DOCK)) {
+            mCellHeight = -1;
+            mFixedCellHeight = -1;
+        } else {
             mCellWidth = mCellHeight = -1;
             mFixedCellWidth = mFixedCellHeight = -1;
         }
@@ -1035,10 +1040,10 @@ public class CellLayout extends ViewGroup {
         int childHeightSize = heightSize - (getPaddingTop() + getPaddingBottom());
 
         if (mFixedCellWidth < 0 || mFixedCellHeight < 0) {
-            int cw = DeviceProfile.calculateCellWidth(childWidthSize, mBorderSpace.x,
-                    mCountX);
-            int ch = DeviceProfile.calculateCellHeight(childHeightSize, mBorderSpace.y,
-                    mCountY);
+            int cw = mFixedCellWidth >= 0 ? mFixedCellWidth
+                    : DeviceProfile.calculateCellWidth(childWidthSize, mBorderSpace.x, mCountX);
+            int ch = mFixedCellHeight >= 0 ? mFixedCellHeight
+                    : DeviceProfile.calculateCellHeight(childHeightSize, mBorderSpace.y, mCountY);
             if (cw != mCellWidth || ch != mCellHeight) {
                 mCellWidth = cw;
                 mCellHeight = ch;
