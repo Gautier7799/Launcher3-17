@@ -420,9 +420,11 @@ public class CellLayout extends ViewGroup {
                 mBorderSpace = new Point(hotseatBorderSpace, hotseatBorderSpace);
                 if (LauncherPrefs.get(getContext()).get(LauncherPrefs.IOS_DOCK)) {
                     int iconSize = deviceProfile.getWorkspaceProfile().getIconSizePx();
-                    int spacing = LauncherPrefs.get(getContext())
-                            .get(LauncherPrefs.IOS_DOCK_ICON_SPACING);
-                    mCellWidth = mFixedCellWidth = iconSize + spacing;
+                    // Tighten only the horizontal dock gaps. The icon views retain their full
+                    // size; their transparent side insets may overlap by 8dp.
+                    int iconOverlap = Math.round(8 * getResources().getDisplayMetrics().density);
+                    mBorderSpace = new Point(-iconOverlap, 0);
+                    mCellWidth = mFixedCellWidth = iconSize;
                     mCellHeight = mFixedCellHeight =
                             deviceProfile.getCellContentHeight(HOTSEAT);
                     mShortcutsAndWidgets.setCellDimensions(mCellWidth, mCellHeight,
