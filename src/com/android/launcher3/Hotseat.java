@@ -525,6 +525,14 @@ public class Hotseat extends CellLayout implements Insettable {
     @Override
     protected void onLayout(boolean changed, int l, int t, int r, int b) {
         super.onLayout(changed, l, t, r, b);
+        if (LauncherPrefs.get(getContext()).get(LauncherPrefs.IOS_DOCK)) {
+            ShortcutAndWidgetContainer icons = getShortcutsAndWidgets();
+            int desiredTop = (getHeight() - icons.getHeight()) / 2;
+            int delta = desiredTop - icons.getTop();
+            if (delta != 0) {
+                icons.offsetTopAndBottom(delta);
+            }
+        }
         updateDockIconScale();
         updateDockBackground();
 

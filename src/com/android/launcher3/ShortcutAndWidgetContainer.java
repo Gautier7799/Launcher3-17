@@ -182,16 +182,6 @@ public class ShortcutAndWidgetContainer extends ViewGroup implements FolderIcon.
                     dp.getWorkspaceProfile().getCellYPaddingPx() >= 0 && mContainerType == WORKSPACE
                             ? dp.getWorkspaceProfile().getCellYPaddingPx()
                             : (int) Math.max(0, ((lp.height - cHeight) / 2f));
-            if (mContainerType == HOTSEAT
-                    && LauncherPrefs.get(getContext()).get(LauncherPrefs.IOS_DOCK)) {
-                View parent = (View) getParent();
-                if (parent != null) {
-                    // The parent may carry asymmetric top/bottom insets. Center the icons
-                    // against the whole capsule, not only the remaining content box.
-                    cellPaddingY += Math.max(0,
-                            (parent.getMeasuredHeight() - getMeasuredHeight()) / 2);
-                }
-            }
 
             // No need to add padding when cell layout border spacing is present.
             boolean noPaddingX =

@@ -596,5 +596,5 @@
     <dimen name="ios_dock_horizontal_padding">0dp</dimen>
     <dimen name="ios_dock_min_side_inset">2dp</dimen>
     <dimen name="ios_dock_height">90dp</dimen>
-    <dimen name="ios_dock_bottom_margin">16dp</dimen>
+    <dimen name="ios_dock_bottom_margin">24dp</dimen>
 </resources>
