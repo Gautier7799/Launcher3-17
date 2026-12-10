@@ -428,8 +428,6 @@ public class CellLayout extends ViewGroup {
                     mCellWidth = mFixedCellWidth = dockIconSize;
                     mCellHeight = mFixedCellHeight =
                             deviceProfile.getCellContentHeight(HOTSEAT);
-                    mShortcutsAndWidgets.setCellDimensions(mCellWidth, mCellHeight,
-                            mCountX, mCountY, mBorderSpace);
                 }
                 break;
             case WORKSPACE:
