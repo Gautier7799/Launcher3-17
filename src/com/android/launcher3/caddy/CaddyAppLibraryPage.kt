@@ -140,7 +140,7 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
             if (categoryApps.isEmpty()) return@forEachIndexed
             val card = buildCategoryCard(category.title, categoryApps)
             val params = GridLayout.LayoutParams(
-                GridLayout.spec(index / 2, 1f),
+                GridLayout.spec(index / 2),
                 GridLayout.spec(index % 2, 1f),
             ).apply {
                 width = 0
