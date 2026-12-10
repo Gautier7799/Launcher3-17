@@ -310,9 +310,14 @@ public class Hotseat extends CellLayout implements Insettable {
             lp.height = grid.getHotseatProfile().getBarSizePx() + topOverlap;
         }
 
+        boolean iosDock = !grid.isVerticalBarLayout()
+                && LauncherPrefs.get(getContext()).get(LauncherPrefs.IOS_DOCK);
+        lp.bottomMargin = iosDock
+                ? getResources().getDimensionPixelSize(R.dimen.ios_dock_bottom_margin)
+                : 0;
+
         Rect padding = grid.getHotseatLayoutPadding(getContext());
-        int dockSidePadding = (!grid.isVerticalBarLayout()
-                && LauncherPrefs.get(getContext()).get(LauncherPrefs.IOS_DOCK))
+        int dockSidePadding = iosDock
                 ? getResources().getDimensionPixelSize(R.dimen.ios_dock_min_side_inset)
                         + getResources().getDimensionPixelSize(R.dimen.ios_dock_horizontal_padding)
                 : 0;
