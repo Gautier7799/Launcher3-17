@@ -1633,6 +1633,11 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
             mWallpaperOffset.jumpToFinal();
         }
         super.onLayout(changed, left, top, right, bottom);
+        // Keep the right-edge swipe available to the workspace instead of the system
+        // back gesture, so the Caddy side panel can be opened from that edge.
+        int edgeWidth = (int) (24 * getResources().getDisplayMetrics().density);
+        setSystemGestureExclusionRects(Collections.singletonList(
+                new Rect(right - edgeWidth, 0, right, bottom)));
         updatePageAlphaValues();
     }
 

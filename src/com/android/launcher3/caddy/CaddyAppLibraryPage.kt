@@ -23,6 +23,7 @@ import android.graphics.drawable.GradientDrawable
 import android.util.AttributeSet
 import android.util.Log
 import android.util.TypedValue
+import android.view.GestureDetector
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.MotionEvent
@@ -63,6 +64,14 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
     private val appsUpdatedListener = AllAppsStore.OnUpdateListener {
         boundLauncher?.let { if (mIsOpen) bind(it) }
     }
+    private val scrimGestureDetector by lazy {
+        GestureDetector(context, object : GestureDetector.SimpleOnGestureListener() {
+            override fun onSingleTapUp(e: MotionEvent): Boolean {
+                (context as? Launcher)?.let { close(it) }
+                return true
+            }
+        })
+    }
 
     init {
         content.orientation = VERTICAL
@@ -72,6 +81,10 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
         addView(root, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
 
         scrim.setBackgroundColor(Color.argb(120, 0, 0, 0))
+        scrim.setOnTouchListener { _, event ->
+            scrimGestureDetector.onTouchEvent(event)
+            true
+        }
         root.addView(scrim, FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.MATCH_PARENT,
             FrameLayout.LayoutParams.MATCH_PARENT,
@@ -136,8 +149,6 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
         val resolveApp = appResolver(apps)
         categories.forEachIndexed { index, category ->
             val categoryApps = category.appKeys.mapNotNull(resolveApp)
-            Log.i(TAG, "category ${category.title} keys=${category.appKeys.size} "
-                    + "resolved=${categoryApps.size}")
             if (categoryApps.isEmpty()) return@forEachIndexed
             val card = buildCategoryCard(category.title, categoryApps)
             val params = GridLayout.LayoutParams(
@@ -314,7 +325,7 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
     }
 
     override fun handleClose(animate: Boolean) {
-        Log.i(TAG, "CaddyAppLibrary closing", Throwable("close"))
+        Log.i(TAG, "CaddyAppLibrary closing")
         boundLauncher?.appsView?.appsStore?.removeUpdateListener(appsUpdatedListener)
         boundLauncher = null
         val duration = if (animate) CLOSE_DURATION_MS else 0L

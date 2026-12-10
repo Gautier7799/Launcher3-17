@@ -371,6 +371,16 @@ jobs:
             sleep 3
           done
           adb pull /sdcard/app-library-ui.xml app-library-ui.xml || true
+          adb shell input keyevent KEYCODE_BACK || true
+          sleep 2
+          adb logcat -c
+          adb shell input swipe 1040 1200 100 1200 250
+          sleep 5
+          if ! adb logcat -d | grep -q "CaddyAppLibrary categories="; then
+            echo "App Library did not open from the right-edge swipe"
+            adb logcat -d | grep -n "CaddyAppLibrary" || true
+            exit 1
+          fi
           if [ -s app-library-ui.xml ]; then
             if ! grep -q "App Library" app-library-ui.xml; then
               echo "Missing App Library title"
