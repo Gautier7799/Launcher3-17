@@ -455,7 +455,7 @@ private constructor(
          */
         @JvmStatic
         fun showForIcon(icon: BubbleTextView): PopupContainerWithArrow<*>? {
-            val activityContext = ActivityContext.lookupContext(icon.context)
+            val activityContext: ActivityContext = ActivityContext.lookupContext(icon.context)
             if (getOpen(activityContext) != null) {
                 icon.clearFocus()
                 return null
