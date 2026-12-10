@@ -106,6 +106,7 @@ public class Hotseat extends CellLayout implements Insettable {
 
     private @Nullable LiquidGlassDrawable mDockDrawable;
     private final Rect mDockBounds = new Rect();
+    private int mDockSidePadding;
 
     private final LauncherPrefChangeListener mPrefListener = key -> {
         if (LauncherPrefs.IOS_DOCK.getSharedPrefKey().equals(key)
@@ -317,12 +318,12 @@ public class Hotseat extends CellLayout implements Insettable {
                 : 0;
 
         Rect padding = grid.getHotseatLayoutPadding(getContext());
-        int dockSidePadding = iosDock
+        mDockSidePadding = iosDock
                 ? getResources().getDimensionPixelSize(R.dimen.ios_dock_min_side_inset)
                         + getResources().getDimensionPixelSize(R.dimen.ios_dock_horizontal_padding)
                 : 0;
-        setPadding(padding.left + dockSidePadding, padding.top + topOverlap,
-                padding.right + dockSidePadding, padding.bottom);
+        setPadding(padding.left + mDockSidePadding, padding.top + topOverlap,
+                padding.right + mDockSidePadding, padding.bottom);
         setLayoutParams(lp);
         InsettableFrameLayout.dispatchInsets(this, insets);
         updateDockBackground();
@@ -348,6 +349,7 @@ public class Hotseat extends CellLayout implements Insettable {
         if (icons == null) return;
 
         boolean enabled = LauncherPrefs.get(getContext()).get(LauncherPrefs.IOS_DOCK);
+        if (syncDockSidePadding(enabled)) return;
         if (!enabled || mHasVerticalHotseat) {
             mDockBounds.setEmpty();
             setBackground(null);
@@ -385,6 +387,22 @@ public class Hotseat extends CellLayout implements Insettable {
                 getHeight() - mDockBounds.bottom));
         setElevation(8 * res.getDisplayMetrics().density);
         icons.setBackground(null);
+    }
+
+    private boolean syncDockSidePadding(boolean enabled) {
+        int desired = enabled
+                ? getResources().getDimensionPixelSize(R.dimen.ios_dock_min_side_inset)
+                        + getResources().getDimensionPixelSize(R.dimen.ios_dock_horizontal_padding)
+                : 0;
+        if (desired == mDockSidePadding) return false;
+
+        int delta = desired - mDockSidePadding;
+        mDockSidePadding = desired;
+        setPadding(getPaddingLeft() + delta, getPaddingTop(),
+                getPaddingRight() + delta, getPaddingBottom());
+        requestLayout();
+        post(this::updateDockBackground);
+        return true;
     }
 
     private Rect getDockCapsuleBounds(ShortcutAndWidgetContainer icons) {
