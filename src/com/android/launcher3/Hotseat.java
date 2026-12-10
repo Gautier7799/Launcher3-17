@@ -410,6 +410,10 @@ public class Hotseat extends CellLayout implements Insettable {
         return true;
     }
 
+    private int getDockCapsuleHeight() {
+        return getResources().getDimensionPixelSize(R.dimen.ios_dock_height);
+    }
+
     private Rect getDockCapsuleBounds(ShortcutAndWidgetContainer icons) {
         int containerWidth = getWidth();
         int containerHeight = getHeight();
@@ -452,14 +456,12 @@ public class Hotseat extends CellLayout implements Insettable {
         DeviceProfile dp = mActivity.getDeviceProfile();
         Rect hotseatPadding = dp.getHotseatLayoutPadding(getContext());
         int sideMargin = res.getDimensionPixelSize(R.dimen.ios_dock_min_side_inset);
-        int capsuleHeight = Math.min(containerHeight,
-                res.getDimensionPixelSize(R.dimen.ios_dock_height));
+        int capsuleHeight = Math.min(containerHeight, getDockCapsuleHeight());
         int left = Math.max(0, Math.min(containerWidth / 2,
                 hotseatPadding.left + sideMargin));
         int right = Math.max(left, Math.min(containerWidth,
                 containerWidth - hotseatPadding.right - sideMargin));
-        int top = Math.max(0, Math.min(containerHeight - capsuleHeight,
-                iconBounds.centerY() - capsuleHeight / 2));
+        int top = Math.max(0, containerHeight - capsuleHeight);
         return new Rect(left, top, right, top + capsuleHeight);
     }
 
@@ -527,7 +529,9 @@ public class Hotseat extends CellLayout implements Insettable {
         super.onLayout(changed, l, t, r, b);
         if (LauncherPrefs.get(getContext()).get(LauncherPrefs.IOS_DOCK)) {
             ShortcutAndWidgetContainer icons = getShortcutsAndWidgets();
-            int desiredTop = (getHeight() - icons.getHeight()) / 2;
+            int capsuleHeight = getDockCapsuleHeight();
+            int capsuleTop = Math.max(0, getHeight() - capsuleHeight);
+            int desiredTop = capsuleTop + (capsuleHeight - icons.getHeight()) / 2;
             int delta = desiredTop - icons.getTop();
             if (delta != 0) {
                 icons.offsetTopAndBottom(delta);
