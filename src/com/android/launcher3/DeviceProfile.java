@@ -444,6 +444,14 @@ public class DeviceProfile {
                 /*mIsScalableGrid*/ mIsScalableGrid
         );
 
+        if (!isVerticalLayout) {
+            int dockBarHeight = com.android.launcher3.graphics.DockCapsuleGeometry
+                    .preferredHeightPx(mMetrics.density)
+                    + com.android.launcher3.graphics.DockCapsuleGeometry
+                            .bottomMarginPx(mMetrics.density);
+            mHotseatProfile = mHotseatProfile.withMinimumBarSize(dockBarHeight);
+        }
+
         mDropTargetProfile = DropTargetProfile
                 .Factory
                 .createDropTargetProfile(res, shouldApplyWidePortraitDimens);

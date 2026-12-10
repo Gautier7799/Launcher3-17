@@ -317,10 +317,23 @@ public class Hotseat extends CellLayout implements Insettable {
         }
 
         Rect padding = grid.getHotseatLayoutPadding(getContext());
-        setPadding(padding.left, padding.top + topOverlap, padding.right, padding.bottom);
+        int innerPadding = grid.isVerticalBarLayout()
+                ? 0
+                : com.android.launcher3.graphics.DockCapsuleGeometry.innerPaddingPx(
+                        getResources().getDisplayMetrics().density);
+        setPadding(padding.left + innerPadding, padding.top + topOverlap,
+                padding.right + innerPadding, padding.bottom);
         setLayoutParams(lp);
         InsettableFrameLayout.dispatchInsets(this, insets);
         updateDockBackground();
+    }
+
+    @Override
+    protected void onSizeChanged(int w, int h, int oldw, int oldh) {
+        super.onSizeChanged(w, h, oldw, oldh);
+        if (mDockDrawable != null) {
+            updateDockBackground();
+        }
     }
 
     @Override
@@ -357,19 +370,27 @@ public class Hotseat extends CellLayout implements Insettable {
         int alpha = Math.round(255f * opacity / 100f);
 
         if (mDockDrawable == null) {
+            float density = res.getDisplayMetrics().density;
             mDockDrawable = new LiquidGlassDockDrawable(
-                    res.getDimension(R.dimen.ios_dock_corner_radius),
-                    res.getDisplayMetrics().density,
+                    density,
+                    density * com.android.launcher3.graphics.DockCapsuleGeometry
+                            .GLASS_BORDER_WIDTH_DP,
                     isNightMode());
         }
         mDockDrawable.setAlpha(alpha);
-        int hInset = res.getDimensionPixelSize(R.dimen.ios_dock_horizontal_inset);
-        int vInset = res.getDimensionPixelSize(R.dimen.ios_dock_vertical_inset);
+        float density = res.getDisplayMetrics().density;
+        int hInset = com.android.launcher3.graphics.DockCapsuleGeometry.sideMarginPx(density);
+        int bottomInset = com.android.launcher3.graphics.DockCapsuleGeometry
+                .bottomMarginPx(density);
+        int panelHeight = com.android.launcher3.graphics.DockCapsuleGeometry
+                .panelHeightPx(getHeight(), density);
+        int topInset = Math.max(0, getHeight() - panelHeight - bottomInset);
 
         // Draw on the hotseat itself so the glass spans the full dock width, and keep it out
-        // of the bottom navigation-bar padding.
-        setBackground(new InsetDrawable(mDockDrawable, hInset, vInset, hInset,
-                vInset + getPaddingBottom()));
+        // of the bottom navigation-bar padding. The 12dp icon padding is applied by setInsets;
+        // this InsetDrawable owns only the 2dp capsule margin and the 90dp panel height.
+        setBackground(new InsetDrawable(mDockDrawable, hInset, topInset, hInset,
+                bottomInset + getPaddingBottom()));
         setElevation(8 * res.getDisplayMetrics().density);
         icons.setBackground(null);
         requestDockBackdrop();

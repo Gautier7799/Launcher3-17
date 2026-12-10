@@ -44,18 +44,26 @@ public class LiquidGlassDockDrawable extends Drawable {
     private final Path mPath = new Path();
     private final RectF mRect = new RectF();
     private final Outline mOutline = new Outline();
-    private final float mCornerRadius;
+    private float mCornerRadius;
     private final float mStrokeWidth;
+    private final float mDensity;
     private boolean mDark;
 
     private Bitmap mBackdrop;
     private int mAlpha = 255;
 
-    public LiquidGlassDockDrawable(float cornerRadius, float strokeWidth, boolean dark) {
-        mCornerRadius = cornerRadius;
+    public LiquidGlassDockDrawable(float density, float strokeWidth, boolean dark) {
+        mDensity = density;
+        mCornerRadius = DockCapsuleGeometry.cornerRadiusPx(
+                DockCapsuleGeometry.preferredHeightPx(density), density);
         mStrokeWidth = strokeWidth;
         mDark = dark;
         mStrokePaint.setStyle(Paint.Style.STROKE);
+    }
+
+    @Override
+    public void onBoundsChange(Rect bounds) {
+        mCornerRadius = DockCapsuleGeometry.cornerRadiusPx(bounds.height(), mDensity);
     }
 
     /** Sets the pre-blurred backdrop that is painted under the glass. */
@@ -113,8 +121,10 @@ public class LiquidGlassDockDrawable extends Drawable {
             mBackdropPaint.setShader(null);
         }
 
-        // Keep the glass light over a dark wallpaper; the backdrop still supplies the hue.
-        mTintPaint.setColor(scaled(mDark ? 0x40FFFFFF : 0x33FFFFFF));
+        // 14% tint, matching Lawnchair's ultra-thin glass surface. The backdrop supplies the hue.
+        int tintAlpha = Math.round(255f * DockCapsuleGeometry.GLASS_TINT_PERCENT / 100f);
+        mTintPaint.setColor(Color.argb(tintAlpha, 255, 255, 255));
+        mTintPaint.setAlpha((tintAlpha * mAlpha) / 255);
         canvas.drawRect(mRect, mTintPaint);
 
         mHighlightPaint.setShader(new LinearGradient(mRect.left, mRect.top,

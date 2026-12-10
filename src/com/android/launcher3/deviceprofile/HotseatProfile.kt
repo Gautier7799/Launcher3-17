@@ -60,6 +60,10 @@ data class HotseatProfile(
     val isQsbInline: Boolean,
 ) {
 
+    /** Raises the bar height so the iOS capsule can keep its 90dp panel plus 12dp margin. */
+    fun withMinimumBarSize(minBarSizePx: Int): HotseatProfile =
+        if (barSizePx >= minBarSizePx) this else copy(barSizePx = minBarSizePx)
+
     fun recalculateHotseatWidthAndBorderSpace(
         inv: InvariantDeviceProfile,
         deviceProfile: DeviceProfile,
