@@ -420,7 +420,7 @@ public class Hotseat extends CellLayout implements Insettable {
         // Lawnchair draws the capsule on its outer icons container, which already carries
         // the DeviceProfile hotseat padding. This CellLayout is both the host and icon grid,
         // so reproduce those outer bounds explicitly instead of stretching the glass to
-        // the physical screen edges. The extra 12dp inner padding is already applied in
+        // the physical screen edges. The extra 6dp inner padding is already applied in
         // setInsets() to keep the icon grid inside this panel.
         DeviceProfile dp = mActivity.getDeviceProfile();
         Rect hotseatPadding = dp.getHotseatLayoutPadding(getContext());
