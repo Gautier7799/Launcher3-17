@@ -53,16 +53,46 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
 ) : AbstractFloatingView(context, attrs, defStyleAttr) {
 
     private val content = LinearLayout(context)
+    private val root = FrameLayout(context)
+    private val panel = FrameLayout(context)
+    private val scrim = View(context)
+    private var panelWidth = 0
 
     init {
-        orientation = VERTICAL
         setBackgroundColor(Color.TRANSPARENT)
         isClickable = true
         isFocusable = true
-        addView(
-            content,
-            LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT),
-        )
+        addView(root, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+
+        scrim.setBackgroundColor(Color.argb(120, 0, 0, 0))
+        scrim.setOnClickListener { (context as? Launcher)?.let { close(it) } }
+        root.addView(scrim, FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT,
+            FrameLayout.LayoutParams.MATCH_PARENT,
+        ))
+
+        panel.background = GradientDrawable().apply {
+            setColor(Color.argb(244, 16, 22, 26))
+            setStroke(dp(1f), Color.argb(64, 255, 255, 255))
+            cornerRadii = floatArrayOf(
+                dp(28f).toFloat(), dp(28f).toFloat(),
+                0f, 0f,
+                0f, 0f,
+                dp(28f).toFloat(), dp(28f).toFloat(),
+            )
+        }
+        panel.clipToOutline = true
+        panel.elevation = dp(18f).toFloat()
+        panelWidth = minOf((resources.displayMetrics.widthPixels * 0.92f).toInt(), dp(460f))
+        root.addView(panel, FrameLayout.LayoutParams(
+            panelWidth,
+            FrameLayout.LayoutParams.MATCH_PARENT,
+            Gravity.END,
+        ))
+        panel.addView(content, FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT,
+            FrameLayout.LayoutParams.MATCH_PARENT,
+        ))
     }
 
     fun bind(launcher: Launcher) {
@@ -266,10 +296,13 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
     }
 
     override fun handleClose(animate: Boolean) {
-        animate().cancel()
-        animate().alpha(0f).setDuration(if (animate) CLOSE_DURATION_MS else 0L)
+        val duration = if (animate) CLOSE_DURATION_MS else 0L
+        panel.animate().cancel()
+        scrim.animate().cancel()
+        panel.animate().translationX(panelWidth.toFloat()).setDuration(duration)
             .withEndAction { (parent as? ViewGroup)?.removeView(this) }
             .start()
+        scrim.animate().alpha(0f).setDuration(duration).start()
     }
 
     override fun onControllerInterceptTouchEvent(ev: MotionEvent): Boolean = false
@@ -296,7 +329,8 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
             }
             val page = CaddyAppLibraryPage(launcher)
             page.bind(launcher)
-            page.alpha = 0f
+            page.panel.translationX = page.panelWidth.toFloat()
+            page.scrim.alpha = 0f
             page.markOpen()
             launcher.dragLayer.addView(
                 page,
@@ -305,7 +339,8 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
                     ViewGroup.LayoutParams.MATCH_PARENT,
                 ),
             )
-            page.animate().alpha(1f).setDuration(OPEN_DURATION_MS).start()
+            page.panel.animate().translationX(0f).setDuration(OPEN_DURATION_MS).start()
+            page.scrim.animate().alpha(1f).setDuration(OPEN_DURATION_MS).start()
         }
 
         /** Closes the App Library if it is open. */

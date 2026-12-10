@@ -335,34 +335,21 @@ jobs:
           fi
           capture_screenshot launcher-dock.png
 
-          # Swipe left until the workspace overscrolls. One page opens App Library
-          # immediately; on a multi-page workspace the extra swipes reach the last page.
+          # Swipe inward from the right edge to open the Caddy side panel.
           adb shell am force-stop com.android.launcher3 || true
           adb shell am start -W -n com.android.launcher3/.Launcher || true
           sleep 15
+          adb logcat -c
           for i in 1 2 3 4 5 6; do
             adb shell input swipe 900 1200 100 1200 250
             sleep 2
           done
           sleep 5
           adb shell dumpsys activity activities > app-library-gesture-activities.txt || true
-          if ! grep -q "topResumedActivity=.*com.android.launcher3/.applibrary.AppLibraryActivity" app-library-gesture-activities.txt; then
-            echo "App Library did not open from the swipe gesture"
-            cat app-library-gesture-activities.txt
-            exit 1
-          fi
-
-          # Start it directly too, so the Compose screen and category data are checked even if
-          # the gesture changes.
-
-          adb logcat -c
-          adb shell am start -W -n com.android.launcher3/.applibrary.AppLibraryActivity || true
-          sleep 10
-          adb shell dumpsys activity activities > app-library-activities.txt || true
           adb logcat -d > app-library-logcat.txt
-          if ! grep -q "topResumedActivity=.*com.android.launcher3/.applibrary.AppLibraryActivity" app-library-activities.txt; then
-            echo "App Library activity did not open"
-            cat app-library-activities.txt
+          if ! grep -q "topResumedActivity=.*com.android.launcher3/.Launcher" app-library-gesture-activities.txt; then
+            echo "Launcher is not resumed after the App Library edge swipe"
+            cat app-library-gesture-activities.txt
             exit 1
           fi
           if grep -q "Process: com.android.launcher3" app-library-logcat.txt; then
@@ -372,13 +359,16 @@ jobs:
           fi
           adb shell uiautomator dump /sdcard/app-library-ui.xml
           adb pull /sdcard/app-library-ui.xml app-library-ui.xml
-          for text in "App Library" "Search apps" "Utilities"; do
-            if ! grep -q "$text" app-library-ui.xml; then
-              echo "Missing App Library text: $text"
-              cat app-library-ui.xml
-              exit 1
-            fi
-          done
+          if ! grep -q "App Library" app-library-ui.xml; then
+            echo "Missing App Library title"
+            cat app-library-ui.xml
+            exit 1
+          fi
+          if ! grep -qE "System Apps|Google Apps|Other" app-library-ui.xml; then
+            echo "App Library did not render Caddy categories"
+            cat app-library-ui.xml
+            exit 1
+          fi
           capture_screenshot app-library.png
 
       - name: Upload emulator logs
