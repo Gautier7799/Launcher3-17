@@ -422,8 +422,6 @@ public class CellLayout extends ViewGroup {
                     int dockIconSize = deviceProfile.getWorkspaceProfile().getIconSizePx();
                     int spacing = LauncherPrefs.get(getContext())
                             .get(LauncherPrefs.IOS_DOCK_ICON_SPACING);
-                    // The slider is extra spacing on top of the tight default overlap.
-                    int iconOverlap = Math.round(13 * getResources().getDisplayMetrics().density);
                     mBorderSpace = new Point(Math.max(0, spacing), 0);
                     mCellWidth = mFixedCellWidth = dockIconSize;
                     mCellHeight = mFixedCellHeight =
