@@ -79,6 +79,7 @@ import android.view.DragAndDropPermissions;
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.MotionEvent;
+import android.view.ViewConfiguration;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewParent;
@@ -1353,6 +1354,33 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
 
         super.onPageBeginTransition();
         updateChildrenLayersEnabled();
+    }
+
+    private float mSwipeStartX;
+    private float mSwipeStartY;
+    private int mSwipeStartPage;
+    private final int mSwipeTouchSlop =
+            ViewConfiguration.get(getContext()).getScaledTouchSlop();
+
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent ev) {
+        switch (ev.getActionMasked()) {
+            case MotionEvent.ACTION_DOWN -> {
+                mSwipeStartX = ev.getX();
+                mSwipeStartY = ev.getY();
+                mSwipeStartPage = getCurrentPage();
+            }
+            case MotionEvent.ACTION_UP -> {
+                if (!mDragController.isDragging()
+                        && mSwipeStartPage == getPageCount() - 1
+                        && mSwipeStartX - ev.getX() > mSwipeTouchSlop
+                        && Math.abs(mSwipeStartY - ev.getY()) < mSwipeTouchSlop * 2) {
+                    mLauncher.openAppLibrary();
+                }
+            }
+            default -> { }
+        }
+        return super.dispatchTouchEvent(ev);
     }
 
     protected void onPageEndTransition() {

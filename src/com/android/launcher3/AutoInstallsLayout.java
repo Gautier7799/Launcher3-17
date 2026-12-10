@@ -179,7 +179,7 @@ public class AutoInstallsLayout {
 
     private final Map<String, Long> mUserTypeToSerial;
 
-    private final InvariantDeviceProfile mIdp;
+    protected final InvariantDeviceProfile mIdp;
     private final int mRowCount;
     private final int mColumnCount;
     private final Map<String, LauncherActivityInfo> mActivityOverride;

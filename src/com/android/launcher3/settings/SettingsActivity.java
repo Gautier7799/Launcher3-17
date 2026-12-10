@@ -49,14 +49,17 @@ import androidx.preference.PreferenceFragmentCompat.OnPreferenceStartScreenCallb
 import androidx.preference.PreferenceGroup;
 import androidx.preference.PreferenceGroup.PreferencePositionCallback;
 import androidx.preference.PreferenceScreen;
+import androidx.preference.SwitchPreferenceCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.android.launcher3.BuildConfig;
 import com.android.launcher3.InvariantDeviceProfile;
 import com.android.launcher3.LauncherFiles;
 import com.android.launcher3.R;
+import com.android.launcher3.dagger.LauncherComponentProvider;
 import com.android.launcher3.display.DisplayController;
 import com.android.launcher3.display.LauncherDisplayInfo;
+import com.android.launcher3.graphics.theme.ThemePreference;
 import com.android.launcher3.util.SafeCloseable;
 import com.android.launcher3.util.SettingsCache;
 
@@ -72,6 +75,8 @@ public class SettingsActivity extends FragmentActivity
     public static final String FIXED_LANDSCAPE_MODE = "pref_fixed_landscape_mode";
 
     private static final String NOTIFICATION_DOTS_PREFERENCE_KEY = "pref_icon_badging";
+    private static final String THEMED_ICONS_KEY = "pref_themed_icons";
+    private static final String ABOUT_VERSION_KEY = "pref_about_version";
 
     public static final String EXTRA_FRAGMENT_ARGS = ":settings:fragment_args";
 
@@ -210,7 +215,7 @@ public class SettingsActivity extends FragmentActivity
             PreferenceScreen screen = getPreferenceScreen();
             for (int i = screen.getPreferenceCount() - 1; i >= 0; i--) {
                 Preference preference = screen.getPreference(i);
-                if (!initPreference(preference)) {
+                if (!initPreferenceTree(preference)) {
                     screen.removePreference(preference);
                 }
             }
@@ -298,9 +303,28 @@ public class SettingsActivity extends FragmentActivity
          * Initializes a preference. This is called for every preference. Returning false here
          * will remove that preference from the list.
          */
+        private boolean initPreferenceTree(Preference preference) {
+            if (!initPreference(preference)) {
+                return false;
+            }
+            if (preference instanceof PreferenceGroup group) {
+                for (int i = group.getPreferenceCount() - 1; i >= 0; i--) {
+                    Preference child = group.getPreference(i);
+                    if (!initPreferenceTree(child)) {
+                        group.removePreference(child);
+                    }
+                }
+            }
+            return true;
+        }
+
         protected boolean initPreference(Preference preference) {
             LauncherDisplayInfo info = DisplayController.INSTANCE.get(getContext()).getInfo();
-            switch (preference.getKey()) {
+            String key = preference.getKey();
+            if (key == null) {
+                return true;
+            }
+            switch (key) {
                 case NOTIFICATION_DOTS_PREFERENCE_KEY:
                     return BuildConfig.NOTIFICATION_DOTS_ENABLED;
                 case DEVELOPER_OPTIONS_KEY:
@@ -328,6 +352,22 @@ public class SettingsActivity extends FragmentActivity
                             }
                     );
                     return !info.isLargeScreen(info.realBounds);
+                case THEMED_ICONS_KEY:
+                    SwitchPreferenceCompat themedIcons = (SwitchPreferenceCompat) preference;
+                    ThemePreference themePreference =
+                            LauncherComponentProvider.get(getContext()).getThemePreference();
+                    themedIcons.setChecked(
+                            ThemePreference.MONO_THEME_VALUE.equals(themePreference.getValue()));
+                    themedIcons.setOnPreferenceChangeListener((pref, newValue) -> {
+                        themePreference.setValue((Boolean) newValue
+                                ? ThemePreference.MONO_THEME_VALUE
+                                : null);
+                        return true;
+                    });
+                    return true;
+                case ABOUT_VERSION_KEY:
+                    preference.setSummary(BuildConfig.VERSION_NAME);
+                    return true;
             }
             return true;
         }

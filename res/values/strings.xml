@@ -208,6 +208,9 @@
 
     <!-- All applications label -->
     <string name="all_apps_button_label">Apps list</string>
+    <string name="app_library">App Library</string>
+    <string name="caddy_app_library_title">App Library</string>
+    <string name="caddy_app_library_close">Close</string>
     <string name="all_apps_search_results">Search results</string>
     <string name="all_apps_button_personal_label">Personal apps list</string>
     <string name="all_apps_button_work_label">Work apps list</string>
@@ -436,6 +439,29 @@
     <string name="auto_add_shortcuts_label">Add app icons to home screen</string>
     <!-- Text description of the setting that allows the automatic placement of launcher shortcuts for applications and games installed on the device [CHAR LIMIT=NONE] -->
     <string name="auto_add_shortcuts_description">For new apps</string>
+
+    <!-- Settings category for appearance options [CHAR LIMIT=50] -->
+    <string name="settings_category_appearance">Appearance</string>
+    <!-- Settings category for app information [CHAR LIMIT=50] -->
+    <string name="settings_category_about">About</string>
+    <!-- Title for the themed icons setting [CHAR LIMIT=50] -->
+    <string name="themed_icons_title">Themed icons</string>
+    <!-- Summary for the themed icons setting [CHAR LIMIT=100] -->
+    <string name="themed_icons_summary">Tint app icons with colors from your wallpaper</string>
+    <!-- Title for the dock background setting [CHAR LIMIT=50] -->
+    <string name="ios_dock_title">Dock background</string>
+    <!-- Summary for the dock background setting [CHAR LIMIT=100] -->
+    <string name="ios_dock_summary">Show a rounded background behind the dock icons</string>
+
+    <!-- Title for the dock background opacity setting [CHAR LIMIT=50] -->
+    <string name="ios_dock_icon_scale_title">Dock icon size</string>
+    <string name="ios_dock_icon_scale_summary">Scale dock icons from 100% to 125%</string>
+    <string name="ios_dock_opacity_title">Dock background opacity</string>
+
+    <!-- Summary for the dock background opacity setting [CHAR LIMIT=100] -->
+    <string name="ios_dock_opacity_summary">Adjust how much the dock background covers the wallpaper</string>
+    <!-- Title for the launcher version setting [CHAR LIMIT=50] -->
+    <string name="about_version_title">Version</string>
 
     <!-- Label on an icon that references an uninstalled package, for which we have no information about when it might be installed. [CHAR_LIMIT=15] -->
     <string name="package_state_unknown">Unknown</string>

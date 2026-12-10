@@ -24,7 +24,9 @@ import static com.android.launcher3.util.MultiTranslateDelegate.INDEX_BUBBLE_ADJ
 import android.animation.AnimatorSet;
 import android.animation.ObjectAnimator;
 import android.animation.ValueAnimator;
+import android.app.Activity;
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.graphics.Rect;
 import android.util.AttributeSet;
 import android.view.Gravity;
@@ -50,6 +52,8 @@ import com.android.launcher3.util.MultiPropertyFactory;
 import com.android.launcher3.util.MultiPropertyFactory.MultiProperty;
 import com.android.launcher3.util.MultiTranslateDelegate;
 import com.android.launcher3.util.MultiValueAlpha;
+import app.lawnchair.ui.dock.DockCapsule;
+import app.lawnchair.ui.dock.DockCapsuleGeometry;
 import com.android.launcher3.views.ActivityContext;
 import com.android.launcher3.widget.PendingAddWidgetInfo;
 
@@ -98,6 +102,15 @@ public class Hotseat extends CellLayout implements Insettable {
     private final MultiPropertyFactory mIconsTranslationXFactory;
 
     private final View mQsb;
+
+    private @Nullable DockCapsule mDockCapsule;
+
+    private final LauncherPrefChangeListener mPrefListener = key -> {
+        if (LauncherPrefs.IOS_DOCK.getSharedPrefKey().equals(key)
+                || LauncherPrefs.IOS_DOCK_OPACITY.getSharedPrefKey().equals(key)) {
+            updateDockBackground();
+        }
+    };
 
     public Hotseat(Context context) {
         this(context, null);
@@ -197,6 +210,7 @@ public class Hotseat extends CellLayout implements Insettable {
         } else {
             setGridSize(dp.getHotseatProfile().getNumShownIcons(), 1);
         }
+        updateDockBackground();
     }
 
     /**
@@ -281,7 +295,8 @@ public class Hotseat extends CellLayout implements Insettable {
                 lp.width = grid.getHotseatProfile().getBarSizePx() + insets.right;
             }
         } else {
-            mQsb.setVisibility(View.VISIBLE);
+            mQsb.setVisibility(getResources().getBoolean(R.bool.config_show_search_bar)
+                    ? View.VISIBLE : View.GONE);
             lp.gravity = Gravity.BOTTOM;
             lp.width = ViewGroup.LayoutParams.MATCH_PARENT;
 
@@ -294,9 +309,65 @@ public class Hotseat extends CellLayout implements Insettable {
         }
 
         Rect padding = grid.getHotseatLayoutPadding(getContext());
-        setPadding(padding.left, padding.top + topOverlap, padding.right, padding.bottom);
+        int innerPadding = grid.isVerticalBarLayout()
+                ? 0
+                : DockCapsuleGeometry.INSTANCE.iconRowHorizontalPaddingPx(
+                        getResources().getDisplayMetrics().density);
+        setPadding(padding.left + innerPadding, padding.top + topOverlap,
+                padding.right + innerPadding, padding.bottom);
         setLayoutParams(lp);
         InsettableFrameLayout.dispatchInsets(this, insets);
+        updateDockBackground();
+    }
+
+    @Override
+    protected void onSizeChanged(int w, int h, int oldw, int oldh) {
+        super.onSizeChanged(w, h, oldw, oldh);
+        if (mDockCapsule != null) {
+            updateDockBackground();
+        }
+    }
+
+    @Override
+    protected void onAttachedToWindow() {
+        super.onAttachedToWindow();
+        LauncherPrefs.get(getContext()).addListener(mPrefListener,
+                LauncherPrefs.IOS_DOCK, LauncherPrefs.IOS_DOCK_OPACITY);
+        updateDockBackground();
+    }
+
+    @Override
+    protected void onDetachedFromWindow() {
+        LauncherPrefs.get(getContext()).removeListener(mPrefListener,
+                LauncherPrefs.IOS_DOCK, LauncherPrefs.IOS_DOCK_OPACITY);
+        super.onDetachedFromWindow();
+    }
+
+    private void updateDockBackground() {
+        if (mHasVerticalHotseat) {
+            setBackground(null);
+            setElevation(0);
+            return;
+        }
+        if (mDockCapsule == null) {
+            mDockCapsule = DockCapsule.apply(this);
+        } else {
+            mDockCapsule.update();
+        }
+    }
+
+    /** Applies the user-selected dock icon scale from launcher settings. */
+    public void updateDockIconScale() {
+        SharedPreferences prefs = getContext().getSharedPreferences(
+                LauncherFiles.SHARED_PREFERENCES_KEY, Context.MODE_PRIVATE);
+        float scale = prefs.getInt("pref_ios_dock_icon_scale", 100) / 100f;
+        for (int i = 0; i < getChildCount(); i++) {
+            if (getChildAt(i) == mQsb) {
+                continue;
+            }
+            getChildAt(i).setScaleX(scale);
+            getChildAt(i).setScaleY(scale);
+        }
     }
 
     public void setWorkspace(Workspace<?> w) {
@@ -347,6 +418,7 @@ public class Hotseat extends CellLayout implements Insettable {
     @Override
     protected void onLayout(boolean changed, int l, int t, int r, int b) {
         super.onLayout(changed, l, t, r, b);
+        updateDockIconScale();
 
         int qsbMeasuredWidth = mQsb.getMeasuredWidth();
         int left;

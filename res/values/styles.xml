@@ -190,15 +190,18 @@
         <item name="folderBackgroundColor">@color/customColorSurfaceEffect0Fallback</item>
     </style>
 
-    <style name="HomeSettings.Theme" parent="@android:style/Theme.DeviceDefault.Settings">
-        <item name="android:navigationBarColor">?android:colorPrimaryDark</item>
+    <style name="HomeSettings.Theme" parent="@style/Theme.Material3.DynamicColors.DayNight.NoActionBar">
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:windowActionBar">false</item>
         <item name="android:windowNoTitle">true</item>
+        <item name="android:windowBackground">?attr/colorSurface</item>
         <item name="preferenceTheme">@style/HomeSettings.PreferenceTheme</item>
     </style>
 
     <style name="HomeSettings.PreferenceTheme" parent="@style/PreferenceThemeOverlay.v14.Material">
         <item name="preferenceFragmentCompatStyle">@style/HomeSettings.FragmentCompatStyle</item>
+        <item name="switchPreferenceCompatStyle">@style/HomeSettings.SwitchPreferenceStyle</item>
     </style>
 
     <style name="HomeSettings.FragmentCompatStyle" parent="@style/PreferenceFragment.Material">
@@ -489,6 +492,14 @@
              in from the bottom, and we don't want the scrim to slide. -->
         <item name="android:backgroundDimEnabled">true</item>
         <item name="android:backgroundDimAmount">0.6</item>
+    </style>
+
+    <style name="AppLibraryTheme" parent="@style/ProxyActivityStarterTheme">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:backgroundDimEnabled">false</item>
     </style>
 
     <style name="ProxyActivityStarterTheme" parent="@android:style/Theme.Translucent.NoTitleBar">

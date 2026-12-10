@@ -16,6 +16,7 @@
 
 <androidx.preference.PreferenceScreen
     xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:launcher="http://schemas.android.com/apk/res-auto">
 
     <com.android.launcher3.settings.NotificationDotsPreference
@@ -36,5 +37,49 @@
         android:persistent="true"
         launcher:logIdOn="613"
         launcher:logIdOff="614" />
+
+    <PreferenceCategory android:title="@string/settings_category_appearance">
+        <SwitchPreferenceCompat
+            android:key="pref_themed_icons"
+            android:title="@string/themed_icons_title"
+            android:summary="@string/themed_icons_summary"
+            android:persistent="false" />
+
+        <SwitchPreferenceCompat
+            android:key="pref_ios_dock"
+            android:title="@string/ios_dock_title"
+            android:summary="@string/ios_dock_summary"
+            android:defaultValue="true"
+            android:persistent="true" />
+
+        <SeekBarPreference
+            android:key="pref_ios_dock_icon_scale"
+            android:title="@string/ios_dock_icon_scale_title"
+            android:summary="@string/ios_dock_icon_scale_summary"
+            android:defaultValue="100"
+            android:min="100"
+            android:max="125"
+            android:persistent="true"
+            app:seekBarIncrement="5"
+            app:showSeekBarValue="true" />
+
+        <SeekBarPreference
+            android:key="pref_ios_dock_opacity"
+            android:title="@string/ios_dock_opacity_title"
+            android:summary="@string/ios_dock_opacity_summary"
+            android:defaultValue="60"
+            android:min="10"
+            android:max="100"
+            android:persistent="true"
+            app:seekBarIncrement="5"
+            app:showSeekBarValue="true" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="@string/settings_category_about">
+        <Preference
+            android:key="pref_about_version"
+            android:title="@string/about_version_title"
+            android:persistent="false" />
+    </PreferenceCategory>
 
 </androidx.preference.PreferenceScreen>
