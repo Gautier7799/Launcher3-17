@@ -45,6 +45,7 @@ class DockCapsule private constructor(private val host: Hotseat) {
         if (width <= 0 || height <= 0) return
 
         val prefs = LauncherPrefs.get(context)
+        android.util.Log.d("DockCapsule", "bounds w=$width h=$height enabled=${prefs.get(LauncherPrefs.IOS_DOCK)} opacity=${prefs.get(LauncherPrefs.IOS_DOCK_OPACITY)}")
         if (!prefs.get(LauncherPrefs.IOS_DOCK)) {
             host.background = null
             return
@@ -77,6 +78,7 @@ class DockCapsule private constructor(private val host: Hotseat) {
             sideMargin,
             bottom + host.paddingBottom,
         )
+        android.util.Log.d("DockCapsule", "panel h=$panelHeight top=$top bottom=$bottom bg=$host.background")
         host.isClickable = false
         host.isFocusable = false
         host.invalidate()
