@@ -269,12 +269,12 @@ object CaddyCardRenderer {
         val icon = LayoutInflater.from(context)
             .inflate(R.layout.all_apps_icon, cell, false) as BubbleTextView
         icon.applyFromApplicationInfo(app)
-        icon.setTextVisibility(false)
+        icon.setContainerTextVisibility(false)
         icon.setLongPressTimeoutFactor(1f)
         icon.contentDescription = app.title
         iconBinder(icon, app)
         // all_apps_icon.xml enables centerVertically, which reserves a text line
-        // even when setTextVisibility(false) only makes that text transparent.
+        // even when setContainerTextVisibility(false) only makes that text transparent.
         // In Caddy's compact preview cell that produces negative top padding and
         // clips adaptive icons into a flat-bottom shape. Disable that mode and
         // center only the actual drawable using BubbleTextView's native icon size.
