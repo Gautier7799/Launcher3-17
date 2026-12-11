@@ -456,6 +456,44 @@ jobs:
           fi
           capture_screenshot category-panel.png
 
+          # The create-category action must open a themed Material dialog.
+          adb shell input keyevent KEYCODE_BACK || true
+          sleep 2
+          ADD_TAP="$(python3 - app-library-ui.xml <<'PY'
+          import re, sys
+          try:
+              xml = open(sys.argv[1], encoding="utf-8").read()
+          except OSError:
+              raise SystemExit(0)
+          match = re.search(
+              r'content-desc="Add category"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',
+              xml,
+          )
+          if not match:
+              match = re.search(
+                  r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"[^>]*content-desc="Add category"',
+                  xml,
+              )
+          if match:
+              x1, y1, x2, y2 = map(int, match.groups())
+              print((x1 + x2) // 2, (y1 + y2) // 2)
+          PY
+          )"
+          if [ -n "$ADD_TAP" ]; then
+            adb shell input tap $ADD_TAP
+          else
+            adb shell input tap 860 150
+          fi
+          sleep 3
+          adb shell uiautomator dump /sdcard/create-category-ui.xml || true
+          adb pull /sdcard/create-category-ui.xml create-category-ui.xml || true
+          if [ -s create-category-ui.xml ] && ! grep -q "Create category" create-category-ui.xml; then
+            echo "The create-category dialog did not open"
+            cat create-category-ui.xml
+            exit 1
+          fi
+          capture_screenshot create-category.png
+
       - name: Upload emulator logs
         if: always()
         uses: actions/upload-artifact@v6
@@ -480,6 +518,8 @@ jobs:
             app-library-logcat.txt
             category-panel-logcat.txt
             category-panel.png
+            create-category-ui.xml
+            create-category.png
             dock-prefs.xml
             dock-activities.txt
             dock-logcat.txt
