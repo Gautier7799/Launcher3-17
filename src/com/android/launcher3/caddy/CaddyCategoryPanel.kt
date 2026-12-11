@@ -362,7 +362,7 @@ class CaddyCategoryPanel @JvmOverloads constructor(
         mIsOpen = true
     }
 
-    override fun isOfType(type: Int): Boolean = type and TYPE_CADDY_PANEL != 0
+    override fun isOfType(type: Int): Boolean = type and AbstractFloatingView.TYPE_CADDY_PANEL != 0
 
     override fun handleClose(animate: Boolean) {
         animate().cancel()
