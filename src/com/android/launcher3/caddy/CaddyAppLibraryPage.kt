@@ -173,7 +173,7 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
     private fun buildSearchHeader(): View {
         val header = LinearLayout(context).apply {
             orientation = VERTICAL
-            setPadding(dp(20f), dp(18f), dp(20f), dp(12f))
+            setPadding(dp(20f), dp(22f), dp(20f), dp(16f))
         }
         val search = LinearLayout(context).apply {
             orientation = HORIZONTAL
