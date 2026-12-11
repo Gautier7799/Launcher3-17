@@ -24,6 +24,7 @@ import android.graphics.drawable.GradientDrawable
 import android.util.AttributeSet
 import android.util.Log
 import android.util.TypedValue
+import android.view.ContextThemeWrapper
 import android.view.GestureDetector
 import android.view.Gravity
 import android.view.LayoutInflater
@@ -46,6 +47,7 @@ import com.android.launcher3.Launcher
 import com.android.launcher3.R
 import com.android.launcher3.model.data.AppInfo
 import com.android.launcher3.touch.ItemClickHandler
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -66,6 +68,8 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
     private val panel = FrameLayout(context)
     private val scrim = View(context)
     private var panelWidth = 0
+    private var systemBarTop = 0
+    private var systemBarBottom = 0
     private var previousHotseatVisibility: Int? = null
     private var boundLauncher: Launcher? = null
     private val appsUpdatedListener = AllAppsStore.OnUpdateListener {
@@ -86,6 +90,16 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
         elevation = dp(40f).toFloat()
         isClickable = true
         isFocusable = true
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(this) { _, insets ->
+            val bars = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars())
+            if (bars.top != systemBarTop || bars.bottom != systemBarBottom) {
+                systemBarTop = bars.top
+                systemBarBottom = bars.bottom
+                content.setPadding(0, bars.top, 0, bars.bottom)
+                requestLayout()
+            }
+            insets
+        }
         addView(root, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
 
         scrim.setBackgroundColor(Color.argb(120, 0, 0, 0))
@@ -237,7 +251,6 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
             title = title,
             apps = apps,
             cardClick = {
-                Log.i(TAG, "Caddy category card clicked title=$title")
                 boundLauncher?.let { CaddyCategoryPanel.show(it, title, apps) }
             },
             cardLongClick = {
@@ -249,7 +262,6 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
                 // must open the category grid, not launch the app directly. The full app
                 // grid then provides normal launch and drag interactions.
                 icon.setOnClickListener {
-                    Log.i(TAG, "Caddy category icon clicked title=$title")
                     boundLauncher?.let { launcher ->
                         CaddyCategoryPanel.show(launcher, title, apps)
                     }
@@ -274,6 +286,7 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
         val launcher = boundLauncher ?: return
         val allApps = launcher.appsView?.appsStore?.apps?.toList().orEmpty()
         if (allApps.isEmpty()) return
+        val dialogContext = ContextThemeWrapper(context, R.style.HomeSettings_Theme)
 
         val preferences = context.getSharedPreferences(
             CaddyHomeCardSource.CUSTOM_CATEGORIES_PREFS,
@@ -291,11 +304,11 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
             }
         }
 
-        val content = LinearLayout(context).apply {
+        val content = LinearLayout(dialogContext).apply {
             orientation = VERTICAL
             setPadding(dp(20f), dp(8f), dp(20f), dp(4f))
         }
-        val name = EditText(context).apply {
+        val name = EditText(dialogContext).apply {
             setSingleLine(true)
             hint = "Category name"
             setText(originalTitle)
@@ -304,8 +317,8 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
             ViewGroup.LayoutParams.MATCH_PARENT,
             ViewGroup.LayoutParams.WRAP_CONTENT,
         ))
-        val list = LinearLayout(context).apply { orientation = VERTICAL }
-        val scroll = ScrollView(context)
+        val list = LinearLayout(dialogContext).apply { orientation = VERTICAL }
+        val scroll = ScrollView(dialogContext)
         scroll.addView(list)
         content.addView(scroll, LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
@@ -316,7 +329,7 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
         selectedApps.mapNotNullTo(selectedKeys) { CaddyHomeCardSource.appKeyOf(it) }
         allApps.sortedBy { it.title.toString().lowercase() }.forEach { app ->
             val key = CaddyHomeCardSource.appKeyOf(app) ?: return@forEach
-            val check = CheckBox(context).apply {
+            val check = CheckBox(dialogContext).apply {
                 text = app.title
                 tag = key
                 isChecked = key in selectedKeys
@@ -330,7 +343,7 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
             ))
         }
 
-        val dialog = AlertDialog.Builder(context)
+        val dialog = MaterialAlertDialogBuilder(dialogContext)
             .setTitle(if (existingCategory) "Edit category" else "Create category")
             .setView(content)
             .setNegativeButton(android.R.string.cancel, null)
