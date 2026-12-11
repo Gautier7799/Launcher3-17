@@ -91,6 +91,8 @@ import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import com.android.launcher3.BuildConfig
 import com.android.launcher3.LauncherFiles
+import com.android.launcher3.InvariantDeviceProfile
+import com.android.launcher3.LauncherPrefs
 import com.android.launcher3.R
 import com.android.launcher3.dagger.LauncherComponentProvider
 import com.android.launcher3.graphics.theme.ThemePreference
@@ -350,8 +352,47 @@ private fun GeneralSettings() {
 private fun HomeScreenSettings() {
     val context = LocalContext.current
     val prefs = remember { context.launcherPrefs() }
+    val idp = remember(context) { InvariantDeviceProfile.INSTANCE.get(context) }
+    val gridOptions = remember(idp, context) { idp.parseAllGridOptions(context) }
+    var selectedGrid by remember {
+        mutableStateOf(LauncherPrefs.get(context).get(LauncherPrefs.GRID_NAME))
+    }
     var addIcons by remember { mutableStateOf(prefs.getBoolean(KEY_ADD_ICON_TO_HOME, true)) }
 
+    Text(
+        text = stringResource(R.string.home_screen_grid),
+        style = MaterialTheme.typography.titleMedium,
+        fontWeight = FontWeight.SemiBold,
+        modifier = Modifier.padding(horizontal = 4.dp),
+    )
+    SettingsGroup {
+        gridOptions.forEachIndexed { index, option ->
+            val isSelected = selectedGrid == option.name
+            SettingsRow(
+                icon = Icons.Rounded.Home,
+                title = option.gridTitle ?: option.name,
+                summary = stringResource(
+                    R.string.lawnchair_settings_grid_dimensions,
+                    option.numColumns,
+                    option.numRows,
+                ) + if (isSelected) " • " + stringResource(
+                    R.string.lawnchair_settings_grid_selected,
+                ) else "",
+                onClick = {
+                    selectedGrid = option.name
+                    idp.setCurrentGrid(option.name)
+                },
+            )
+            if (index != gridOptions.lastIndex) SettingsDivider()
+        }
+    }
+
+    Text(
+        text = stringResource(R.string.general_label),
+        style = MaterialTheme.typography.titleMedium,
+        fontWeight = FontWeight.SemiBold,
+        modifier = Modifier.padding(horizontal = 4.dp),
+    )
     SettingsGroup {
         SwitchRow(
             icon = Icons.Rounded.Home,
