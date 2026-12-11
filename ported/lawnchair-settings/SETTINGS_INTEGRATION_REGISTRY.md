@@ -60,7 +60,7 @@ No inert controls, placeholder toggles, or duplicate sources of truth. If a feat
 ## Import status
 
 - Pinned Lawnchair preference/storage source scope: 141 files.
-- Imported into the isolated `ported/` snapshot: 46 files (36 in the original batches, plus 10 in the latest two import commits).
-- Remaining in this scope: 95 files.
+- Imported into the isolated `ported/` snapshot: 43 source files, verified from the current target tree.
+- Remaining in this scope: 98 source files.
 - All imported files remain outside Gradle source sets intentionally. This is a source snapshot, not yet a runnable settings implementation.
 - Before integration, reconcile remaining source files, resources, manifest declarations, external services, preference contracts, and target API differences. Do not move the imported tree into `src/` wholesale.
