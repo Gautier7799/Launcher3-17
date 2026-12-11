@@ -96,7 +96,7 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
         panel.clipToOutline = true
         panel.elevation = dp(2f).toFloat()
         panel.isClickable = true
-        panelWidth = ViewGroup.LayoutParams.MATCH_PARENT
+        panelWidth = resources.displayMetrics.widthPixels
         root.addView(panel, FrameLayout.LayoutParams(
             panelWidth,
             FrameLayout.LayoutParams.MATCH_PARENT,
