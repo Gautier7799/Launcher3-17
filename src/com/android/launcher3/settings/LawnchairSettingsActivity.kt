@@ -19,11 +19,14 @@ package com.android.launcher3.settings
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -48,8 +51,15 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Backup
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.ColorLens
+import androidx.compose.material.icons.rounded.FileDownload
+import androidx.compose.material.icons.rounded.FileUpload
+import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Notifications
@@ -57,19 +67,24 @@ import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.TouchApp
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Wallpaper
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.dynamicDarkColorScheme
+import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -90,13 +105,20 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import com.android.launcher3.BuildConfig
+import com.android.launcher3.Launcher
 import com.android.launcher3.LauncherFiles
 import com.android.launcher3.InvariantDeviceProfile
 import com.android.launcher3.LauncherPrefs
 import com.android.launcher3.R
 import com.android.launcher3.dagger.LauncherComponentProvider
+import com.android.launcher3.graphics.ThemeManager
 import com.android.launcher3.graphics.theme.ThemePreference
+import com.android.launcher3.shapes.ShapesProvider
+import java.io.BufferedReader
+import java.io.InputStreamReader
+import java.io.OutputStreamWriter
 import kotlin.math.roundToInt
+import org.json.JSONObject
 
 /**
  * Lawnchair-style settings entry point.
@@ -126,6 +148,11 @@ private enum class SettingsPage {
     Root,
     General,
     HomeScreen,
+    Appearance,
+    AppDrawer,
+    Folders,
+    Gestures,
+    Backup,
     SmartActions,
     Dock,
     About,
@@ -155,6 +182,36 @@ private fun LauncherSettingsScreen() {
             onBack = { page = SettingsPage.Root },
         ) {
             HomeScreenSettings()
+        }
+        SettingsPage.Appearance -> SettingsPageScaffold(
+            title = stringResource(R.string.lawnchair_settings_appearance_title),
+            onBack = { page = SettingsPage.Root },
+        ) {
+            AppearanceSettings()
+        }
+        SettingsPage.AppDrawer -> SettingsPageScaffold(
+            title = stringResource(R.string.lawnchair_settings_app_drawer_title),
+            onBack = { page = SettingsPage.Root },
+        ) {
+            AppDrawerSettings()
+        }
+        SettingsPage.Folders -> SettingsPageScaffold(
+            title = stringResource(R.string.lawnchair_settings_folders_title),
+            onBack = { page = SettingsPage.Root },
+        ) {
+            FolderSettings()
+        }
+        SettingsPage.Gestures -> SettingsPageScaffold(
+            title = stringResource(R.string.lawnchair_settings_gestures_title),
+            onBack = { page = SettingsPage.Root },
+        ) {
+            GestureSettings()
+        }
+        SettingsPage.Backup -> SettingsPageScaffold(
+            title = stringResource(R.string.lawnchair_settings_backup_title),
+            onBack = { page = SettingsPage.Root },
+        ) {
+            BackupSettings()
         }
         SettingsPage.SmartActions -> SettingsPageScaffold(
             title = stringResource(R.string.smart_actions_title),
@@ -192,6 +249,36 @@ private fun SettingsHome(onOpen: (SettingsPage) -> Unit) {
             icon = Icons.Rounded.Home,
             title = stringResource(R.string.lawnchair_settings_home_screen_title),
             summary = stringResource(R.string.lawnchair_settings_home_screen_summary),
+        ),
+        SettingsCategory(
+            page = SettingsPage.Appearance,
+            icon = Icons.Rounded.ColorLens,
+            title = stringResource(R.string.lawnchair_settings_appearance_title),
+            summary = stringResource(R.string.lawnchair_settings_appearance_summary),
+        ),
+        SettingsCategory(
+            page = SettingsPage.AppDrawer,
+            icon = Icons.Rounded.Apps,
+            title = stringResource(R.string.lawnchair_settings_app_drawer_title),
+            summary = stringResource(R.string.lawnchair_settings_app_drawer_summary),
+        ),
+        SettingsCategory(
+            page = SettingsPage.Folders,
+            icon = Icons.Rounded.Folder,
+            title = stringResource(R.string.lawnchair_settings_folders_title),
+            summary = stringResource(R.string.lawnchair_settings_folders_summary),
+        ),
+        SettingsCategory(
+            page = SettingsPage.Gestures,
+            icon = Icons.Rounded.TouchApp,
+            title = stringResource(R.string.lawnchair_settings_gestures_title),
+            summary = stringResource(R.string.lawnchair_settings_gestures_summary),
+        ),
+        SettingsCategory(
+            page = SettingsPage.Backup,
+            icon = Icons.Rounded.Backup,
+            title = stringResource(R.string.lawnchair_settings_backup_title),
+            summary = stringResource(R.string.lawnchair_settings_backup_summary),
         ),
         SettingsCategory(
             page = SettingsPage.SmartActions,
@@ -358,6 +445,13 @@ private fun HomeScreenSettings() {
         mutableStateOf(LauncherPrefs.get(context).get(LauncherPrefs.GRID_NAME))
     }
     var addIcons by remember { mutableStateOf(prefs.getBoolean(KEY_ADD_ICON_TO_HOME, true)) }
+    val launcherPrefs = remember { LauncherPrefs.get(context) }
+    var showLabels by remember {
+        mutableStateOf(!launcherPrefs.get(LauncherPrefs.WORKSPACE_ITEMS_LABEL_HIDDEN))
+    }
+    var twoLineAllApps by remember {
+        mutableStateOf(launcherPrefs.get(LauncherPrefs.ENABLE_TWOLINE_ALLAPPS_TOGGLE))
+    }
 
     Text(
         text = stringResource(R.string.home_screen),
@@ -405,12 +499,361 @@ private fun HomeScreenSettings() {
             },
         )
     }
+
+    Text(
+        text = stringResource(R.string.lawnchair_settings_appearance_title),
+        style = MaterialTheme.typography.titleMedium,
+        fontWeight = FontWeight.SemiBold,
+        modifier = Modifier.padding(horizontal = 4.dp),
+    )
+    SettingsGroup {
+        SwitchRow(
+            icon = Icons.Rounded.Tune,
+            title = stringResource(R.string.settings_workspace_labels_title),
+            summary = stringResource(R.string.settings_workspace_labels_summary),
+            checked = showLabels,
+            onCheckedChange = {
+                showLabels = it
+                launcherPrefs.put(
+                    LauncherPrefs.WORKSPACE_ITEMS_LABEL_HIDDEN.to(!it),
+                )
+                restartLauncher(context)
+            },
+        )
+        SettingsDivider()
+        SwitchRow(
+            icon = Icons.Rounded.Apps,
+            title = stringResource(R.string.settings_two_line_all_apps_title),
+            summary = stringResource(R.string.settings_two_line_all_apps_summary),
+            checked = twoLineAllApps,
+            onCheckedChange = {
+                twoLineAllApps = it
+                launcherPrefs.put(LauncherPrefs.ENABLE_TWOLINE_ALLAPPS_TOGGLE.to(it))
+                restartLauncher(context)
+            },
+        )
+    }
     Text(
         text = stringResource(R.string.lawnchair_settings_home_screen_hint),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(horizontal = 4.dp),
     )
+}
+
+@Composable
+private fun AppearanceSettings() {
+    val context = LocalContext.current
+    val prefs = remember { LauncherPrefs.get(context) }
+    var selectedShape by remember { mutableStateOf(prefs.get(ThemeManager.PREF_ICON_SHAPE)) }
+    val shapes = remember { ShapesProvider.iconShapes.toList() }
+
+    SettingsSectionTitle(stringResource(R.string.settings_icon_shape_title))
+    SettingsGroup {
+        shapes.forEachIndexed { index, shape ->
+            val selected = selectedShape == shape.key
+            SettingsRow(
+                icon = Icons.Rounded.Palette,
+                title = stringResource(shape.titleId),
+                summary = if (selected) {
+                    stringResource(R.string.settings_selected)
+                } else {
+                    stringResource(R.string.settings_icon_shape_summary)
+                },
+                onClick = {
+                    selectedShape = shape.key
+                    prefs.put(ThemeManager.PREF_ICON_SHAPE.to(shape.key))
+                    restartLauncher(context)
+                },
+            )
+            if (index != shapes.lastIndex) SettingsDivider()
+        }
+    }
+    Text(
+        text = stringResource(R.string.settings_icon_shape_note),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(horizontal = 4.dp),
+    )
+}
+
+@Composable
+private fun AppDrawerSettings() {
+    val context = LocalContext.current
+    val prefs = remember { LauncherPrefs.get(context) }
+    var alpha by remember {
+        mutableFloatStateOf(prefs.get(LauncherPrefs.ALL_APPS_BACKGROUND_ALPHA).toFloat())
+    }
+    var labelsVisible by remember {
+        mutableStateOf(prefs.get(LauncherPrefs.ALL_APPS_LABELS_VISIBLE))
+    }
+    var backgroundColor by remember {
+        mutableStateOf(prefs.get(LauncherPrefs.ALL_APPS_BACKGROUND_COLOR))
+    }
+
+    SettingsGroup {
+        SwitchRow(
+            icon = Icons.Rounded.Apps,
+            title = stringResource(R.string.settings_all_apps_labels_title),
+            summary = stringResource(R.string.settings_all_apps_labels_summary),
+            checked = labelsVisible,
+            onCheckedChange = {
+                labelsVisible = it
+                prefs.put(LauncherPrefs.ALL_APPS_LABELS_VISIBLE.to(it))
+                restartLauncher(context)
+            },
+        )
+    }
+
+    SliderRow(
+        title = stringResource(R.string.settings_all_apps_background_alpha_title),
+        summary = stringResource(R.string.settings_all_apps_background_alpha_summary),
+        value = alpha,
+        valueText = "${alpha.roundToInt()}%",
+        range = 20f..100f,
+        steps = 15,
+        onValueChange = { alpha = it },
+        onValueChangeFinished = {
+            prefs.put(LauncherPrefs.ALL_APPS_BACKGROUND_ALPHA.to(alpha.roundToInt()))
+            restartLauncher(context)
+        },
+    )
+
+    ColorPaletteRow(
+        title = stringResource(R.string.settings_all_apps_background_color_title),
+        summary = stringResource(R.string.settings_all_apps_background_color_summary),
+        selected = backgroundColor,
+        onSelect = {
+            backgroundColor = it
+            prefs.put(LauncherPrefs.ALL_APPS_BACKGROUND_COLOR.to(it))
+            restartLauncher(context)
+        },
+    )
+}
+
+@Composable
+private fun FolderSettings() {
+    val context = LocalContext.current
+    val prefs = remember { LauncherPrefs.get(context) }
+    var alpha by remember {
+        mutableFloatStateOf(prefs.get(LauncherPrefs.FOLDER_BACKGROUND_ALPHA).toFloat())
+    }
+    var color by remember {
+        mutableStateOf(prefs.get(LauncherPrefs.FOLDER_BACKGROUND_COLOR))
+    }
+
+    SliderRow(
+        title = stringResource(R.string.settings_folder_background_alpha_title),
+        summary = stringResource(R.string.settings_folder_background_alpha_summary),
+        value = alpha,
+        valueText = "${alpha.roundToInt()}%",
+        range = 20f..100f,
+        steps = 15,
+        onValueChange = { alpha = it },
+        onValueChangeFinished = {
+            prefs.put(LauncherPrefs.FOLDER_BACKGROUND_ALPHA.to(alpha.roundToInt()))
+            restartLauncher(context)
+        },
+    )
+
+    ColorPaletteRow(
+        title = stringResource(R.string.settings_folder_background_color_title),
+        summary = stringResource(R.string.settings_folder_background_color_summary),
+        selected = color,
+        onSelect = {
+            color = it
+            prefs.put(LauncherPrefs.FOLDER_BACKGROUND_COLOR.to(it))
+            restartLauncher(context)
+        },
+    )
+}
+
+@Composable
+private fun GestureSettings() {
+    val context = LocalContext.current
+    val prefs = remember { LauncherPrefs.get(context) }
+    var selected by remember { mutableStateOf(prefs.get(LauncherPrefs.DOUBLE_TAP_ACTION)) }
+    val actions = listOf(
+        "none" to R.string.settings_double_tap_none,
+        "app_library" to R.string.settings_double_tap_app_library,
+        "all_apps" to R.string.settings_double_tap_all_apps,
+        "settings" to R.string.settings_double_tap_settings,
+    )
+
+    SettingsSectionTitle(stringResource(R.string.settings_double_tap_title))
+    SettingsGroup {
+        actions.forEachIndexed { index, (value, label) ->
+            SettingsRow(
+                icon = Icons.Rounded.TouchApp,
+                title = stringResource(label),
+                summary = if (selected == value) {
+                    stringResource(R.string.settings_selected)
+                } else {
+                    stringResource(R.string.settings_double_tap_summary)
+                },
+                onClick = {
+                    selected = value
+                    prefs.put(LauncherPrefs.DOUBLE_TAP_ACTION.to(value))
+                },
+            )
+            if (index != actions.lastIndex) SettingsDivider()
+        }
+    }
+    Text(
+        text = stringResource(R.string.settings_double_tap_note),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(horizontal = 4.dp),
+    )
+}
+
+@Composable
+private fun BackupSettings() {
+    val context = LocalContext.current
+    var status by remember { mutableStateOf<String?>(null) }
+    val createDocument = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/json"),
+    ) { uri ->
+        if (uri != null) {
+            status = runCatching {
+                writeSettingsBackup(context, uri)
+                context.getString(R.string.settings_backup_export_success)
+            }.getOrElse {
+                context.getString(R.string.settings_backup_export_failed)
+            }
+        }
+    }
+    val openDocument = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument(),
+    ) { uri ->
+        if (uri != null) {
+            status = runCatching {
+                readSettingsBackup(context, uri)
+                restartLauncher(context)
+                context.getString(R.string.settings_backup_import_success)
+            }.getOrElse {
+                context.getString(R.string.settings_backup_import_failed)
+            }
+        }
+    }
+
+    SettingsGroup {
+        SettingsRow(
+            icon = Icons.Rounded.FileUpload,
+            title = stringResource(R.string.settings_backup_export_title),
+            summary = stringResource(R.string.settings_backup_export_summary),
+            onClick = {
+                createDocument.launch("launcher3-settings-backup.json")
+            },
+        )
+        SettingsDivider()
+        SettingsRow(
+            icon = Icons.Rounded.FileDownload,
+            title = stringResource(R.string.settings_backup_import_title),
+            summary = stringResource(R.string.settings_backup_import_summary),
+            onClick = {
+                openDocument.launch(arrayOf("application/json", "text/plain"))
+            },
+        )
+    }
+
+    status?.let {
+        Text(
+            text = it,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.padding(horizontal = 4.dp),
+        )
+    }
+    Text(
+        text = stringResource(R.string.settings_backup_note),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(horizontal = 4.dp),
+    )
+}
+
+@Composable
+private fun SettingsSectionTitle(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.titleMedium,
+        fontWeight = FontWeight.SemiBold,
+        modifier = Modifier.padding(horizontal = 4.dp),
+    )
+}
+
+@Composable
+private fun ColorPaletteRow(
+    title: String,
+    summary: String,
+    selected: Int,
+    onSelect: (Int) -> Unit,
+) {
+    val colors = listOf(
+        0 to R.string.settings_color_default,
+        0xFFEFEDED.toInt() to R.string.settings_color_light,
+        0xFF1F2020.toInt() to R.string.settings_color_dark,
+        0xFFD7E3FF.toInt() to R.string.settings_color_blue,
+        0xFFD9E7D3.toInt() to R.string.settings_color_green,
+        0xFFE8DEF8.toInt() to R.string.settings_color_purple,
+        0xFFFFDAD6.toInt() to R.string.settings_color_red,
+    )
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+        ),
+    ) {
+        Column(Modifier.padding(horizontal = 20.dp, vertical = 16.dp)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Medium,
+            )
+            Text(
+                text = summary,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.height(14.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                colors.forEach { (color, _) ->
+                    val isSelected = selected == color
+                    Box(
+                        modifier = Modifier
+                            .size(40.dp)
+                            .clip(CircleShape)
+                            .background(
+                                if (color == 0) {
+                                    MaterialTheme.colorScheme.surfaceVariant
+                                } else {
+                                    Color(color)
+                                },
+                            )
+                            .clickable { onSelect(color) },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        if (isSelected) {
+                            Icon(
+                                imageVector = Icons.Rounded.Check,
+                                contentDescription = null,
+                                tint = if (color == 0) {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                } else {
+                                    MaterialTheme.colorScheme.onPrimary
+                                },
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
 }
 
 @Composable
@@ -666,8 +1109,11 @@ private fun SettingsIcon(icon: ImageVector) {
 
 @Composable
 private fun LauncherSettingsTheme(content: @Composable () -> Unit) {
+    val context = LocalContext.current
     val dark = isSystemInDarkTheme()
-    val colorScheme = if (dark) {
+    val colorScheme = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+    } else if (dark) {
         darkColorScheme(
             primary = Color(0xFFA8C7FA),
             onPrimary = Color(0xFF0A305F),
@@ -701,6 +1147,88 @@ private data class SettingsCategory(
     val title: String,
     val summary: String,
 )
+
+private const val SMART_ACTIONS_PREFS_FILE = "launcher_smart_actions"
+
+private val SETTINGS_BACKUP_KEYS = listOf(
+    KEY_ADD_ICON_TO_HOME,
+    KEY_IOS_DOCK,
+    KEY_IOS_DOCK_ICON_SCALE,
+    KEY_IOS_DOCK_ICON_SPACING,
+    KEY_IOS_DOCK_OPACITY,
+    "themed_icons",
+    LauncherPrefs.WORKSPACE_ITEMS_LABEL_HIDDEN.sharedPrefKey,
+    LauncherPrefs.ENABLE_TWOLINE_ALLAPPS_TOGGLE.sharedPrefKey,
+    LauncherPrefs.ALL_APPS_BACKGROUND_ALPHA.sharedPrefKey,
+    LauncherPrefs.ALL_APPS_BACKGROUND_COLOR.sharedPrefKey,
+    LauncherPrefs.ALL_APPS_LABELS_VISIBLE.sharedPrefKey,
+    LauncherPrefs.FOLDER_BACKGROUND_ALPHA.sharedPrefKey,
+    LauncherPrefs.FOLDER_BACKGROUND_COLOR.sharedPrefKey,
+    LauncherPrefs.DOUBLE_TAP_ACTION.sharedPrefKey,
+    ThemeManager.PREF_ICON_SHAPE.sharedPrefKey,
+)
+
+private fun writeSettingsBackup(context: Context, uri: Uri) {
+    val prefs = LauncherPrefs.getPrefs(context)
+    val settings = JSONObject()
+    SETTINGS_BACKUP_KEYS.forEach { key ->
+        prefs.all[key]?.let { settings.put(key, it) }
+    }
+    val smartActions = JSONObject()
+    context.getSharedPreferences(SMART_ACTIONS_PREFS_FILE, Context.MODE_PRIVATE)
+        .all.forEach { (key, value) -> smartActions.put(key, value) }
+
+    val root = JSONObject()
+        .put("version", 1)
+        .put("settings", settings)
+        .put("smart_actions", smartActions)
+    context.contentResolver.openOutputStream(uri)?.use { stream ->
+        OutputStreamWriter(stream).use { it.write(root.toString(2)) }
+    } ?: error("Unable to open backup destination")
+}
+
+private fun readSettingsBackup(context: Context, uri: Uri) {
+    val text = context.contentResolver.openInputStream(uri)?.use { stream ->
+        BufferedReader(InputStreamReader(stream)).readText()
+    } ?: error("Unable to open backup")
+    val root = JSONObject(text)
+    check(root.optInt("version", 0) == 1) { "Unsupported backup version" }
+
+    val settings = root.optJSONObject("settings") ?: JSONObject()
+    val editor = LauncherPrefs.getPrefs(context).edit()
+    val keys = settings.keys()
+    while (keys.hasNext()) {
+        val key = keys.next()
+        when (val value = settings.get(key)) {
+            is Boolean -> editor.putBoolean(key, value)
+            is Int -> editor.putInt(key, value)
+            is Long -> editor.putLong(key, value)
+            is Double -> editor.putFloat(key, value.toFloat())
+            is String -> editor.putString(key, value)
+        }
+    }
+    editor.apply()
+
+    val smartActions = root.optJSONObject("smart_actions") ?: JSONObject()
+    val smartEditor = context.getSharedPreferences(
+        SMART_ACTIONS_PREFS_FILE,
+        Context.MODE_PRIVATE,
+    ).edit()
+    val smartKeys = smartActions.keys()
+    while (smartKeys.hasNext()) {
+        val key = smartKeys.next()
+        when (val value = smartActions.get(key)) {
+            is Boolean -> smartEditor.putBoolean(key, value)
+            is Int -> smartEditor.putInt(key, value)
+            is String -> smartEditor.putString(key, value)
+        }
+    }
+    smartEditor.apply()
+}
+
+private fun restartLauncher(context: Context) {
+    Launcher.getLauncher(context)?.recreate()
+}
 
 private fun Context.launcherPrefs() =
     getSharedPreferences(LauncherFiles.SHARED_PREFERENCES_KEY, Context.MODE_PRIVATE)

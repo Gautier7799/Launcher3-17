@@ -784,4 +784,64 @@
     <string name="smart_actions_app_missing">The app %1$s is no longer installed.</string>
     <string name="smart_actions_open_app">Open app</string>
 
+    <!-- Settings migration: appearance, drawer, folders, gestures, backup -->
+    <string name="lawnchair_settings_appearance_title">Appearance</string>
+    <string name="lawnchair_settings_appearance_summary">Icon shape and icon styling</string>
+    <string name="lawnchair_settings_app_drawer_title">App drawer</string>
+    <string name="lawnchair_settings_app_drawer_summary">Background, labels, and drawer presentation</string>
+    <string name="lawnchair_settings_folders_title">Folders</string>
+    <string name="lawnchair_settings_folders_summary">Folder background color and transparency</string>
+    <string name="lawnchair_settings_gestures_title">Gestures</string>
+    <string name="lawnchair_settings_gestures_summary">Double-tap behavior on the home screen</string>
+    <string name="lawnchair_settings_backup_title">Backup &amp; restore</string>
+    <string name="lawnchair_settings_backup_summary">Export or import launcher settings</string>
+
+    <string name="settings_selected">Selected</string>
+    <string name="settings_icon_shape_title">Icon shape</string>
+    <string name="settings_icon_shape_summary">Use the system icon mask</string>
+    <string name="settings_icon_shape_note">Icon shape changes apply after the launcher reloads. Some shapes are available only when the launcher icon-shape feature flag is enabled.</string>
+
+    <string name="settings_workspace_labels_title">Show app labels</string>
+    <string name="settings_workspace_labels_summary">Show names below home screen icons</string>
+    <string name="settings_two_line_all_apps_title">Two-line app names</string>
+    <string name="settings_two_line_all_apps_summary">Allow app names in the drawer to wrap onto two lines</string>
+
+    <string name="settings_all_apps_labels_title">Show app labels</string>
+    <string name="settings_all_apps_labels_summary">Show names below app icons in the drawer</string>
+    <string name="settings_all_apps_background_alpha_title">Drawer background opacity</string>
+    <string name="settings_all_apps_background_alpha_summary">Control how much of the wallpaper shows through the app drawer</string>
+    <string name="settings_all_apps_background_color_title">Drawer background color</string>
+    <string name="settings_all_apps_background_color_summary">Choose a color, or keep the system theme color</string>
+
+    <string name="settings_folder_background_alpha_title">Folder background opacity</string>
+    <string name="settings_folder_background_alpha_summary">Control the transparency of open folders</string>
+    <string name="settings_folder_background_color_title">Folder background color</string>
+    <string name="settings_folder_background_color_summary">Choose a color, or keep the system theme color</string>
+
+    <string name="settings_color_default">System</string>
+    <string name="settings_color_light">Light</string>
+    <string name="settings_color_dark">Dark</string>
+    <string name="settings_color_blue">Blue</string>
+    <string name="settings_color_green">Green</string>
+    <string name="settings_color_purple">Purple</string>
+    <string name="settings_color_red">Red</string>
+
+    <string name="settings_double_tap_title">Double tap on the home screen</string>
+    <string name="settings_double_tap_summary">Choose what happens when you double tap the home screen</string>
+    <string name="settings_double_tap_none">Do nothing</string>
+    <string name="settings_double_tap_app_library">Open app library</string>
+    <string name="settings_double_tap_all_apps">Open app drawer</string>
+    <string name="settings_double_tap_settings">Open launcher settings</string>
+    <string name="settings_double_tap_note">Double tap is ignored while the app drawer, overview, or a popup is open.</string>
+
+    <string name="settings_backup_export_title">Export settings</string>
+    <string name="settings_backup_export_summary">Save a JSON file with launcher settings and automations</string>
+    <string name="settings_backup_import_title">Import settings</string>
+    <string name="settings_backup_import_summary">Restore settings and automations from a JSON backup</string>
+    <string name="settings_backup_export_success">Settings exported.</string>
+    <string name="settings_backup_export_failed">Could not export settings.</string>
+    <string name="settings_backup_import_success">Settings imported.</string>
+    <string name="settings_backup_import_failed">Could not import settings. Check the file.</string>
+    <string name="settings_backup_note">The backup contains launcher preferences and Smart Actions. It does not include the home screen database or installed apps.</string>
+
 </resources>

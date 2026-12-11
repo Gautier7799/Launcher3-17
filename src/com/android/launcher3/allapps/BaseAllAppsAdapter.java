@@ -39,6 +39,7 @@ import androidx.annotation.Nullable;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.android.launcher3.BubbleTextView;
+import com.android.launcher3.LauncherPrefs;
 import com.android.launcher3.R;
 import com.android.launcher3.allapps.search.SearchAdapterProvider;
 import com.android.launcher3.model.data.AppInfo;
@@ -361,6 +362,8 @@ public abstract class BaseAllAppsAdapter
                 ? R.layout.all_apps_icon_twoline : R.layout.all_apps_icon;
         BubbleTextView icon = (BubbleTextView) mLayoutInflater.inflate(
                 layout, parent, false);
+        icon.setContainerTextVisibility(
+                LauncherPrefs.get(parent.getContext()).get(LauncherPrefs.ALL_APPS_LABELS_VISIBLE));
         icon.setLongPressTimeoutFactor(1f);
         icon.setOnFocusChangeListener(mIconFocusListener);
         icon.setOnClickListener(mOnIconClickListener);

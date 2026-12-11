@@ -275,4 +275,64 @@
     <string name="organizer_create_screen_title" msgid="1052454457895703433">"إنشاء شاشة"</string>
     <string name="organizer_create_screen_description" msgid="3224132391919219061">"يُرجى اختيار فئة لإضافة التطبيقات الأساسية والتطبيقات المصغّرة من هاتفك"</string>
     <string name="organizer_choose_layout_title" msgid="127228966942084947">"اختيار تنسيق"</string>
+
+    <!-- إعدادات Launcher3-17 -->
+    <string name="lawnchair_settings_appearance_title">المظهر</string>
+    <string name="lawnchair_settings_appearance_summary">شكل الأيقونات وتنسيقها</string>
+    <string name="lawnchair_settings_app_drawer_title">درج التطبيقات</string>
+    <string name="lawnchair_settings_app_drawer_summary">الخلفية والتسميات ومظهر الدرج</string>
+    <string name="lawnchair_settings_folders_title">المجلدات</string>
+    <string name="lawnchair_settings_folders_summary">لون خلفية المجلد وشفافيتها</string>
+    <string name="lawnchair_settings_gestures_title">الإيماءات</string>
+    <string name="lawnchair_settings_gestures_summary">سلوك النقر المزدوج على الشاشة الرئيسية</string>
+    <string name="lawnchair_settings_backup_title">النسخ الاحتياطي والاستعادة</string>
+    <string name="lawnchair_settings_backup_summary">تصدير أو استيراد إعدادات المشغّل</string>
+
+    <string name="settings_selected">محدد</string>
+    <string name="settings_icon_shape_title">شكل الأيقونة</string>
+    <string name="settings_icon_shape_summary">استخدام قناع أيقونات النظام</string>
+    <string name="settings_icon_shape_note">تُطبّق أشكال الأيقونات بعد إعادة تحميل المشغّل. بعض الأشكال متاحة فقط عند تفعيل ميزة أشكال الأيقونات.</string>
+
+    <string name="settings_workspace_labels_title">إظهار تسميات التطبيقات</string>
+    <string name="settings_workspace_labels_summary">إظهار الأسماء أسفل أيقونات الشاشة الرئيسية</string>
+    <string name="settings_two_line_all_apps_title">أسماء التطبيقات على سطرين</string>
+    <string name="settings_two_line_all_apps_summary">السماح لاسم التطبيق بالالتفاف إلى سطرين في الدرج</string>
+
+    <string name="settings_all_apps_labels_title">إظهار تسميات التطبيقات</string>
+    <string name="settings_all_apps_labels_summary">إظهار الأسماء أسفل أيقونات التطبيقات في الدرج</string>
+    <string name="settings_all_apps_background_alpha_title">شفافية خلفية الدرج</string>
+    <string name="settings_all_apps_background_alpha_summary">التحكم في مقدار ظهور الخلفية خلف درج التطبيقات</string>
+    <string name="settings_all_apps_background_color_title">لون خلفية الدرج</string>
+    <string name="settings_all_apps_background_color_summary">اختيار لون، أو الإبقاء على لون سمة النظام</string>
+
+    <string name="settings_folder_background_alpha_title">شفافية خلفية المجلد</string>
+    <string name="settings_folder_background_alpha_summary">التحكم في شفافية المجلدات المفتوحة</string>
+    <string name="settings_folder_background_color_title">لون خلفية المجلد</string>
+    <string name="settings_folder_background_color_summary">اختيار لون، أو الإبقاء على لون سمة النظام</string>
+
+    <string name="settings_color_default">النظام</string>
+    <string name="settings_color_light">فاتح</string>
+    <string name="settings_color_dark">داكن</string>
+    <string name="settings_color_blue">أزرق</string>
+    <string name="settings_color_green">أخضر</string>
+    <string name="settings_color_purple">بنفسجي</string>
+    <string name="settings_color_red">أحمر</string>
+
+    <string name="settings_double_tap_title">النقر المزدوج على الشاشة الرئيسية</string>
+    <string name="settings_double_tap_summary">اختيار ما يحدث عند النقر المزدوج على الشاشة الرئيسية</string>
+    <string name="settings_double_tap_none">عدم فعل شيء</string>
+    <string name="settings_double_tap_app_library">فتح مكتبة التطبيقات</string>
+    <string name="settings_double_tap_all_apps">فتح درج التطبيقات</string>
+    <string name="settings_double_tap_settings">فتح إعدادات المشغّل</string>
+    <string name="settings_double_tap_note">يُتجاهل النقر المزدوج أثناء فتح درج التطبيقات أو النظرة العامة أو أي نافذة منبثقة.</string>
+
+    <string name="settings_backup_export_title">تصدير الإعدادات</string>
+    <string name="settings_backup_export_summary">حفظ ملف JSON يحتوي إعدادات المشغّل والأتمتة</string>
+    <string name="settings_backup_import_title">استيراد الإعدادات</string>
+    <string name="settings_backup_import_summary">استعادة الإعدادات والأتمتة من نسخة JSON</string>
+    <string name="settings_backup_export_success">تم تصدير الإعدادات.</string>
+    <string name="settings_backup_export_failed">تعذر تصدير الإعدادات.</string>
+    <string name="settings_backup_import_success">تم استيراد الإعدادات.</string>
+    <string name="settings_backup_import_failed">تعذر استيراد الإعدادات. تحقق من الملف.</string>
+    <string name="settings_backup_note">تتضمن النسخة تفضيلات المشغّل وإجراءات Smart Actions. لا تتضمن قاعدة بيانات الشاشة الرئيسية أو التطبيقات المثبتة.</string>
 </resources>

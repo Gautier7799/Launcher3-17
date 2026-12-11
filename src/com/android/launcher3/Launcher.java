@@ -129,6 +129,7 @@ import android.util.FloatProperty;
 import android.util.Log;
 import android.util.Pair;
 import android.util.SparseArray;
+import android.view.GestureDetector;
 import android.view.KeyEvent;
 import android.view.KeyboardShortcutGroup;
 import android.view.Menu;
@@ -229,6 +230,7 @@ import com.android.launcher3.util.Themes;
 import com.android.launcher3.util.Thunk;
 import com.android.launcher3.util.TouchController;
 import com.android.launcher3.util.TraceHelper;
+import com.android.launcher3.settings.LawnchairSettingsActivity;
 import com.android.launcher3.util.ViewEx;
 import com.android.launcher3.util.WallpaperThemeManager;
 import com.android.launcher3.views.FloatingIconView;
@@ -376,6 +378,7 @@ public class Launcher extends StatefulActivity<LauncherState>
 
     protected long mLastTouchUpTime = -1;
     private boolean mTouchInProgress;
+    private GestureDetector mDoubleTapDetector;
 
     // New InstanceId is assigned to mAllAppsSessionLogId for each AllApps sessions.
     // When Launcher is not in AllApps state mAllAppsSessionLogId will be null.
@@ -435,6 +438,7 @@ public class Launcher extends StatefulActivity<LauncherState>
                 appWidgetId -> getWorkspace().removeWidget(appWidgetId));
 
         setupViews();
+        initDoubleTapDetector();
         updateDisallowBack();
 
         mAppWidgetHolder.startListening();
@@ -1918,8 +1922,47 @@ public class Launcher extends StatefulActivity<LauncherState>
         return true;
     }
 
+    private void initDoubleTapDetector() {
+        mDoubleTapDetector = new GestureDetector(this,
+                new GestureDetector.SimpleOnGestureListener() {
+                    @Override
+                    public boolean onDown(MotionEvent event) {
+                        return true;
+                    }
+
+                    @Override
+                    public boolean onDoubleTap(MotionEvent event) {
+                        return handleDoubleTapAction();
+                    }
+                });
+    }
+
+    private boolean handleDoubleTapAction() {
+        if (mStateManager == null || mStateManager.getState() != NORMAL
+                || mWorkspace == null) {
+            return false;
+        }
+        String action = LauncherPrefs.get(this).get(LauncherPrefs.DOUBLE_TAP_ACTION);
+        switch (action) {
+            case "app_library":
+                openAppLibrary();
+                return true;
+            case "all_apps":
+                mStateManager.goToState(ALL_APPS);
+                return true;
+            case "settings":
+                startActivity(new Intent(this, LawnchairSettingsActivity.class));
+                return true;
+            default:
+                return false;
+        }
+    }
+
     @Override
     public boolean dispatchTouchEvent(MotionEvent ev) {
+        if (mDoubleTapDetector != null) {
+            mDoubleTapDetector.onTouchEvent(ev);
+        }
         switch (ev.getAction()) {
             case MotionEvent.ACTION_DOWN:
                 mTouchInProgress = true;
