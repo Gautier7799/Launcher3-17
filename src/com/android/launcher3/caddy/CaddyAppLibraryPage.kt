@@ -46,7 +46,6 @@ import com.android.launcher3.Launcher
 import com.android.launcher3.R
 import com.android.launcher3.model.data.AppInfo
 import com.android.launcher3.touch.ItemClickHandler
-import com.android.launcher3.util.ComponentKey
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -343,7 +342,7 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
             }
             val category = JSONObject().apply {
                 put("title", title)
-                put("apps", JSONArray().also { array -> selectedKeys.forEach(array::put) })
+                put("apps", JSONArray().also { array -> selectedKeys.forEach { key -> array.put(key) } })
             }
             next.put(category)
             if (!preferences.edit().putString(CaddyHomeCardSource.CUSTOM_CATEGORIES_KEY, next.toString()).commit()) {
