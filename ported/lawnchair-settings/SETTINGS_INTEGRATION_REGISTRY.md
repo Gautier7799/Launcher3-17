@@ -1,6 +1,6 @@
 # Settings integration registry
 
-This registry is the hand-off contract for all future Launcher3 capability work. Do not re-open the Lawnchair source repository just to rediscover where a setting belongs: update this file whenever a capability or setting is added.
+This registry is the hand-off contract for all future Launcher3 capability work. Update it in the same change whenever a capability or setting is added.
 
 ## Source baseline
 
@@ -9,13 +9,13 @@ This registry is the hand-off contract for all future Launcher3 capability work.
 - Imported source root: `ported/lawnchair-settings/src/app/lawnchair/`
 - Target implementation entry point: `src/com/android/launcher3/settings/LawnchairSettingsActivity.kt`
 
-## Current Launcher3 settings implementation (verified)
+## Current Launcher3 settings implementation
 
 | Current page | Current behavior / binding | Status |
 |---|---|---|
 | General | Themed icons through `ThemePreference`; notification dots opens Android notification settings | Existing binding |
 | Home screen | Auto-add shortcuts via `pref_add_icon_to_home` in launcher prefs | Existing binding |
-| Dock | iOS Dock keys: `pref_ios_dock`, `pref_ios_dock_icon_scale`, `pref_ios_dock_icon_spacing`, `pref_ios_dock_opacity` | Existing implementation; do not change as part of unrelated settings work |
+| Dock | iOS Dock keys: `pref_ios_dock`, `pref_ios_dock_icon_scale`, `pref_ios_dock_icon_spacing`, `pref_ios_dock_opacity` | Existing implementation; protected from unrelated edits |
 | About | Launcher version and repository link | Existing basic page |
 
 ## Lawnchair source destinations to integrate
@@ -33,18 +33,34 @@ This registry is the hand-off contract for all future Launcher3 capability work.
 | BackupAndRestorePreference | Backup / restore | Integrate only with a verified Launcher3 backup/export implementation |
 | About and acknowledgements | About / licenses | Use local version/build metadata and included license notices; do not import Lawnchair update services blindly |
 
-## Required rule for new features
+## Dependency audit (repository comparison)
 
-For every new launcher feature, in the same change:
-1. Add or update the preference definition and stable key.
+The target Launcher3 build already declares Compose UI, Foundation, Material 3, Material icons, Activity Compose, Navigation Compose, Lifecycle ViewModel Compose, and Graphics Shapes. These cover much of the UI foundation needed for a native Compose settings surface.
+
+The pinned Lawnchair build additionally declares libraries and plugins not yet proven present in the target, including:
+- DataStore Preferences and the Opto preference stack (core/domain/Compose).
+- Accompanist adaptive, drawable-painter, and permissions.
+- Kotlin serialization plugin/runtime and Retrofit/OkHttp.
+- Coil Compose, reorderable, Room, and several feature-specific libraries.
+- Lawnchair-specific resources, services, manifest entries, and preference storage/migration code.
+
+Do not add these dependencies wholesale. First map each imported file's actual imports and transitive owners; only add a dependency when a selected target feature requires it. Prefer adapting settings to Launcher3's existing preference/storage APIs to avoid a parallel source of truth. The target uses a distinct Gradle version catalog and Android source-set layout, so Lawnchair catalog aliases cannot be copied verbatim.
+
+## Required rule for every new feature
+
+1. Add or update a stable preference definition/key.
 2. Bind the UI control to the feature's real state/configuration.
-3. Apply changes through the owning feature API (not a second, disconnected preference store).
-4. Restore the setting on process restart and handle defaults/migration.
-5. Add a row to this registry with the page, key, owner API, default, and test.
+3. Apply changes through the owning feature API, not a second disconnected preference store.
+4. Restore the setting after process restart and handle defaults/migration.
+5. Add a row here with page, key, owner API, default, and test.
 6. Add a behavior test proving that changing the setting changes the feature.
 
-No inert controls, placeholder toggles, or duplicate sources of truth. If a feature does not exist yet, record the setting as pending and do not expose a fake working control.
+No inert controls, placeholder toggles, or duplicate sources of truth. If a feature does not exist yet, record it as pending and do not expose a fake working control.
 
 ## Import status
 
-The first import batches are intentionally isolated under `ported/` and are not compiled by the Launcher3 Gradle source set. The pinned upstream preference subtree contains 141 files. Imported files are a partial source snapshot; the remaining source files and external dependencies still need to be brought over and reconciled before claiming a complete source transfer. Do not move these files into `src/` wholesale: many reference Lawnchair-only packages, resources, services, and preference contracts.
+- Pinned Lawnchair preference/storage source scope: 141 files.
+- Imported into the isolated `ported/` snapshot: 46 files (36 in the original batches, plus 10 in the latest two import commits).
+- Remaining in this scope: 95 files.
+- All imported files remain outside Gradle source sets intentionally. This is a source snapshot, not yet a runnable settings implementation.
+- Before integration, reconcile remaining source files, resources, manifest declarations, external services, preference contracts, and target API differences. Do not move the imported tree into `src/` wholesale.
