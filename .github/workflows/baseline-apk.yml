@@ -206,8 +206,11 @@ jobs:
             grep -n "Process: com.android.launcher3" -B 5 -A 120 settings-logcat.txt
             exit 1
           fi
-          if ! grep -q "topResumedActivity=.*com.android.launcher3/.settings.LawnchairSettingsActivity" settings-activities.txt; then
-            echo "Settings activity did not open"
+          # Android 17 may omit this activity from dumpsys activity activities
+          # after its window has been displayed; verify the actual launch event.
+          if ! grep -q "Displayed com.android.launcher3/.settings.LawnchairSettingsActivity" settings-logcat.txt; then
+            echo "Settings activity was not displayed"
+            grep -E "LawnchairSettingsActivity|FATAL EXCEPTION|AndroidRuntime" settings-logcat.txt || true
             cat settings-activities.txt
             exit 1
           fi
@@ -272,8 +275,10 @@ jobs:
           adb shell am start -W -n com.android.launcher3/.settings.LawnchairSettingsActivity || true
           sleep 10
           adb shell dumpsys activity activities > settings-activities.txt || true
-          if ! grep -q "topResumedActivity=.*com.android.launcher3/.settings.LawnchairSettingsActivity" settings-activities.txt; then
-            echo "Settings activity is not resumed"
+          adb logcat -d > settings-open-logcat.txt
+          if ! grep -q "Displayed com.android.launcher3/.settings.LawnchairSettingsActivity" settings-open-logcat.txt; then
+            echo "Settings activity was not displayed"
+            grep -E "LawnchairSettingsActivity|FATAL EXCEPTION|AndroidRuntime" settings-open-logcat.txt || true
             cat settings-activities.txt
             exit 1
           fi
