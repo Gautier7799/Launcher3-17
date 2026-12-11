@@ -54,6 +54,7 @@ import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Tune
@@ -123,6 +124,7 @@ private enum class SettingsPage {
     Root,
     General,
     HomeScreen,
+    SmartActions,
     Dock,
     About,
 }
@@ -151,6 +153,12 @@ private fun LauncherSettingsScreen() {
             onBack = { page = SettingsPage.Root },
         ) {
             HomeScreenSettings()
+        }
+        SettingsPage.SmartActions -> SettingsPageScaffold(
+            title = stringResource(R.string.smart_actions_title),
+            onBack = { page = SettingsPage.Root },
+        ) {
+            SmartActionsSettings()
         }
         SettingsPage.Dock -> SettingsPageScaffold(
             title = stringResource(R.string.lawnchair_settings_dock_title),
@@ -182,6 +190,12 @@ private fun SettingsHome(onOpen: (SettingsPage) -> Unit) {
             icon = Icons.Rounded.Home,
             title = stringResource(R.string.lawnchair_settings_home_screen_title),
             summary = stringResource(R.string.lawnchair_settings_home_screen_summary),
+        ),
+        SettingsCategory(
+            page = SettingsPage.SmartActions,
+            icon = Icons.Rounded.Schedule,
+            title = stringResource(R.string.smart_actions_title),
+            summary = stringResource(R.string.smart_actions_summary),
         ),
         SettingsCategory(
             page = SettingsPage.Dock,
@@ -597,13 +611,13 @@ private fun SettingsIcon(icon: ImageVector) {
         modifier = Modifier
             .size(40.dp)
             .clip(CircleShape)
-            .background(MaterialTheme.colorScheme.primaryContainer),
+            .background(MaterialTheme.colorScheme.surfaceVariant),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
             imageVector = icon,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.onPrimaryContainer,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.size(22.dp),
         )
     }
