@@ -211,7 +211,7 @@ class CaddyCategoryPanel @JvmOverloads constructor(
         val icon = LayoutInflater.from(context)
             .inflate(R.layout.all_apps_icon, iconFrame, false) as BubbleTextView
         icon.applyFromApplicationInfo(app)
-        icon.setTextVisibility(false)
+        icon.setContainerTextVisibility(false)
         icon.setLongPressTimeoutFactor(1f)
         icon.contentDescription = app.title
         icon.setOnClickListener { view ->
