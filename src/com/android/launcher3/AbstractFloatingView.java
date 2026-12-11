@@ -79,6 +79,7 @@ public abstract class AbstractFloatingView extends LinearLayout implements Touch
             TYPE_NUDGE,
             TYPE_TASKBAR_OVERFLOW,
             TYPE_DIALOG_LISTENER,
+            TYPE_CADDY_PANEL,
     })
     @Retention(RetentionPolicy.SOURCE)
     public @interface FloatingViewType {}
