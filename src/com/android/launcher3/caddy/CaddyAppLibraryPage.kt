@@ -17,6 +17,7 @@
 package com.android.launcher3.caddy
 
 import android.content.Context
+import android.app.AlertDialog
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -29,12 +30,15 @@ import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.widget.CheckBox
+import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.GridLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import android.widget.Toast
 import com.android.launcher3.AbstractFloatingView
 import com.android.launcher3.allapps.AllAppsStore
 import com.android.launcher3.BubbleTextView
@@ -42,6 +46,9 @@ import com.android.launcher3.Launcher
 import com.android.launcher3.R
 import com.android.launcher3.model.data.AppInfo
 import com.android.launcher3.touch.ItemClickHandler
+import com.android.launcher3.util.ComponentKey
+import org.json.JSONArray
+import org.json.JSONObject
 
 /**
  * Full-screen iOS-inspired App Library.
@@ -191,7 +198,18 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f)
             setPadding(dp(8f), 0, 0, 0)
         }
-        search.addView(label)
+        search.addView(label, LinearLayout.LayoutParams(0, dp(54f), 1f))
+        val addCategory = TextView(context).apply {
+            text = "+"
+            setTextColor(Color.WHITE)
+            textSize = 28f
+            gravity = Gravity.CENTER
+            contentDescription = "Add category"
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { showCategoryEditor(null, emptyList()) }
+        }
+        search.addView(addCategory, LinearLayout.LayoutParams(dp(44f), dp(54f)))
         header.addView(
             search,
             LinearLayout.LayoutParams(
@@ -218,6 +236,10 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
             cardClick = {
                 boundLauncher?.let { CaddyCategoryPanel.show(it, title, apps) }
             },
+            cardLongClick = {
+                showCategoryEditor(title, apps)
+                true
+            },
             iconBinder = { icon, _ ->
                 icon.setOnClickListener(ItemClickHandler.INSTANCE)
                 icon.setOnLongClickListener(CaddyCardIconLongClick.LISTENER)
@@ -230,6 +252,119 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
             foregroundColorOverride = Color.WHITE,
         )
         return host
+    }
+
+    /**
+     * Create or edit a persisted Caddy category. Unchecked apps are removed from that
+     * category and return to automatic classification on the next bind.
+     */
+    private fun showCategoryEditor(categoryTitle: String?, selectedApps: List<AppInfo>) {
+        val launcher = boundLauncher ?: return
+        val allApps = launcher.appsView?.appsStore?.apps?.toList().orEmpty()
+        if (allApps.isEmpty()) return
+
+        val preferences = context.getSharedPreferences(
+            CaddyHomeCardSource.CUSTOM_CATEGORIES_PREFS,
+            Context.MODE_PRIVATE,
+        )
+        val stored = runCatching {
+            JSONArray(preferences.getString(CaddyHomeCardSource.CUSTOM_CATEGORIES_KEY, "[]") ?: "[]")
+        }.getOrElse { JSONArray() }
+        val originalTitle = categoryTitle?.trim().orEmpty()
+        var existingCategory = false
+        for (i in 0 until stored.length()) {
+            if (stored.optJSONObject(i)?.optString("title") == originalTitle && originalTitle.isNotEmpty()) {
+                existingCategory = true
+                break
+            }
+        }
+
+        val content = LinearLayout(context).apply {
+            orientation = VERTICAL
+            setPadding(dp(20f), dp(8f), dp(20f), dp(4f))
+        }
+        val name = EditText(context).apply {
+            setSingleLine(true)
+            hint = "Category name"
+            setText(originalTitle)
+        }
+        content.addView(name, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+        ))
+        val list = LinearLayout(context).apply { orientation = VERTICAL }
+        val scroll = ScrollView(context)
+        scroll.addView(list)
+        content.addView(scroll, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            dp(340f),
+        ))
+
+        val selectedKeys = linkedSetOf<String>()
+        selectedApps.mapNotNullTo(selectedKeys) { CaddyHomeCardSource.appKeyOf(it) }
+        allApps.sortedBy { it.title.toString().lowercase() }.forEach { app ->
+            val key = CaddyHomeCardSource.appKeyOf(app) ?: return@forEach
+            val check = CheckBox(context).apply {
+                text = app.title
+                tag = key
+                isChecked = key in selectedKeys
+                setOnCheckedChangeListener { _, checked ->
+                    if (checked) selectedKeys.add(key) else selectedKeys.remove(key)
+                }
+            }
+            list.addView(check, LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+            ))
+        }
+
+        val dialog = AlertDialog.Builder(context)
+            .setTitle(if (existingCategory) "Edit category" else "Create category")
+            .setView(content)
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton("Save", null)
+            .apply {
+                if (existingCategory) setNeutralButton("Delete category", null)
+            }
+            .create()
+        dialog.show()
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+            val title = name.text.toString().trim()
+            if (title.isEmpty() || selectedKeys.isEmpty()) {
+                Toast.makeText(context, "Enter a name and select at least one app", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+            val next = JSONArray()
+            for (i in 0 until stored.length()) {
+                val item = stored.optJSONObject(i) ?: continue
+                if (item.optString("title") != originalTitle && item.optString("title") != title) {
+                    next.put(item)
+                }
+            }
+            val category = JSONObject().apply {
+                put("title", title)
+                put("apps", JSONArray().also { array -> selectedKeys.forEach(array::put) })
+            }
+            next.put(category)
+            if (!preferences.edit().putString(CaddyHomeCardSource.CUSTOM_CATEGORIES_KEY, next.toString()).commit()) {
+                Toast.makeText(context, "Could not save category", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+            dialog.dismiss()
+            bind(launcher)
+        }
+        if (existingCategory) {
+            dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener {
+                val next = JSONArray()
+                for (i in 0 until stored.length()) {
+                    val item = stored.optJSONObject(i) ?: continue
+                    if (item.optString("title") != originalTitle) next.put(item)
+                }
+                preferences.edit().putString(CaddyHomeCardSource.CUSTOM_CATEGORIES_KEY, next.toString()).commit()
+                dialog.dismiss()
+                bind(launcher)
+            }
+        }
     }
 
     private fun roundedSurface(fill: Int, stroke: Int, radius: Float): GradientDrawable =
