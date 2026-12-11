@@ -8,6 +8,7 @@ on:
       - work/ios-dock-transfer-20261209
       - feature/caddy-drawer-transfer
       - feature/smart-actions-automation-20261211
+      - feature/settings-migration
   workflow_dispatch:
 
 permissions:
@@ -69,6 +70,11 @@ jobs:
         run: |
           chmod +x ./gradlew
           ./gradlew --no-daemon --console=plain --stacktrace assembleAospWithoutQuickstepDebug
+
+      - name: Run launcher unit tests
+        working-directory: android/packages/apps/Launcher3
+        run: |
+          ./gradlew --no-daemon --console=plain --stacktrace testAospWithoutQuickstepDebugUnitTest
 
       - name: Verify APK output
         working-directory: android/packages/apps/Launcher3
