@@ -114,11 +114,8 @@ import com.android.launcher3.dagger.LauncherComponentProvider
 import com.android.launcher3.graphics.ThemeManager
 import com.android.launcher3.graphics.theme.ThemePreference
 import com.android.launcher3.shapes.ShapesProvider
-import java.io.BufferedReader
-import java.io.InputStreamReader
 import java.io.OutputStreamWriter
 import kotlin.math.roundToInt
-import org.json.JSONObject
 
 /**
  * Lawnchair-style settings entry point.
@@ -1170,36 +1167,27 @@ private val SETTINGS_BACKUP_KEYS = listOf(
 
 private fun writeSettingsBackup(context: Context, uri: Uri) {
     val prefs = LauncherPrefs.getPrefs(context)
-    val settings = JSONObject()
-    SETTINGS_BACKUP_KEYS.forEach { key ->
-        prefs.all[key]?.let { settings.put(key, it) }
-    }
-    val smartActions = JSONObject()
-    context.getSharedPreferences(SMART_ACTIONS_PREFS_FILE, Context.MODE_PRIVATE)
-        .all.forEach { (key, value) -> smartActions.put(key, value) }
-
-    val root = JSONObject()
-        .put("version", 1)
-        .put("settings", settings)
-        .put("smart_actions", smartActions)
+    val settings = SETTINGS_BACKUP_KEYS.mapNotNull { key ->
+        prefs.all[key]?.let { key to it as Any }
+    }.toMap()
+    val smartActions = context.getSharedPreferences(
+        SMART_ACTIONS_PREFS_FILE,
+        Context.MODE_PRIVATE,
+    ).all.mapValues { it.value as Any }
+    val backup = SettingsBackupCodec.encode(settings, smartActions)
     context.contentResolver.openOutputStream(uri)?.use { stream ->
-        OutputStreamWriter(stream).use { it.write(root.toString(2)) }
+        OutputStreamWriter(stream).use { it.write(backup) }
     } ?: error("Unable to open backup destination")
 }
 
 private fun readSettingsBackup(context: Context, uri: Uri) {
-    val text = context.contentResolver.openInputStream(uri)?.use { stream ->
-        BufferedReader(InputStreamReader(stream)).readText()
-    } ?: error("Unable to open backup")
-    val root = JSONObject(text)
-    check(root.optInt("version", 0) == 1) { "Unsupported backup version" }
+    val text = context.contentResolver.openInputStream(uri)?.use { it.reader().readText() }
+        ?: error("Unable to open backup")
+    val backup = SettingsBackupCodec.decode(text)
 
-    val settings = root.optJSONObject("settings") ?: JSONObject()
     val editor = LauncherPrefs.getPrefs(context).edit()
-    val keys = settings.keys()
-    while (keys.hasNext()) {
-        val key = keys.next()
-        when (val value = settings.get(key)) {
+    backup.settings.forEach { (key, value) ->
+        when (value) {
             is Boolean -> editor.putBoolean(key, value)
             is Int -> editor.putInt(key, value)
             is Long -> editor.putLong(key, value)
@@ -1209,15 +1197,12 @@ private fun readSettingsBackup(context: Context, uri: Uri) {
     }
     editor.apply()
 
-    val smartActions = root.optJSONObject("smart_actions") ?: JSONObject()
     val smartEditor = context.getSharedPreferences(
         SMART_ACTIONS_PREFS_FILE,
         Context.MODE_PRIVATE,
     ).edit()
-    val smartKeys = smartActions.keys()
-    while (smartKeys.hasNext()) {
-        val key = smartKeys.next()
-        when (val value = smartActions.get(key)) {
+    backup.smartActions.forEach { (key, value) ->
+        when (value) {
             is Boolean -> smartEditor.putBoolean(key, value)
             is Int -> smartEditor.putInt(key, value)
             is String -> smartEditor.putString(key, value)
