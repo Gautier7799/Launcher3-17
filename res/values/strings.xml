@@ -844,4 +844,12 @@
     <string name="settings_backup_import_failed">Could not import settings. Check the file.</string>
     <string name="settings_backup_note">The backup contains launcher preferences and Smart Actions. It does not include the home screen database or installed apps.</string>
 
+    <string name="settings_reset_title">Reset launcher settings</string>
+    <string name="settings_reset_summary">Restore appearance, drawer, folder, gesture, dock, and home screen defaults</string>
+    <string name="settings_reset_confirm_title">Reset launcher settings?</string>
+    <string name="settings_reset_confirm_message">This restores the settings changed on these pages. Your home screen layout and installed apps are not affected.</string>
+    <string name="settings_reset_confirm">Reset</string>
+    <string name="settings_reset_cancel">Cancel</string>
+    <string name="settings_reset_success">Launcher settings reset.</string>
+
 </resources>

@@ -19,7 +19,7 @@ This registry is the hand-off contract for all future Launcher3 capability work.
 | App drawer | Labels through `pref_all_apps_labels_visible`; background opacity/color through `pref_all_apps_background_alpha` and `pref_all_apps_background_color` | Implemented; `ActivityAllAppsContainerView` and `BaseAllAppsAdapter` read the keys |
 | Folders | Background opacity/color through `pref_folder_background_alpha` and `pref_folder_background_color` | Implemented; `Folder.applyBackgroundStyle()` reads the keys |
 | Gestures | Home-screen double tap through `pref_double_tap_action` (`none`, `app_library`, `all_apps`, `settings`) | Implemented; `Launcher` dispatches through `GestureDetector` |
-| Backup & restore | JSON export/import of selected launcher preferences and Smart Actions through `SettingsBackupCodec` | Implemented; versioned typed codec with JVM round-trip tests |
+| Backup & restore | JSON export/import of selected launcher preferences and Smart Actions through `SettingsBackupCodec`; reset action restores the settings exposed on these pages | Implemented; versioned typed codec with JVM round-trip tests |
 | Dock | iOS Dock keys: `pref_ios_dock`, `pref_ios_dock_icon_scale`, `pref_ios_dock_icon_spacing`, `pref_ios_dock_opacity` | Existing implementation; protected from unrelated edits |
 | About | Launcher version and repository link | Existing basic page |
 

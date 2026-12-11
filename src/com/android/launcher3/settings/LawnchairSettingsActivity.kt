@@ -64,12 +64,14 @@ import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.TouchApp
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Wallpaper
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -80,6 +82,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
@@ -711,6 +714,7 @@ private fun GestureSettings() {
 private fun BackupSettings() {
     val context = LocalContext.current
     var status by remember { mutableStateOf<String?>(null) }
+    var showResetDialog by remember { mutableStateOf(false) }
     val createDocument = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("application/json"),
     ) { uri ->
@@ -753,6 +757,37 @@ private fun BackupSettings() {
             summary = stringResource(R.string.settings_backup_import_summary),
             onClick = {
                 openDocument.launch(arrayOf("application/json", "text/plain"))
+            },
+        )
+        SettingsDivider()
+        SettingsRow(
+            icon = Icons.Rounded.RestartAlt,
+            title = stringResource(R.string.settings_reset_title),
+            summary = stringResource(R.string.settings_reset_summary),
+            onClick = { showResetDialog = true },
+        )
+    }
+
+    if (showResetDialog) {
+        AlertDialog(
+            onDismissRequest = { showResetDialog = false },
+            title = { Text(stringResource(R.string.settings_reset_confirm_title)) },
+            text = { Text(stringResource(R.string.settings_reset_confirm_message)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        resetLauncherSettings(context)
+                        status = context.getString(R.string.settings_reset_success)
+                        showResetDialog = false
+                    },
+                ) {
+                    Text(stringResource(R.string.settings_reset_confirm))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showResetDialog = false }) {
+                    Text(stringResource(R.string.settings_reset_cancel))
+                }
             },
         )
     }
@@ -1169,6 +1204,27 @@ private val SETTINGS_BACKUP_KEYS = listOf(
     LauncherPrefs.DOUBLE_TAP_ACTION.sharedPrefKey,
     ThemeManager.PREF_ICON_SHAPE.sharedPrefKey,
 )
+
+private fun resetLauncherSettings(context: Context) {
+    val prefs = LauncherPrefs.get(context)
+    prefs.put(LauncherPrefs.ALL_APPS_BACKGROUND_ALPHA, 100)
+    prefs.put(LauncherPrefs.ALL_APPS_BACKGROUND_COLOR, 0)
+    prefs.put(LauncherPrefs.ALL_APPS_LABELS_VISIBLE, true)
+    prefs.put(LauncherPrefs.FOLDER_BACKGROUND_ALPHA, 100)
+    prefs.put(LauncherPrefs.FOLDER_BACKGROUND_COLOR, 0)
+    prefs.put(LauncherPrefs.DOUBLE_TAP_ACTION, "none")
+    prefs.put(LauncherPrefs.WORKSPACE_ITEMS_LABEL_HIDDEN, false)
+    prefs.put(LauncherPrefs.ENABLE_TWOLINE_ALLAPPS_TOGGLE, false)
+    prefs.put(LauncherPrefs.IOS_DOCK, true)
+    prefs.put(LauncherPrefs.IOS_DOCK_OPACITY, 60)
+    prefs.put(LauncherPrefs.IOS_DOCK_ICON_SPACING, 0)
+    prefs.put(ThemeManager.PREF_ICON_SHAPE, "")
+    context.launcherPrefs().edit()
+        .putBoolean(KEY_ADD_ICON_TO_HOME, true)
+        .putInt(KEY_IOS_DOCK_ICON_SCALE, 100)
+        .apply()
+    restartLauncher(context)
+}
 
 private fun writeSettingsBackup(context: Context, uri: Uri) {
     val prefs = LauncherPrefs.getPrefs(context)

@@ -335,4 +335,12 @@
     <string name="settings_backup_import_success">تم استيراد الإعدادات.</string>
     <string name="settings_backup_import_failed">تعذر استيراد الإعدادات. تحقق من الملف.</string>
     <string name="settings_backup_note">تتضمن النسخة تفضيلات المشغّل وإجراءات Smart Actions. لا تتضمن قاعدة بيانات الشاشة الرئيسية أو التطبيقات المثبتة.</string>
+
+    <string name="settings_reset_title">إعادة ضبط إعدادات المشغّل</string>
+    <string name="settings_reset_summary">استعادة الإعدادات الافتراضية للمظهر والدرج والمجلدات والإيماءات والشريط السفلي والشاشة الرئيسية</string>
+    <string name="settings_reset_confirm_title">إعادة ضبط إعدادات المشغّل؟</string>
+    <string name="settings_reset_confirm_message">سيتم استعادة الإعدادات التي تغيّرت في هذه الصفحات. لن يتأثر تخطيط الشاشة الرئيسية أو التطبيقات المثبتة.</string>
+    <string name="settings_reset_confirm">إعادة الضبط</string>
+    <string name="settings_reset_cancel">إلغاء</string>
+    <string name="settings_reset_success">تمت إعادة ضبط إعدادات المشغّل.</string>
 </resources>
