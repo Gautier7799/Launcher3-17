@@ -360,7 +360,7 @@ private fun HomeScreenSettings() {
     var addIcons by remember { mutableStateOf(prefs.getBoolean(KEY_ADD_ICON_TO_HOME, true)) }
 
     Text(
-        text = stringResource(R.string.home_screen_grid),
+        text = stringResource(R.string.home_screen),
         style = MaterialTheme.typography.titleMedium,
         fontWeight = FontWeight.SemiBold,
         modifier = Modifier.padding(horizontal = 4.dp),
@@ -388,7 +388,7 @@ private fun HomeScreenSettings() {
     }
 
     Text(
-        text = stringResource(R.string.general_label),
+        text = stringResource(R.string.lawnchair_settings_general_title),
         style = MaterialTheme.typography.titleMedium,
         fontWeight = FontWeight.SemiBold,
         modifier = Modifier.padding(horizontal = 4.dp),
