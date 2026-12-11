@@ -61,9 +61,8 @@ No inert controls, placeholder toggles, or duplicate sources of truth. If a feat
 
 ## Import status
 
-- Pinned Lawnchair preference/storage source scope: 141 files.
-- Imported into the isolated `ported/` snapshot: 50 source files.
-- Added in the latest verified import batch: `preferences2/IdpPreference.kt`, `preferences2/ReloadHelper.kt`, and the five `ui/preferences/about/` files (`About.kt`, `AboutModels.kt`, `AboutViewModel.kt`, `LawnchairLink.kt`, `NightlyBuildsRepository.kt`).
-- Remaining in this scope: 91 source files.
-- All imported files remain outside Gradle source sets intentionally. This is a source snapshot, not a runnable settings implementation.
-- Before integration, reconcile remaining source files, resources, manifest declarations, external services, preference contracts, and target API differences. Do not move the imported tree into `src/` wholesale.
+- Pinned Lawnchair settings source scope audited: 140 Kotlin/Java/XML files under `lawnchair/src/app/lawnchair/preferences*` and `lawnchair/src/app/lawnchair/ui/preferences/`.
+- Imported into the isolated `ported/` snapshot: **140 of 140 files**. The import was checked against the recursive source and target Git trees; no files from this selected source scope remain missing.
+- Source files are preserved from the pinned commit; they have not been moved into Gradle source sets or adapted for runtime.
+- All imported files remain outside Gradle source sets intentionally. This is a complete source snapshot for the selected code scope, not a runnable settings implementation.
+- The full Lawnchair resource tree, manifest changes, external services, dependency graph, and preference-storage migration are separate integration work. Do not move the imported tree into `src/` wholesale.
