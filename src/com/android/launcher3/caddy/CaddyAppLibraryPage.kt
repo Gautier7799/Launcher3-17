@@ -237,6 +237,7 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
             title = title,
             apps = apps,
             cardClick = {
+                Log.i(TAG, "Caddy category card clicked title=$title")
                 boundLauncher?.let { CaddyCategoryPanel.show(it, title, apps) }
             },
             cardLongClick = {
@@ -248,6 +249,7 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
                 // must open the category grid, not launch the app directly. The full app
                 // grid then provides normal launch and drag interactions.
                 icon.setOnClickListener {
+                    Log.i(TAG, "Caddy category icon clicked title=$title")
                     boundLauncher?.let { launcher ->
                         CaddyCategoryPanel.show(launcher, title, apps)
                     }

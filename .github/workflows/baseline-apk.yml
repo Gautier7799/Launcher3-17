@@ -418,6 +418,44 @@ jobs:
             echo "UI dump was unavailable; screenshot and Caddy log were captured"
           fi
 
+          # A category card must open its app grid. The panel is a DragLayer overlay;
+          # verify both the click and the panel creation, not just that the card exists.
+          CATEGORY_TAP="$(python3 - app-library-ui.xml <<'PY'
+          import re, sys
+          try:
+              xml = open(sys.argv[1], encoding="utf-8").read()
+          except OSError:
+              raise SystemExit(0)
+          for node in re.findall(r'<node[^>]*>', xml):
+              desc = re.search(r'content-desc="([^"]*)"', node)
+              bounds = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', node)
+              if not desc or not bounds:
+                  continue
+              label = desc.group(1).strip()
+              if not label or label in ("App Library", "Add category"):
+                  continue
+              x1, y1, x2, y2 = map(int, bounds.groups())
+              if y2 - y1 < 200:
+                  continue
+              print((x1 + x2) // 2, (y1 + y2) // 2)
+              break
+          PY
+          )"
+          adb logcat -c
+          if [ -n "$CATEGORY_TAP" ]; then
+            adb shell input tap $CATEGORY_TAP
+          else
+            adb shell input tap 270 650
+          fi
+          sleep 4
+          adb logcat -d > category-panel-logcat.txt
+          if ! grep -q "CaddyCategoryPanel shown" category-panel-logcat.txt; then
+            echo "The Caddy category panel did not open"
+            grep -nE "Caddy category|CaddyCategoryPanel|FATAL EXCEPTION|AndroidRuntime" category-panel-logcat.txt || true
+            exit 1
+          fi
+          capture_screenshot category-panel.png
+
       - name: Upload emulator logs
         if: always()
         uses: actions/upload-artifact@v6
@@ -440,6 +478,8 @@ jobs:
             app-library-activities.txt
             app-library-gesture-activities.txt
             app-library-logcat.txt
+            category-panel-logcat.txt
+            category-panel.png
             dock-prefs.xml
             dock-activities.txt
             dock-logcat.txt

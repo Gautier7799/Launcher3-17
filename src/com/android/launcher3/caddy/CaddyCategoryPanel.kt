@@ -22,6 +22,7 @@ import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.text.TextUtils
 import android.util.AttributeSet
+import android.util.Log
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.LayoutInflater
@@ -72,6 +73,10 @@ class CaddyCategoryPanel @JvmOverloads constructor(
         orientation = VERTICAL
         isClickable = true
         isFocusable = true
+        // The app library is a full-screen DragLayer child with elevation 40. A panel
+        // added later still draws below it unless its own elevation is higher, which
+        // makes the category panel invisible after a card tap.
+        elevation = dp(60f).toFloat()
         clipChildren = false
         clipToPadding = false
 
@@ -391,6 +396,7 @@ class CaddyCategoryPanel @JvmOverloads constructor(
     ).toInt()
 
     companion object {
+        private const val TAG = "CaddyCategoryPanel"
         private const val COLUMN_COUNT = 4
         private const val CLOSE_DURATION_MS = 150L
         private const val OPEN_DURATION_MS = 190L
@@ -421,6 +427,7 @@ class CaddyCategoryPanel @JvmOverloads constructor(
             val view = CaddyCategoryPanel(launcher)
             view.bind(title, apps)
             view.markOpen()
+            Log.i(TAG, "CaddyCategoryPanel shown title=$title apps=${apps.size}")
             view.alpha = 0f
             view.panel.scaleX = 0.965f
             view.panel.scaleY = 0.965f
