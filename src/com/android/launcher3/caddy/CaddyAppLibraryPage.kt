@@ -131,10 +131,13 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
         val scroll = ScrollView(context)
         scroll.isFillViewport = true
         scroll.clipToPadding = false
+        // Keep the final card fully reachable above the gesture-navigation area and
+        // avoid clipping the first/last card shadows at the scroll viewport edges.
+        scroll.setPadding(0, dp(8f), 0, dp(56f))
         val grid = GridLayout(context).apply {
             columnCount = 2
             useDefaultMargins = false
-            setPadding(dp(16f), dp(8f), dp(16f), dp(28f))
+            setPadding(dp(16f), 0, dp(16f), 0)
         }
         scroll.addView(grid, ViewGroup.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
@@ -241,7 +244,14 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
                 true
             },
             iconBinder = { icon, _ ->
-                icon.setOnClickListener(ItemClickHandler.INSTANCE)
+                // Preview icons are part of the category card: tapping any preview icon
+                // must open the category grid, not launch the app directly. The full app
+                // grid then provides normal launch and drag interactions.
+                icon.setOnClickListener {
+                    boundLauncher?.let { launcher ->
+                        CaddyCategoryPanel.show(launcher, title, apps)
+                    }
+                }
                 icon.setOnLongClickListener(CaddyCardIconLongClick.LISTENER)
             },
             columns = 2,
