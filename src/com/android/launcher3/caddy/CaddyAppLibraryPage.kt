@@ -192,6 +192,7 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
         search.addView(magnifier, LinearLayout.LayoutParams(dp(22f), dp(22f)))
         val label = TextView(context).apply {
             text = context.getString(R.string.caddy_app_library_title)
+            gravity = Gravity.CENTER
             setTextColor(Color.WHITE)
             alpha = 0.88f
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f)
