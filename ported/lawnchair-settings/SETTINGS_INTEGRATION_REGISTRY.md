@@ -33,18 +33,20 @@ This registry is the hand-off contract for all future Launcher3 capability work.
 | BackupAndRestorePreference | Backup / restore | Integrate only with a verified Launcher3 backup/export implementation |
 | About and acknowledgements | About / licenses | Use local version/build metadata and included license notices; do not import Lawnchair update services blindly |
 
-## Dependency audit (repository comparison)
+## Dependency audit
 
-The target Launcher3 build already declares Compose UI, Foundation, Material 3, Material icons, Activity Compose, Navigation Compose, Lifecycle ViewModel Compose, and Graphics Shapes. These cover much of the UI foundation needed for a native Compose settings surface.
+The target already declares Compose UI, Foundation, Material 3, Material icons, Activity Compose, Navigation Compose, Lifecycle ViewModel Compose, and Graphics Shapes. These are the preferred UI building blocks for the target settings surface.
 
-The pinned Lawnchair build additionally declares libraries and plugins not yet proven present in the target, including:
-- DataStore Preferences and the Opto preference stack (core/domain/Compose).
-- Accompanist adaptive, drawable-painter, and permissions.
-- Kotlin serialization plugin/runtime and Retrofit/OkHttp.
-- Coil Compose, reorderable, Room, and several feature-specific libraries.
-- Lawnchair-specific resources, services, manifest entries, and preference storage/migration code.
+The imported Lawnchair source is not a self-contained feature module. Verified dependencies and integration blockers include:
 
-Do not add these dependencies wholesale. First map each imported file's actual imports and transitive owners; only add a dependency when a selected target feature requires it. Prefer adapting settings to Launcher3's existing preference/storage APIs to avoid a parallel source of truth. The target uses a distinct Gradle version catalog and Android source-set layout, so Lawnchair catalog aliases cannot be copied verbatim.
+- `preferences2/IdpPreference.kt` imports DataStore Preferences and calls into `LawnchairApp`; the target must not gain a second preference store. Adapt its behavior to Launcher3's existing preference/device-profile APIs instead of adding DataStore by default.
+- `preferences2/ReloadHelper.kt` imports `com.android.quickstep` and Lawnchair launcher/theme services. It is not suitable for the supported standalone `aospWithoutQuickstepDebug` product and must not be wired into that product.
+- `ui/preferences/about/AboutViewModel.kt` imports Retrofit and both Lawnchair preference managers. The update-checking/about service must not be copied into the target merely to show local version and license information.
+- `ui/preferences/about/NightlyBuildsRepository.kt` uses APK download/install and FileProvider flows plus Lawnchair utility APIs. Do not integrate this updater without a separate security, manifest, provider-path, and product-scope review.
+- The wider Lawnchair tree also references Opto preference modules, Accompanist adaptive/drawable/permissions, Kotlin serialization, OkHttp, Coil, reorderable, Room, Lawnchair resources/services, and preference migrations. These must be mapped per selected feature; never copy the Lawnchair Gradle catalog wholesale.
+- The target's standalone product excludes Quickstep. Any source importing `com.android.quickstep` is conditional or out of scope unless a supported Quickstep product is explicitly being built.
+
+Prefer adapting selected controls to Launcher3's existing preference/storage APIs. Every imported file remains outside Gradle source sets until its imports, resources, manifest needs, and runtime owner have been resolved.
 
 ## Required rule for every new feature
 
@@ -60,7 +62,8 @@ No inert controls, placeholder toggles, or duplicate sources of truth. If a feat
 ## Import status
 
 - Pinned Lawnchair preference/storage source scope: 141 files.
-- Imported into the isolated `ported/` snapshot: 43 source files, verified from the current target tree.
-- Remaining in this scope: 98 source files.
-- All imported files remain outside Gradle source sets intentionally. This is a source snapshot, not yet a runnable settings implementation.
+- Imported into the isolated `ported/` snapshot: 50 source files.
+- Added in the latest verified import batch: `preferences2/IdpPreference.kt`, `preferences2/ReloadHelper.kt`, and the five `ui/preferences/about/` files (`About.kt`, `AboutModels.kt`, `AboutViewModel.kt`, `LawnchairLink.kt`, `NightlyBuildsRepository.kt`).
+- Remaining in this scope: 91 source files.
+- All imported files remain outside Gradle source sets intentionally. This is a source snapshot, not a runnable settings implementation.
 - Before integration, reconcile remaining source files, resources, manifest declarations, external services, preference contracts, and target API differences. Do not move the imported tree into `src/` wholesale.
