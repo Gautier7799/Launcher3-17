@@ -68,7 +68,9 @@ import androidx.core.content.ContextCompat
 import com.android.launcher3.R
 import org.json.JSONArray
 import org.json.JSONObject
+import java.text.DateFormatSymbols
 import java.util.Calendar
+import java.util.Locale
 import java.util.UUID
 
 private const val SMART_ACTIONS_PREFS = "launcher_smart_actions"
@@ -84,6 +86,8 @@ internal data class SmartActionRule(
     val hour: Int,
     val minute: Int,
     val enabled: Boolean = true,
+    /** Empty means every day; otherwise values use Calendar.DAY_OF_WEEK. */
+    val daysOfWeek: Set<Int> = emptySet(),
 )
 
 private data class LaunchableApp(
@@ -244,8 +248,9 @@ internal fun SmartActionsSettings() {
                             )
                             Text(
                                 text = context.getString(
-                                    R.string.smart_actions_daily_time,
+                                    R.string.smart_actions_schedule,
                                     "%02d:%02d".format(rule.hour, rule.minute),
+                                    formatSmartActionDays(context, rule.daysOfWeek),
                                 ),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -343,7 +348,50 @@ private fun parseSmartActionCommand(
         packageName = app.packageName,
         hour = hour,
         minute = minute,
+        daysOfWeek = parseSmartActionDays(normalized),
     )
+}
+
+private fun parseSmartActionDays(command: String): Set<Int> {
+    val text = command.lowercase(Locale.getDefault())
+    if (Regex("(?<![\\p{L}])weekdays(?![\\p{L}])").containsMatchIn(text) ||
+        text.contains("أيام العمل") || text.contains("ايام العمل")
+    ) {
+        return setOf(Calendar.MONDAY, Calendar.TUESDAY, Calendar.WEDNESDAY, Calendar.THURSDAY, Calendar.FRIDAY)
+    }
+    if (Regex("(?<![\\p{L}])weekends?(?![\\p{L}])").containsMatchIn(text) ||
+        text.contains("عطلة نهاية الأسبوع") || text.contains("عطلة نهاية الاسبوع")
+    ) {
+        return setOf(Calendar.SATURDAY, Calendar.SUNDAY)
+    }
+
+    val names = mapOf(
+        Calendar.MONDAY to listOf("monday", "mon", "الاثنين", "الإثنين", "الاتنين"),
+        Calendar.TUESDAY to listOf("tuesday", "tue", "الثلاثاء"),
+        Calendar.WEDNESDAY to listOf("wednesday", "wed", "الأربعاء", "الاربعاء"),
+        Calendar.THURSDAY to listOf("thursday", "thu", "الخميس"),
+        Calendar.FRIDAY to listOf("friday", "fri", "الجمعة"),
+        Calendar.SATURDAY to listOf("saturday", "sat", "السبت"),
+        Calendar.SUNDAY to listOf("sunday", "sun", "الأحد", "الاحد"),
+    )
+    return names.filterValues { aliases ->
+        aliases.any { alias ->
+            Regex("(?<![\\p{L}])${Regex.escape(alias)}(?![\\p{L}])").containsMatchIn(text)
+        }
+    }.keys
+}
+
+private fun formatSmartActionDays(context: Context, days: Set<Int>): String {
+    if (days.isEmpty()) return context.getString(R.string.smart_actions_every_day)
+    val weekdays = setOf(Calendar.MONDAY, Calendar.TUESDAY, Calendar.WEDNESDAY, Calendar.THURSDAY, Calendar.FRIDAY)
+    val weekend = setOf(Calendar.SATURDAY, Calendar.SUNDAY)
+    if (days == weekdays) return context.getString(R.string.smart_actions_weekdays)
+    if (days == weekend) return context.getString(R.string.smart_actions_weekends)
+    val names = DateFormatSymbols.getInstance().shortWeekdays
+    return listOf(
+        Calendar.MONDAY, Calendar.TUESDAY, Calendar.WEDNESDAY, Calendar.THURSDAY,
+        Calendar.FRIDAY, Calendar.SATURDAY, Calendar.SUNDAY,
+    ).filter { it in days }.joinToString(", ") { names[it] }
 }
 
 private object SmartActionStore {
@@ -362,6 +410,11 @@ private object SmartActionStore {
                     hour = item.optInt("hour", -1),
                     minute = item.optInt("minute", -1),
                     enabled = item.optBoolean("enabled", true),
+                    daysOfWeek = item.optJSONArray("daysOfWeek")?.let { days ->
+                        (0 until days.length()).mapNotNull { index ->
+                            days.optInt(index, -1).takeIf { it in Calendar.SUNDAY..Calendar.SATURDAY }
+                        }.toSet()
+                    } ?: emptySet(),
                 ).takeIf {
                     it.id.isNotBlank() && it.packageName.isNotBlank() &&
                         it.hour in 0..23 && it.minute in 0..59
@@ -400,7 +453,8 @@ private object SmartActionStore {
                     .put("packageName", rule.packageName)
                     .put("hour", rule.hour)
                     .put("minute", rule.minute)
-                    .put("enabled", rule.enabled),
+                    .put("enabled", rule.enabled)
+                    .put("daysOfWeek", JSONArray(rule.daysOfWeek.sorted())),
             )
         }
         preferences(context).edit().putString(SMART_ACTIONS_RULES, array.toString()).apply()
@@ -416,8 +470,15 @@ private object SmartActionScheduler {
             set(Calendar.MINUTE, rule.minute)
             set(Calendar.SECOND, 0)
             set(Calendar.MILLISECOND, 0)
-            if (timeInMillis <= System.currentTimeMillis()) {
+            val now = System.currentTimeMillis()
+            var daysAhead = 0
+            while (
+                timeInMillis <= now ||
+                    (rule.daysOfWeek.isNotEmpty() && get(Calendar.DAY_OF_WEEK) !in rule.daysOfWeek)
+            ) {
                 add(Calendar.DAY_OF_YEAR, 1)
+                daysAhead++
+                if (daysAhead > 7) break
             }
         }
         alarmManager.setAndAllowWhileIdle(
