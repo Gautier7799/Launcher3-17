@@ -1217,6 +1217,27 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
         if (isTrackpadMultiFingerSwipe(ev)) {
             return false;
         }
+        switch (ev.getActionMasked()) {
+            case MotionEvent.ACTION_DOWN -> {
+                int edgeWidth = (int) (48 * getResources().getDisplayMetrics().density);
+                mCaddyEdgeSwipeTracking = ev.getX() >= getWidth() - edgeWidth;
+                mCaddyEdgeSwipeIntercepted = false;
+            }
+            case MotionEvent.ACTION_MOVE -> {
+                if (mCaddyEdgeSwipeTracking && !mDragController.isDragging()) {
+                    float dx = ev.getX() - mSwipeStartX;
+                    float dy = ev.getY() - mSwipeStartY;
+                    if (dx < -mSwipeTouchSlop && Math.abs(dy) < mSwipeTouchSlop * 2) {
+                        mCaddyEdgeSwipeIntercepted = true;
+                        return true;
+                    }
+                }
+            }
+            case MotionEvent.ACTION_CANCEL, MotionEvent.ACTION_UP -> {
+                if (!mCaddyEdgeSwipeIntercepted) mCaddyEdgeSwipeTracking = false;
+            }
+            default -> { }
+        }
         return super.onInterceptTouchEvent(ev);
     }
 
@@ -1228,6 +1249,20 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
     public boolean onTouchEvent(MotionEvent ev) {
         if (isTrackpadMultiFingerSwipe(ev)) {
             return false;
+        }
+        if (mCaddyEdgeSwipeIntercepted) {
+            if (ev.getActionMasked() == MotionEvent.ACTION_UP) {
+                mCaddyEdgeSwipeIntercepted = false;
+                mCaddyEdgeSwipeTracking = false;
+                mLauncher.openAppLibrary();
+                return true;
+            }
+            if (ev.getActionMasked() == MotionEvent.ACTION_CANCEL) {
+                mCaddyEdgeSwipeIntercepted = false;
+                mCaddyEdgeSwipeTracking = false;
+                return true;
+            }
+            return true;
         }
         return super.onTouchEvent(ev);
     }
@@ -1359,6 +1394,8 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
     private float mSwipeStartX;
     private float mSwipeStartY;
     private int mSwipeStartPage;
+    private boolean mCaddyEdgeSwipeTracking;
+    private boolean mCaddyEdgeSwipeIntercepted;
     private final int mSwipeTouchSlop =
             ViewConfiguration.get(getContext()).getScaledTouchSlop();
 
@@ -1635,7 +1672,7 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
         super.onLayout(changed, left, top, right, bottom);
         // Keep the right-edge swipe available to the workspace instead of the system
         // back gesture, so the Caddy side panel can be opened from that edge.
-        int edgeWidth = (int) (24 * getResources().getDisplayMetrics().density);
+        int edgeWidth = (int) (48 * getResources().getDisplayMetrics().density);
         setSystemGestureExclusionRects(Collections.singletonList(
                 new Rect(right - edgeWidth, 0, right, bottom)));
         updatePageAlphaValues();
