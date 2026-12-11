@@ -753,4 +753,29 @@
     <string name="lawnchair_settings_source_summary">Open the Launcher3-17 repository on GitHub</string>
     <string name="lawnchair_settings_version_footer">Launcher3-17 %1$s</string>
 
+
+    <!-- Smart Actions & Automation -->
+    <string name="smart_actions_title">Smart Actions &amp; Automation</string>
+    <string name="smart_actions_summary">Create and manage scheduled app actions</string>
+    <string name="smart_actions_create_title">Create an automation</string>
+    <string name="smart_actions_create_description">Describe a daily time and the app to open. Example: Every day at 08:30 open YouTube.</string>
+    <string name="smart_actions_command_label">Your instruction</string>
+    <string name="smart_actions_command_hint">Every day at 08:30 open YouTube</string>
+    <string name="smart_actions_create_button">Create automation</string>
+    <string name="smart_actions_local_note">This first version works offline and supports a daily time plus an installed app name. Android delivers a notification; tap it to open the app.</string>
+    <string name="smart_actions_automations_title">Your automations</string>
+    <string name="smart_actions_empty">No automations yet.</string>
+    <string name="smart_actions_daily_time">Every day at %1$s</string>
+    <string name="smart_actions_delete">Delete automation</string>
+    <string name="smart_actions_saved">Automation saved.</string>
+    <string name="smart_actions_parse_error">Include a valid time (HH:MM) and the exact name of an installed app.</string>
+    <string name="smart_actions_enable_notifications">Enable notifications for Launcher3 to use scheduled actions.</string>
+    <string name="smart_actions_permission_denied">Notification permission is required for scheduled actions.</string>
+    <string name="smart_actions_delivery_note">Scheduled times may be delayed by Android battery and Doze policies. Actions are restored after device restart and time-zone changes.</string>
+    <string name="smart_actions_channel_name">Scheduled app actions</string>
+    <string name="smart_actions_notification_title">Your scheduled action</string>
+    <string name="smart_actions_notification_body">Tap to open %1$s.</string>
+    <string name="smart_actions_app_missing">The app %1$s is no longer installed.</string>
+    <string name="smart_actions_open_app">Open app</string>
+
 </resources>
