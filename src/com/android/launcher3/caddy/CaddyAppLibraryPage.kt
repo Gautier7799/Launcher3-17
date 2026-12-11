@@ -226,6 +226,8 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
             maxIcons = 4,
             showTitle = true,
             titleAtBottom = true,
+            surfaceColorOverride = Color.rgb(54, 60, 64),
+            foregroundColorOverride = Color.WHITE,
         )
         return host
     }
