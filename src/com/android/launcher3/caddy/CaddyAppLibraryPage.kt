@@ -210,105 +210,31 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
     }
 
     private fun buildCategoryCard(title: String, apps: List<AppInfo>): View {
-        val wrapper = LinearLayout(context).apply {
-            orientation = VERTICAL
-            gravity = Gravity.CENTER_HORIZONTAL
+        // Keep each preview in a measured card host. The Lawnchair renderer owns the
+        // icon grid and scales the real BubbleTextView drawable to its measured cell.
+        val host = FrameLayout(context).apply {
+            minimumHeight = dp(184f)
+            clipChildren = false
+            clipToPadding = false
+            contentDescription = title
         }
-        val surface = LinearLayout(context).apply {
-            orientation = VERTICAL
-            gravity = Gravity.CENTER
-            background = roundedSurface(
-                fill = Color.argb(42, 255, 255, 255),
-                stroke = Color.argb(64, 255, 255, 255),
-                radius = 25f,
-            )
-            setPadding(dp(8f), dp(9f), dp(8f), dp(9f))
-            minimumHeight = dp(154f)
-        }
-
-        val featured = apps.take(FEATURED_APP_COUNT)
-        featured.chunked(2).forEach { rowApps ->
-            val row = LinearLayout(context).apply {
-                orientation = HORIZONTAL
-                gravity = Gravity.CENTER
-            }
-            rowApps.forEach { app ->
-                val cell = FrameLayout(context)
-                cell.addView(createAppIcon(app), FrameLayout.LayoutParams(dp(62f), dp(62f), Gravity.CENTER))
-                row.addView(
-                    cell,
-                    LinearLayout.LayoutParams(0, dp(66f), 1f),
-                )
-            }
-            if (rowApps.size == 1) {
-                row.addView(View(context), LinearLayout.LayoutParams(0, dp(66f), 1f))
-            }
-            surface.addView(row)
-        }
-
-        val extraApps = apps.drop(FEATURED_APP_COUNT)
-        if (extraApps.isNotEmpty()) {
-            val extras = GridLayout(context).apply {
-                columnCount = 4
-                setPadding(0, dp(5f), 0, 0)
-            }
-            extraApps.forEachIndexed { index, app ->
-                val cell = FrameLayout(context)
-                cell.addView(
-                    createAppIcon(app),
-                    FrameLayout.LayoutParams(dp(31f), dp(31f), Gravity.CENTER),
-                )
-                val params = GridLayout.LayoutParams(
-                    GridLayout.spec(index / 4),
-                    GridLayout.spec(index % 4, 1f),
-                ).apply {
-                    width = 0
-                    height = dp(36f)
-                }
-                extras.addView(cell, params)
-            }
-            surface.addView(extras)
-        }
-
-        wrapper.addView(
-            surface,
-            LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-            ),
+        CaddyCardRenderer.renderCategoryCard(
+            host = host,
+            title = title,
+            apps = apps,
+            cardClick = {
+                boundLauncher?.let { CaddyCategoryPanel.show(it, title, apps) }
+            },
+            iconBinder = { icon, _ ->
+                icon.setOnClickListener(ItemClickHandler.INSTANCE)
+                icon.setOnLongClickListener(CaddyCardIconLongClick.LISTENER)
+            },
+            columns = 2,
+            maxIcons = 4,
+            showTitle = true,
+            titleAtBottom = true,
         )
-        val caption = TextView(context).apply {
-            text = title
-            setTextColor(Color.WHITE)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
-            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
-            gravity = Gravity.CENTER
-            maxLines = 1
-            setPadding(dp(2f), dp(5f), dp(2f), 0)
-            isClickable = true
-            setOnClickListener { CaddyCategoryDialog.show(context, title, apps) }
-        }
-        wrapper.addView(
-            caption,
-            LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-            ),
-        )
-        return wrapper
-    }
-
-    private fun createAppIcon(app: AppInfo): BubbleTextView {
-        val icon = LayoutInflater.from(context)
-            .inflate(R.layout.all_apps_icon, this, false) as BubbleTextView
-        icon.applyFromApplicationInfo(app)
-        icon.setText(null)
-        icon.setLongPressTimeoutFactor(1f)
-        icon.contentDescription = app.title
-        icon.setOnClickListener(ItemClickHandler.INSTANCE)
-        icon.setOnLongClickListener(CaddyCardIconLongClick.LISTENER)
-        icon.gravity = Gravity.CENTER
-        return icon
+        return host
     }
 
     private fun roundedSurface(fill: Int, stroke: Int, radius: Float): GradientDrawable =
