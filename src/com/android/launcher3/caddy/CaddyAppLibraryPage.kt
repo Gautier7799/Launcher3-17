@@ -60,6 +60,7 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
     private val panel = FrameLayout(context)
     private val scrim = View(context)
     private var panelWidth = 0
+    private var previousHotseatVisibility: Int? = null
     private var boundLauncher: Launcher? = null
     private val appsUpdatedListener = AllAppsStore.OnUpdateListener {
         boundLauncher?.let { if (mIsOpen) bind(it) }
@@ -75,7 +76,8 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
 
     init {
         content.orientation = VERTICAL
-        setBackgroundColor(Color.TRANSPARENT)
+        setBackgroundColor(Color.rgb(16, 22, 26))
+        elevation = dp(40f).toFloat()
         isClickable = true
         isFocusable = true
         addView(root, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
@@ -90,20 +92,11 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
             FrameLayout.LayoutParams.MATCH_PARENT,
         ))
 
-        panel.background = GradientDrawable().apply {
-            setColor(Color.argb(244, 16, 22, 26))
-            setStroke(dp(1f), Color.argb(64, 255, 255, 255))
-            cornerRadii = floatArrayOf(
-                dp(28f).toFloat(), dp(28f).toFloat(),
-                0f, 0f,
-                0f, 0f,
-                dp(28f).toFloat(), dp(28f).toFloat(),
-            )
-        }
+        panel.setBackgroundColor(Color.rgb(16, 22, 26))
         panel.clipToOutline = true
-        panel.elevation = dp(18f).toFloat()
+        panel.elevation = dp(2f).toFloat()
         panel.isClickable = true
-        panelWidth = minOf((resources.displayMetrics.widthPixels * 0.92f).toInt(), dp(460f))
+        panelWidth = ViewGroup.LayoutParams.MATCH_PARENT
         root.addView(panel, FrameLayout.LayoutParams(
             panelWidth,
             FrameLayout.LayoutParams.MATCH_PARENT,
@@ -253,6 +246,10 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
     override fun handleClose(animate: Boolean) {
         Log.i(TAG, "CaddyAppLibrary closing")
         boundLauncher?.appsView?.appsStore?.removeUpdateListener(appsUpdatedListener)
+        boundLauncher?.let { launcher ->
+            previousHotseatVisibility?.let { launcher.getHotseat().visibility = it }
+        }
+        previousHotseatVisibility = null
         boundLauncher = null
         val duration = if (animate) CLOSE_DURATION_MS else 0L
         panel.animate().cancel()
@@ -286,7 +283,14 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
                 existing.bind(launcher)
                 return
             }
+            AbstractFloatingView.closeAllOpenViewsExcept(
+                launcher,
+                true,
+                AbstractFloatingView.TYPE_APP_LIBRARY,
+            )
             val page = CaddyAppLibraryPage(launcher)
+            page.previousHotseatVisibility = launcher.getHotseat().visibility
+            launcher.getHotseat().visibility = View.INVISIBLE
             page.bind(launcher)
             page.panel.translationX = 0f
             page.scrim.alpha = 1f
