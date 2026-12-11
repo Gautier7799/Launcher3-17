@@ -68,6 +68,8 @@ object CaddyCardRenderer {
         showTitle: Boolean = true,
         titleAtBottom: Boolean = false,
         drawSurface: Boolean = true,
+        surfaceColorOverride: Int? = null,
+        foregroundColorOverride: Int? = null,
     ) {
         val context = host.context
         host.removeAllViews()
@@ -81,9 +83,9 @@ object CaddyCardRenderer {
         // A solid Material You tonal surface: the same "surface container high" role the system
         // uses for sheets and cards, so Caddy reads as part of the theme rather than a glassy
         // overlay. The accent outline and the "+ Add" tint keep it from looking flat.
-        val surface = CaddyMaterialYou.surfaceContainer(context)
+        val surface = surfaceColorOverride ?: CaddyMaterialYou.surfaceContainer(context)
         val accent = CaddyMaterialYou.accent(context)
-        val foreground = CaddyMaterialYou.onSurface(context)
+        val foreground = foregroundColorOverride ?: CaddyMaterialYou.onSurface(context)
         val outline = CaddyMaterialYou.outlineVariant(context)
         // Standard cards get a hairline outline; the "+ Add" card gets an accent outline so it
         // reads as an action rather than another category.
