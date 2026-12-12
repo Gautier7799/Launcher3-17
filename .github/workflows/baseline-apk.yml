@@ -406,6 +406,21 @@ jobs:
           adb shell am force-stop com.android.launcher3 || true
           adb shell am start -W -n com.android.launcher3/.Launcher || true
           sleep 15
+
+          # Swiping up from the home screen must open the App Library instead of
+          # the legacy All Apps drawer.
+          adb logcat -c
+          adb shell input swipe 540 1700 540 700 300
+          sleep 5
+          if ! adb logcat -d | grep -q "CaddyAppLibrary categories="; then
+            echo "Swipe-up did not open the App Library"
+            adb logcat -d | grep -E "CaddyAppLibrary|AllApps|FATAL EXCEPTION" || true
+            exit 1
+          fi
+
+          adb shell am force-stop com.android.launcher3 || true
+          adb shell am start -W -n com.android.launcher3/.Launcher || true
+          sleep 15
           adb logcat -c
           for i in 1 2 3 4 5 6; do
             adb shell input swipe 900 1200 100 1200 250
