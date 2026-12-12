@@ -35,6 +35,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.Window
+import android.view.animation.DecelerateInterpolator
 import android.view.inputmethod.EditorInfo
 import android.widget.CheckBox
 import android.widget.EditText
@@ -371,7 +372,7 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
         // Keep each preview in a measured card host. The Lawnchair renderer owns the
         // icon grid and scales the real BubbleTextView drawable to its measured cell.
         val host = FrameLayout(context).apply {
-            minimumHeight = dp(196f)
+            minimumHeight = dp(214f)
             clipChildren = false
             clipToPadding = false
             contentDescription = title
@@ -408,8 +409,11 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
             foregroundColorOverride = Color.rgb(30, 32, 34),
             outlineColorOverride = Color.argb(26, 0, 0, 0),
             iconCircleColor = Color.WHITE,
-            titleTextSizeSp = 17f,
-            cornerRadiusDp = 24f,
+            titleTextSizeSp = 18f,
+            cornerRadiusDp = 26f,
+            gridHeightDp = 140f,
+            iconSizeDp = 60f,
+            cellSizeDp = 70f,
         )
         return host
     }
@@ -787,9 +791,8 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
             val page = CaddyAppLibraryPage(launcher)
             page.previousHotseatVisibility = launcher.getHotseat().visibility
             launcher.getHotseat().visibility = View.INVISIBLE
-            page.bind(launcher)
-            page.panel.translationX = 0f
-            page.scrim.alpha = 1f
+            page.panel.translationX = page.panelWidth.toFloat()
+            page.scrim.alpha = 0f
             page.markOpen()
             val root = launcher.getRootView() as? ViewGroup
             if (root != null) {
@@ -814,8 +817,10 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
                     InsettableFrameLayout.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT,
                         navBarHeight,
-                        Gravity.BOTTOM,
-                    ).apply { ignoreInsets = true },
+                    ).apply {
+                        gravity = Gravity.BOTTOM
+                        ignoreInsets = true
+                    },
                 )
                 page.systemBarScrim = bars
             }
@@ -826,6 +831,20 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
                     ViewGroup.LayoutParams.MATCH_PARENT,
                 ),
             )
+            page.panel.animate()
+                .translationX(0f)
+                .setDuration(OPEN_DURATION_MS)
+                .setInterpolator(DecelerateInterpolator())
+                .start()
+            page.scrim.animate()
+                .alpha(1f)
+                .setDuration(OPEN_DURATION_MS)
+                .start()
+            // Binding inflates every visible category card and loads icons. Do it after the
+            // sheet is on screen so the swipe gesture is not blocked by that work.
+            page.post {
+                if (page.isAttachedToWindow && page.isOpen) page.bind(launcher)
+            }
             Log.i(TAG, "CaddyAppLibrary shown width=${page.panelWidth} "
                     + "attached=${page.isAttachedToWindow}")
         }

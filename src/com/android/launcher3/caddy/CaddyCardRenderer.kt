@@ -74,6 +74,9 @@ object CaddyCardRenderer {
         iconCircleColor: Int? = null,
         titleTextSizeSp: Float = 14f,
         cornerRadiusDp: Float = 28f,
+        gridHeightDp: Float = 128f,
+        iconSizeDp: Float = 56f,
+        cellSizeDp: Float = 64f,
     ) {
         val context = host.context
         host.removeAllViews()
@@ -208,7 +211,7 @@ object CaddyCardRenderer {
         val gridHeight = when {
             explicitCell -> cellSizePx * rows
             fitGridToHost -> 0
-            else -> dp(context, 128f)
+            else -> dp(context, gridHeightDp)
         }
         val gridLp = LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
@@ -228,7 +231,7 @@ object CaddyCardRenderer {
             cellLp.height = when {
                 explicitCell -> cellSizePx
                 fitGridToHost -> 0
-                else -> dp(context, 64f)
+                else -> dp(context, cellSizeDp)
             }
             cellLp.columnSpec = GridLayout.spec(index % columns, 1f)
             cellLp.rowSpec = if (fitGridToHost && !explicitCell) {
@@ -242,7 +245,7 @@ object CaddyCardRenderer {
             val iconSize = if (explicitCell) {
                 CaddyCardMetrics.iconSizePx(cellSizePx, iconFillRatio)
             } else {
-                dp(context, if (fitGridToHost) 54f else 56f)
+                dp(context, if (fitGridToHost) 54f else iconSizeDp)
             }
             addCaddyAppIcon(
                 context,
