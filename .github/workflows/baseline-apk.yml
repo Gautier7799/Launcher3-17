@@ -593,6 +593,34 @@ jobs:
           fi
           capture_screenshot category-save.png
 
+          # Search returns apps directly, not category cards.
+          adb logcat -c
+          adb shell input tap 540 380
+          sleep 1
+          adb shell input text "Chrome" || true
+          sleep 3
+          adb logcat -d > app-library-search-logcat.txt
+          if grep -q "FATAL EXCEPTION" app-library-search-logcat.txt; then
+            echo "App Library search crashed"
+            grep -n "FATAL EXCEPTION" -A 80 app-library-search-logcat.txt
+            exit 1
+          fi
+          for attempt in 1 2 3; do
+            adb shell uiautomator dump /sdcard/app-library-search-ui.xml && break
+            sleep 3
+          done
+          adb pull /sdcard/app-library-search-ui.xml app-library-search-ui.xml || true
+          if [ -s app-library-search-ui.xml ]; then
+            if ! grep -q "Results" app-library-search-ui.xml || ! grep -q "Chrome" app-library-search-ui.xml; then
+              echo "Search did not return the Chrome app"
+              cat app-library-search-ui.xml
+              exit 1
+            fi
+          fi
+          capture_screenshot app-library-search.png
+          adb shell input keyevent KEYCODE_BACK || true
+          sleep 1
+
           # Dark theme is a first-class surface: verify the sheet opens, draws no
           # crash, and keep a screenshot for visual review.
           adb shell cmd uimode night yes
@@ -645,6 +673,9 @@ jobs:
             category-save.png
             app-library-dark-logcat.txt
             app-library-dark.png
+            app-library-search-logcat.txt
+            app-library-search-ui.xml
+            app-library-search.png
             category-editor-activities.txt
             category-editor-logcat.txt
             category-editor-ui.xml
