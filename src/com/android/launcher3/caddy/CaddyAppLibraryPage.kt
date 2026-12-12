@@ -81,8 +81,8 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
     private val searchField = EditText(context).apply {
         setSingleLine(true)
         hint = context.getString(R.string.caddy_app_library_search_hint)
-        setTextColor(Color.rgb(28, 30, 32))
-        setHintTextColor(Color.argb(110, 28, 30, 32))
+        setTextColor(libraryText)
+        setHintTextColor(Color.argb(110, Color.red(libraryText), Color.green(libraryText), Color.blue(libraryText)))
         background = null
         setPadding(0, 0, 0, 0)
         imeOptions = EditorInfo.IME_ACTION_SEARCH
@@ -177,6 +177,8 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
         )
         renderGrid(launcher)
         scroll.post { scroll.scrollTo(0, 0) }
+        searchField.clearFocus()
+        panel.requestFocus()
     }
 
     private fun renderGrid(launcher: Launcher) {
@@ -195,7 +197,7 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
         if (categories.isEmpty()) {
             val empty = TextView(context).apply {
                 text = context.getString(R.string.caddy_app_library_empty)
-                setTextColor(Color.argb(170, 28, 30, 32))
+                setTextColor(Color.argb(170, Color.red(libraryText), Color.green(libraryText), Color.blue(libraryText)))
                 gravity = Gravity.CENTER
                 setPadding(0, dp(48f), 0, 0)
             }
@@ -238,7 +240,11 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
         }
         val handleRow = FrameLayout(context)
         val handle = View(context).apply {
-            background = roundedSurface(Color.argb(170, 28, 30, 32), Color.TRANSPARENT, 2f)
+            background = roundedSurface(
+                Color.argb(170, Color.red(libraryText), Color.green(libraryText), Color.blue(libraryText)),
+                Color.TRANSPARENT,
+                2f,
+            )
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         }
         handleRow.addView(handle, FrameLayout.LayoutParams(
@@ -255,7 +261,7 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             background = roundedSurface(
-                fill = Color.argb(246, 255, 255, 255),
+                fill = libraryCard,
                 stroke = Color.TRANSPARENT,
                 radius = 28f,
             )
@@ -264,7 +270,7 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
         }
         val magnifier = ImageView(context).apply {
             setImageResource(android.R.drawable.ic_menu_search)
-            setColorFilter(Color.rgb(62, 64, 66))
+            setColorFilter(libraryText)
             contentDescription = null
         }
         search.addView(magnifier, LinearLayout.LayoutParams(dp(24f), dp(24f)))
@@ -275,7 +281,7 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
         })
         val addCategory = TextView(context).apply {
             text = "+"
-            setTextColor(Color.rgb(48, 50, 52))
+            setTextColor(CaddyMaterialYou.accent(context))
             textSize = 28f
             gravity = Gravity.CENTER
             contentDescription = "Add category"
@@ -325,7 +331,7 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
             item.addView(iconHolder, LinearLayout.LayoutParams(dp(56f), dp(56f)))
             val label = TextView(context).apply {
                 text = app.title
-                setTextColor(Color.rgb(34, 36, 38))
+                setTextColor(libraryText)
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
                 gravity = Gravity.CENTER
                 maxLines = 1
@@ -346,7 +352,7 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
 
     private fun buildSectionTitle(): View = TextView(context).apply {
         text = context.getString(R.string.caddy_app_library_all_apps)
-        setTextColor(Color.argb(150, 28, 30, 32))
+        setTextColor(Color.argb(150, Color.red(libraryText), Color.green(libraryText), Color.blue(libraryText)))
         setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
         gravity = Gravity.CENTER
         setPadding(0, dp(16f), 0, dp(8f))
@@ -365,7 +371,7 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
         shape = GradientDrawable.RECTANGLE
         val radius = dp(30f).toFloat()
         cornerRadii = floatArrayOf(radius, radius, radius, radius, 0f, 0f, 0f, 0f)
-        setColor(Color.argb(244, 247, 248, 244))
+        setColor(librarySurface)
     }
 
     private fun buildCategoryCard(title: String, apps: List<AppInfo>): View {
@@ -405,10 +411,14 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
             maxIcons = 4,
             showTitle = true,
             titleAtBottom = false,
-            surfaceColorOverride = Color.argb(244, 255, 255, 255),
-            foregroundColorOverride = Color.rgb(30, 32, 34),
-            outlineColorOverride = Color.argb(26, 0, 0, 0),
-            iconCircleColor = Color.WHITE,
+            surfaceColorOverride = libraryCard,
+            foregroundColorOverride = libraryText,
+            outlineColorOverride = libraryOutline,
+            iconCircleColor = if (CaddyMaterialYou.isNight(context)) {
+                Color.rgb(78, 83, 87)
+            } else {
+                Color.WHITE
+            },
             titleTextSizeSp = 18f,
             cornerRadiusDp = 26f,
             gridHeightDp = 140f,
@@ -764,6 +774,18 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
 
     override fun isOfType(type: Int): Boolean = type and AbstractFloatingView.TYPE_APP_LIBRARY != 0
 
+    private val librarySurface: Int
+        get() = CaddyMaterialYou.surfaceContainer(context)
+
+    private val libraryCard: Int
+        get() = if (CaddyMaterialYou.isNight(context)) Color.rgb(66, 71, 75) else Color.WHITE
+
+    private val libraryText: Int
+        get() = CaddyMaterialYou.onSurface(context)
+
+    private val libraryOutline: Int
+        get() = CaddyMaterialYou.outlineVariant(context)
+
     private fun dp(value: Float): Int = (value * resources.displayMetrics.density).toInt()
 
     companion object {
@@ -807,7 +829,7 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
                     page.dp(48f)
                 }
                 val bars = View(launcher).apply {
-                    setBackgroundColor(Color.argb(244, 247, 248, 244))
+                    setBackgroundColor(page.librarySurface)
                     isClickable = false
                     importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
                 }

@@ -499,7 +499,7 @@ jobs:
             fi
           fi
           capture_screenshot category-editor.png
-          adb shell input tap 500 1610 || true
+          adb shell input tap 600 1938 || true
           sleep 2
 
           # A category card must open its app grid. The panel is a DragLayer overlay;
