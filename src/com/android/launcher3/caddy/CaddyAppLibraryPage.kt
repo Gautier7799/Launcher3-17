@@ -276,6 +276,7 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
         search.addView(magnifier, LinearLayout.LayoutParams(dp(24f), dp(24f)))
         searchField.setText(searchQuery)
         searchField.setSelection(searchField.text.length)
+        (searchField.parent as? ViewGroup)?.removeView(searchField)
         search.addView(searchField, LinearLayout.LayoutParams(0, dp(56f), 1f).apply {
             marginStart = dp(10f)
         })
@@ -316,7 +317,7 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
                 contentDescription = app.title
             }
             val iconHolder = FrameLayout(context).apply {
-                background = circleSurface(Color.WHITE)
+                background = circleSurface(libraryCard)
             }
             val icon = ImageView(context).apply {
                 setImageDrawable(safeIcon(app))
