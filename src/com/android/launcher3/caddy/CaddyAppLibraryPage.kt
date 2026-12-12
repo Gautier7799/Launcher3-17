@@ -28,6 +28,7 @@ import android.text.TextWatcher
 import android.util.AttributeSet
 import android.util.Log
 import android.util.TypedValue
+import android.view.inputmethod.InputMethodManager
 import android.view.GestureDetector
 import android.view.Gravity
 import android.view.LayoutInflater
@@ -94,9 +95,30 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
             override fun afterTextChanged(s: Editable?) {
                 searchQuery = s?.toString().orEmpty()
+                clearSearch.visibility = if (s.isNullOrBlank()) View.GONE else View.VISIBLE
                 boundLauncher?.let { renderGrid(it) }
             }
         })
+        setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_SEARCH) {
+                (context.getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager)
+                    ?.hideSoftInputFromWindow(windowToken, 0)
+                true
+            } else {
+                false
+            }
+        }
+    }
+    private val clearSearch = TextView(context).apply {
+        text = "\u00d7"
+        setTextColor(Color.argb(160, Color.red(libraryText), Color.green(libraryText), Color.blue(libraryText)))
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 24f)
+        gravity = Gravity.CENTER
+        contentDescription = context.getString(R.string.caddy_app_library_clear_search)
+        isClickable = true
+        isFocusable = true
+        visibility = View.GONE
+        setOnClickListener { searchField.setText("") }
     }
     private var previousHotseatVisibility: Int? = null
     private var boundLauncher: Launcher? = null
@@ -307,6 +329,9 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
         search.addView(searchField, LinearLayout.LayoutParams(0, dp(56f), 1f).apply {
             marginStart = dp(10f)
         })
+        (clearSearch.parent as? ViewGroup)?.removeView(clearSearch)
+        clearSearch.visibility = if (searchQuery.isBlank()) View.GONE else View.VISIBLE
+        search.addView(clearSearch, LinearLayout.LayoutParams(dp(36f), dp(56f)))
         val addCategory = TextView(context).apply {
             text = "+"
             setTextColor(CaddyMaterialYou.accent(context))

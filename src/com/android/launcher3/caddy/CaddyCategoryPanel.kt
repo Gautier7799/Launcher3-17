@@ -160,7 +160,7 @@ class CaddyCategoryPanel @JvmOverloads constructor(
         ))
 
         val heading = TextView(context)
-        heading.text = title
+        heading.text = if (apps.isEmpty()) title else "$title  ·  ${apps.size}"
         heading.setTextColor(CaddyMaterialYou.onSurface(context))
         heading.setTextSize(22f)
         heading.typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
