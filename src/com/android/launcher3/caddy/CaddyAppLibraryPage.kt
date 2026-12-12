@@ -194,6 +194,15 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
         } else {
             apps.filter { it.title.toString().contains(searchQuery, ignoreCase = true) }
         }
+        if (searchQuery.isNotBlank()) {
+            target.columnCount = SEARCH_COLUMNS
+            sectionTitle?.text = context.getString(R.string.caddy_app_library_results) +
+                "  ·  " + filtered.size
+            renderSearchResults(target, launcher, filtered)
+            return
+        }
+
+        target.columnCount = 2
         val categories = CaddyHomeCardSource.build(context, filtered)
         sectionTitle?.text = context.getString(R.string.caddy_app_library_categories) +
             "  ·  " + categories.size
@@ -313,6 +322,64 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
             dp(56f),
         ).apply { topMargin = dp(8f) })
         return header
+    }
+
+    private fun renderSearchResults(target: GridLayout, launcher: Launcher, apps: List<AppInfo>) {
+        if (apps.isEmpty()) {
+            val empty = TextView(context).apply {
+                text = context.getString(R.string.caddy_app_library_empty)
+                setTextColor(Color.argb(170, Color.red(libraryText), Color.green(libraryText), Color.blue(libraryText)))
+                gravity = Gravity.CENTER
+                setPadding(0, dp(48f), 0, 0)
+            }
+            target.addView(empty, GridLayout.LayoutParams(
+                GridLayout.spec(0),
+                GridLayout.spec(0, SEARCH_COLUMNS.toFloat()),
+            ).apply {
+                width = 0
+                height = ViewGroup.LayoutParams.WRAP_CONTENT
+            })
+            return
+        }
+        apps.forEachIndexed { index, app ->
+            val cell = LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER_HORIZONTAL
+                isClickable = true
+                isFocusable = true
+                contentDescription = app.title
+                setPadding(dp(4f), dp(10f), dp(4f), dp(12f))
+            }
+            val icon = ImageView(context).apply {
+                setImageDrawable(safeIcon(app))
+                scaleType = ImageView.ScaleType.CENTER_INSIDE
+                contentDescription = null
+            }
+            cell.addView(icon, LinearLayout.LayoutParams(dp(54f), dp(54f)))
+            val label = TextView(context).apply {
+                text = app.title
+                setTextColor(libraryText)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+                gravity = Gravity.CENTER
+                maxLines = 2
+                ellipsize = android.text.TextUtils.TruncateAt.END
+                setPadding(0, dp(6f), 0, 0)
+            }
+            cell.addView(label, LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+            ))
+            cell.setOnClickListener {
+                app.intent?.let { intent -> launcher.startActivitySafely(cell, intent, app) }
+            }
+            target.addView(cell, GridLayout.LayoutParams(
+                GridLayout.spec(index / SEARCH_COLUMNS),
+                GridLayout.spec(index % SEARCH_COLUMNS, 1f),
+            ).apply {
+                width = 0
+                height = ViewGroup.LayoutParams.WRAP_CONTENT
+            })
+        }
     }
 
     private fun buildSectionTitle(): TextView = TextView(context).apply {
@@ -765,6 +832,7 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
 
     companion object {
         private const val TAG = "CaddyAppLibrary"
+        private const val SEARCH_COLUMNS = 4
         private const val CLOSE_DURATION_MS = 150L
         private const val OPEN_DURATION_MS = 180L
 
