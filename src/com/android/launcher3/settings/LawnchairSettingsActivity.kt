@@ -1273,7 +1273,16 @@ private fun readSettingsBackup(context: Context, uri: Uri) {
 }
 
 private fun restartLauncher(context: Context) {
-    Launcher.getLauncher(context)?.recreate()
+    val launcher = Launcher.getRunningLauncher()
+    if (launcher != null) {
+        launcher.recreate()
+    } else {
+        context.startActivity(
+            Intent(context, Launcher::class.java).addFlags(
+                Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK,
+            ),
+        )
+    }
 }
 
 private fun Context.launcherPrefs() =

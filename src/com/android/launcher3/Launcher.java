@@ -129,13 +129,13 @@ import android.util.FloatProperty;
 import android.util.Log;
 import android.util.Pair;
 import android.util.SparseArray;
-import android.view.GestureDetector;
 import android.view.KeyEvent;
 import android.view.KeyboardShortcutGroup;
 import android.view.Menu;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.View.OnClickListener;
+import android.view.ViewConfiguration;
 import android.view.ViewGroup;
 import android.view.WindowInsets;
 import android.view.WindowInsetsAnimation;
@@ -255,6 +255,7 @@ import com.android.systemui.plugins.shared.LauncherOverlayManager.LauncherOverla
 
 import java.io.FileDescriptor;
 import java.io.PrintWriter;
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -378,7 +379,11 @@ public class Launcher extends StatefulActivity<LauncherState>
 
     protected long mLastTouchUpTime = -1;
     private boolean mTouchInProgress;
-    private GestureDetector mDoubleTapDetector;
+    private long mLastTapTime;
+    private float mLastTapX;
+    private float mLastTapY;
+    private int mDoubleTapSlop;
+    private static WeakReference<Launcher> sRunningLauncher;
 
     // New InstanceId is assigned to mAllAppsSessionLogId for each AllApps sessions.
     // When Launcher is not in AllApps state mAllAppsSessionLogId will be null.
@@ -405,6 +410,11 @@ public class Launcher extends StatefulActivity<LauncherState>
         return fromContext(context);
     }
 
+    /** Returns the active launcher instance, or null when called from another activity. */
+    public static Launcher getRunningLauncher() {
+        return sRunningLauncher == null ? null : sRunningLauncher.get();
+    }
+
     @Override
     @TargetApi(Build.VERSION_CODES.S)
     protected void onCreate(Bundle savedInstanceState) {
@@ -415,6 +425,8 @@ public class Launcher extends StatefulActivity<LauncherState>
         mStartupLatencyLogger.logStart(LAUNCHER_LATENCY_STARTUP_ACTIVITY_ON_CREATE);
 
         super.onCreate(savedInstanceState);
+        sRunningLauncher = new WeakReference<>(this);
+        mDoubleTapSlop = ViewConfiguration.get(this).getScaledDoubleTapSlop();
         mWallpaperThemeManager = new WallpaperThemeManager(this);
 
         LauncherAppState app = LauncherAppState.getInstance(this);
@@ -438,7 +450,6 @@ public class Launcher extends StatefulActivity<LauncherState>
                 appWidgetId -> getWorkspace().removeWidget(appWidgetId));
 
         setupViews();
-        initDoubleTapDetector();
         updateDisallowBack();
 
         mAppWidgetHolder.startListening();
@@ -1583,6 +1594,9 @@ public class Launcher extends StatefulActivity<LauncherState>
     @Override
     public void onDestroy() {
         super.onDestroy();
+        if (sRunningLauncher != null && sRunningLauncher.get() == this) {
+            sRunningLauncher.clear();
+        }
         ACTIVITY_TRACKER.onContextDestroyed(this);
 
         if (mNaturalScrollingChangedSafeCloseable != null) {
@@ -1922,19 +1936,16 @@ public class Launcher extends StatefulActivity<LauncherState>
         return true;
     }
 
-    private void initDoubleTapDetector() {
-        mDoubleTapDetector = new GestureDetector(this,
-                new GestureDetector.SimpleOnGestureListener() {
-                    @Override
-                    public boolean onDown(MotionEvent event) {
-                        return true;
-                    }
-
-                    @Override
-                    public boolean onDoubleTap(MotionEvent event) {
-                        return handleDoubleTapAction();
-                    }
-                });
+    private boolean handleDoubleTapDown(MotionEvent event) {
+        long now = SystemClock.uptimeMillis();
+        float x = event.getX();
+        float y = event.getY();
+        boolean isDoubleTap = now - mLastTapTime <= ViewConfiguration.getDoubleTapTimeout()
+                && Math.hypot(x - mLastTapX, y - mLastTapY) <= mDoubleTapSlop;
+        mLastTapTime = now;
+        mLastTapX = x;
+        mLastTapY = y;
+        return isDoubleTap && handleDoubleTapAction();
     }
 
     private boolean handleDoubleTapAction() {
@@ -1960,8 +1971,8 @@ public class Launcher extends StatefulActivity<LauncherState>
 
     @Override
     public boolean dispatchTouchEvent(MotionEvent ev) {
-        if (mDoubleTapDetector != null) {
-            mDoubleTapDetector.onTouchEvent(ev);
+        if (ev.getActionMasked() == MotionEvent.ACTION_DOWN && handleDoubleTapDown(ev)) {
+            return true;
         }
         switch (ev.getAction()) {
             case MotionEvent.ACTION_DOWN:
