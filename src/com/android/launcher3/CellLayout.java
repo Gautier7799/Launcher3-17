@@ -809,10 +809,14 @@ public class CellLayout extends ViewGroup {
             CellLayoutLayoutParams params, boolean markCells) {
         final CellLayoutLayoutParams lp = params;
 
-        // Hotseat icons - remove text
+        // Hotseat icons never show text; workspace labels can be hidden in settings.
         if (child instanceof BubbleTextView) {
             BubbleTextView bubbleChild = (BubbleTextView) child;
-            bubbleChild.setContainerTextVisibility(mContainerType != HOTSEAT);
+            boolean hideWorkspaceLabels = mContainerType == WORKSPACE
+                    && LauncherPrefs.get(getContext()).get(
+                            LauncherPrefs.WORKSPACE_ITEMS_LABEL_HIDDEN);
+            bubbleChild.setContainerTextVisibility(
+                    mContainerType != HOTSEAT && !hideWorkspaceLabels);
         }
 
         child.setScaleX(DEFAULT_SCALE);

@@ -135,6 +135,7 @@ import android.view.Menu;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.View.OnClickListener;
+import android.view.ViewConfiguration;
 import android.view.ViewGroup;
 import android.view.WindowInsets;
 import android.view.WindowInsetsAnimation;
@@ -229,6 +230,7 @@ import com.android.launcher3.util.Themes;
 import com.android.launcher3.util.Thunk;
 import com.android.launcher3.util.TouchController;
 import com.android.launcher3.util.TraceHelper;
+import com.android.launcher3.settings.LawnchairSettingsActivity;
 import com.android.launcher3.util.ViewEx;
 import com.android.launcher3.util.WallpaperThemeManager;
 import com.android.launcher3.views.FloatingIconView;
@@ -253,6 +255,7 @@ import com.android.systemui.plugins.shared.LauncherOverlayManager.LauncherOverla
 
 import java.io.FileDescriptor;
 import java.io.PrintWriter;
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -376,6 +379,11 @@ public class Launcher extends StatefulActivity<LauncherState>
 
     protected long mLastTouchUpTime = -1;
     private boolean mTouchInProgress;
+    private long mLastTapTime;
+    private float mLastTapX;
+    private float mLastTapY;
+    private int mDoubleTapSlop;
+    private static WeakReference<Launcher> sRunningLauncher;
 
     // New InstanceId is assigned to mAllAppsSessionLogId for each AllApps sessions.
     // When Launcher is not in AllApps state mAllAppsSessionLogId will be null.
@@ -402,6 +410,11 @@ public class Launcher extends StatefulActivity<LauncherState>
         return fromContext(context);
     }
 
+    /** Returns the active launcher instance, or null when called from another activity. */
+    public static Launcher getRunningLauncher() {
+        return sRunningLauncher == null ? null : sRunningLauncher.get();
+    }
+
     @Override
     @TargetApi(Build.VERSION_CODES.S)
     protected void onCreate(Bundle savedInstanceState) {
@@ -412,6 +425,8 @@ public class Launcher extends StatefulActivity<LauncherState>
         mStartupLatencyLogger.logStart(LAUNCHER_LATENCY_STARTUP_ACTIVITY_ON_CREATE);
 
         super.onCreate(savedInstanceState);
+        sRunningLauncher = new WeakReference<>(this);
+        mDoubleTapSlop = ViewConfiguration.get(this).getScaledDoubleTapSlop();
         mWallpaperThemeManager = new WallpaperThemeManager(this);
 
         LauncherAppState app = LauncherAppState.getInstance(this);
@@ -1490,6 +1505,10 @@ public class Launcher extends StatefulActivity<LauncherState>
     }
 
     private void toggleAllApps(boolean alreadyOnHome, boolean focusSearch) {
+        if (LauncherPrefs.get(this).get(LauncherPrefs.APP_LIBRARY_INSTEAD_OF_DRAWER)) {
+            openAppLibrary();
+            return;
+        }
         if (getStateManager().isInStableState(ALL_APPS)) {
             getStateManager().goToState(NORMAL, alreadyOnHome);
         } else {
@@ -1517,6 +1536,10 @@ public class Launcher extends StatefulActivity<LauncherState>
     }
 
     private void showAllAppsWithSelectedTabFromIntent(boolean alreadyOnHome, int tab) {
+        if (LauncherPrefs.get(this).get(LauncherPrefs.APP_LIBRARY_INSTEAD_OF_DRAWER)) {
+            openAppLibrary();
+            return;
+        }
         AbstractFloatingView.closeAllOpenViews(this);
         getStateManager().goToState(ALL_APPS, alreadyOnHome);
         if (mAppsView.isSearching()) {
@@ -1579,6 +1602,9 @@ public class Launcher extends StatefulActivity<LauncherState>
     @Override
     public void onDestroy() {
         super.onDestroy();
+        if (sRunningLauncher != null && sRunningLauncher.get() == this) {
+            sRunningLauncher.clear();
+        }
         ACTIVITY_TRACKER.onContextDestroyed(this);
 
         if (mNaturalScrollingChangedSafeCloseable != null) {
@@ -1918,8 +1944,44 @@ public class Launcher extends StatefulActivity<LauncherState>
         return true;
     }
 
+    private boolean handleDoubleTapDown(MotionEvent event) {
+        long now = SystemClock.uptimeMillis();
+        float x = event.getX();
+        float y = event.getY();
+        boolean isDoubleTap = now - mLastTapTime <= ViewConfiguration.getDoubleTapTimeout()
+                && Math.hypot(x - mLastTapX, y - mLastTapY) <= mDoubleTapSlop;
+        mLastTapTime = now;
+        mLastTapX = x;
+        mLastTapY = y;
+        return isDoubleTap && handleDoubleTapAction();
+    }
+
+    private boolean handleDoubleTapAction() {
+        if (mStateManager == null || mStateManager.getState() != NORMAL
+                || mWorkspace == null) {
+            return false;
+        }
+        String action = LauncherPrefs.get(this).get(LauncherPrefs.DOUBLE_TAP_ACTION);
+        switch (action) {
+            case "app_library":
+                openAppLibrary();
+                return true;
+            case "all_apps":
+                openAppDrawer();
+                return true;
+            case "settings":
+                startActivity(new Intent(this, LawnchairSettingsActivity.class));
+                return true;
+            default:
+                return false;
+        }
+    }
+
     @Override
     public boolean dispatchTouchEvent(MotionEvent ev) {
+        if (ev.getActionMasked() == MotionEvent.ACTION_DOWN && handleDoubleTapDown(ev)) {
+            return true;
+        }
         switch (ev.getAction()) {
             case MotionEvent.ACTION_DOWN:
                 mTouchInProgress = true;
@@ -2270,6 +2332,15 @@ public class Launcher extends StatefulActivity<LauncherState>
     public void onPageEndTransition() {}
 
     private long mLastAppLibraryOpen;
+
+    /** Opens the app drawer, or the App Library when it replaces the drawer. */
+    public void openAppDrawer() {
+        if (LauncherPrefs.get(this).get(LauncherPrefs.APP_LIBRARY_INSTEAD_OF_DRAWER)) {
+            openAppLibrary();
+        } else {
+            mStateManager.goToState(ALL_APPS);
+        }
+    }
 
     /** Opens the Caddy App Library overlay from a workspace edge swipe. */
     public void openAppLibrary() {

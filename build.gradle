@@ -102,6 +102,10 @@ android {
             }
         }
 
+        test {
+            java.srcDirs = ['tests/unit/src']
+        }
+
         androidTest {
             res.srcDirs = ['tests/res']
             java.srcDirs = ['tests/src', 'tests/tapl']
@@ -252,6 +256,9 @@ dependencies {
 
     implementation libs.androidx.appfunctions
     implementation libs.androidx.appfunctions.service
+
+    testImplementation "junit:junit:4.13.2"
+    testImplementation "org.json:json:20240303"
 
     implementation project(':IconLoader')
     implementation project(':AnimationLib')

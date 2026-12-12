@@ -32,10 +32,10 @@ object CaddyPanelLayout {
     const val SIDE_MARGIN_DP = 16
 
     /** Smallest height, in dp, a panel may take. */
-    const val MIN_HEIGHT_DP = 300
+    const val MIN_HEIGHT_DP = 220
 
     /** Vertical space, in dp, kept free above and below the panel. */
-    const val VERTICAL_RESERVE_DP = 176
+    const val VERTICAL_RESERVE_DP = 120
 
     /** Panel height, in dp, contributed by the title and the outer padding. */
     const val CHROME_HEIGHT_DP = 76

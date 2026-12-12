@@ -394,7 +394,7 @@ private fun formatSmartActionDays(context: Context, days: Set<Int>): String {
     ).filter { it in days }.joinToString(", ") { names[it] }
 }
 
-private object SmartActionStore {
+internal object SmartActionStore {
     private fun preferences(context: Context) =
         context.getSharedPreferences(SMART_ACTIONS_PREFS, Context.MODE_PRIVATE)
 

@@ -74,6 +74,7 @@ import com.android.launcher3.DropTarget.DragObject;
 import com.android.launcher3.Flags;
 import com.android.launcher3.Insettable;
 import com.android.launcher3.InsettableFrameLayout;
+import com.android.launcher3.LauncherPrefs;
 import com.android.launcher3.R;
 import com.android.launcher3.Utilities;
 import com.android.launcher3.allapps.BaseAllAppsAdapter.AdapterItem;
@@ -829,9 +830,17 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
     }
 
     int getBackgroundColor() {
-        return isBackgroundBlurEnabled()
+        int baseColor = isBackgroundBlurEnabled()
                 ? mBottomSheetBackgroundColorOverBlur
                 : mBottomSheetBackgroundColorBlurFallback;
+        int overrideColor = LauncherPrefs.get(mActivityContext)
+                .get(LauncherPrefs.ALL_APPS_BACKGROUND_COLOR);
+        if (overrideColor != 0) {
+            baseColor = overrideColor;
+        }
+        int alpha = LauncherPrefs.get(mActivityContext)
+                .get(LauncherPrefs.ALL_APPS_BACKGROUND_ALPHA);
+        return ColorUtils.setAlphaComponent(baseColor, Math.round(alpha * 255f / 100f));
     }
 
     boolean isBackgroundBlurEnabled() {

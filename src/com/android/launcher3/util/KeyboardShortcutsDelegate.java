@@ -83,7 +83,7 @@ public class KeyboardShortcutsDelegate {
             switch (keyCode) {
                 case KeyEvent.KEYCODE_A:
                     if (mLauncher.isInState(NORMAL)) {
-                        mLauncher.getStateManager().goToState(ALL_APPS);
+                        mLauncher.openAppDrawer();
                         return true;
                     }
                     break;

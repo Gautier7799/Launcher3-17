@@ -62,20 +62,28 @@ object CaddyHomeCardSource {
         val automaticApps = apps.filterNot { appKeyOf(it) in customAssignedKeys }
 
         val categories = linkedMapOf<String, MutableList<AppInfo>>()
+        val otherApps = mutableListOf<AppInfo>()
         customCategories.forEach { (title, categoryApps) ->
-            categories.getOrPut(title) { mutableListOf() }.addAll(categoryApps)
+            if (title.equals(OTHER_TITLE, ignoreCase = true)) {
+                otherApps.addAll(categoryApps)
+            } else {
+                categories.getOrPut(title) { mutableListOf() }.addAll(categoryApps)
+            }
         }
 
         categorizeAppsWithSystemAndGoogle(automaticApps, context).forEach { (title, categoryApps) ->
             // Mirror the drawer: categories with a single app collapse into "Other"
             // so every rendered card shows at least two apps.
             when {
-                categoryApps.size > 1 ->
+                categoryApps.size > 1 && !title.equals(OTHER_TITLE, ignoreCase = true) ->
                     categories.getOrPut(title) { mutableListOf() }.addAll(categoryApps)
 
-                categoryApps.size == 1 ->
-                    categories.getOrPut(OTHER_TITLE) { mutableListOf() }.addAll(categoryApps)
+                else -> otherApps.addAll(categoryApps)
             }
+        }
+
+        if (otherApps.isNotEmpty()) {
+            categories[OTHER_TITLE] = otherApps
         }
 
         return categories
@@ -84,7 +92,10 @@ object CaddyHomeCardSource {
                 CaddyHomeCardInfo(
                     id = title.hashCode(),
                     title = title,
-                    appKeys = categoryApps.mapNotNull(::appKeyOf),
+                    appKeys = categoryApps
+                        .distinctBy { appKeyOf(it) }
+                        .sortedBy { it.title.toString().lowercase(java.util.Locale.ROOT) }
+                        .mapNotNull(::appKeyOf),
                 )
             }
     }
