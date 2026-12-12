@@ -25,12 +25,21 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.core.graphics.drawable.toBitmap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import org.json.JSONArray
+import org.json.JSONObject
+import java.util.UUID
 
 data class AppInfo(
     val label: String,
     val packageName: String,
     val category: AppCategory,
     val icon: ImageBitmap,
+)
+
+data class AppLibraryCustomCategory(
+    val id: String,
+    val title: String,
+    val packageNames: List<String>,
 )
 
 enum class AppCategory(val title: String) {
@@ -90,5 +99,53 @@ object AppRepository {
             "maps" in p || "travel" in p -> AppCategory.TRAVEL
             else -> AppCategory.UTILITIES
         }
+    }
+}
+
+/** Small, version-independent persistence layer for user-created App Library groups. */
+object AppLibraryCategoryStore {
+    private const val PREFS_NAME = "app_library_custom_categories"
+    private const val KEY_CATEGORIES = "categories"
+
+    fun load(context: Context): List<AppLibraryCustomCategory> {
+        return runCatching {
+            val raw = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                .getString(KEY_CATEGORIES, "[]") ?: "[]"
+            val json = JSONArray(raw)
+            buildList {
+                for (index in 0 until json.length()) {
+                    val item = json.optJSONObject(index) ?: continue
+                    val id = item.optString("id").ifBlank { UUID.randomUUID().toString() }
+                    val title = item.optString("title").trim()
+                    val packages = item.optJSONArray("packages") ?: JSONArray()
+                    val names = buildList {
+                        for (appIndex in 0 until packages.length()) {
+                            val packageName = packages.optString(appIndex)
+                            if (packageName.isNotBlank()) add(packageName)
+                        }
+                    }
+                    if (title.isNotBlank() && names.isNotEmpty()) {
+                        add(AppLibraryCustomCategory(id, title, names.distinct()))
+                    }
+                }
+            }
+        }.getOrDefault(emptyList())
+    }
+
+    fun save(context: Context, categories: List<AppLibraryCustomCategory>): Boolean {
+        return runCatching {
+            val json = JSONArray()
+            categories.forEach { category ->
+                val item = JSONObject()
+                    .put("id", category.id)
+                    .put("title", category.title)
+                    .put("packages", JSONArray(category.packageNames))
+                json.put(item)
+            }
+            context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                .edit()
+                .putString(KEY_CATEGORIES, json.toString())
+                .commit()
+        }.getOrDefault(false)
     }
 }

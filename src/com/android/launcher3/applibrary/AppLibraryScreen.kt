@@ -16,13 +16,13 @@
 
 package com.android.launcher3.applibrary
 
+import android.os.Build
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -31,6 +31,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -44,13 +45,22 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -59,16 +69,26 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.dynamicDarkColorScheme
+import androidx.compose.material3.dynamicLightColorScheme
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.foundation.isSystemInDarkTheme
 
-private val GlassFill = Color.White.copy(alpha = 0.14f)
-private val GlassStroke = Color.White.copy(alpha = 0.22f)
-private val LabelColor = Color.White
+private data class LibraryCategory(
+    val id: String,
+    val title: String,
+    val apps: List<AppInfo>,
+)
 
 @Composable
 fun AppLibraryScreen(
@@ -76,19 +96,57 @@ fun AppLibraryScreen(
     onClose: () -> Unit,
 ) {
     val context = LocalContext.current
+    val darkTheme = isSystemInDarkTheme()
+    val colorScheme = remember(context, darkTheme) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+        } else {
+            if (darkTheme) darkColorScheme() else lightColorScheme()
+        }
+    }
+
+    MaterialTheme(colorScheme = colorScheme) {
+        AppLibraryContent(onLaunch = onLaunch, onClose = onClose)
+    }
+}
+
+@Composable
+private fun AppLibraryContent(
+    onLaunch: (AppInfo) -> Unit,
+    onClose: () -> Unit,
+) {
+    val context = LocalContext.current
     var apps by remember { mutableStateOf<List<AppInfo>>(emptyList()) }
+    var customCategories by remember { mutableStateOf<List<AppLibraryCustomCategory>>(emptyList()) }
     var query by remember { mutableStateOf("") }
+    var searchOpen by remember { mutableStateOf(false) }
+    var createDialogOpen by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         apps = AppRepository.load(context)
+        customCategories = AppLibraryCategoryStore.load(context)
     }
 
-    val grouped = remember(apps) {
-        AppCategory.entries
-            .map { it to apps.filter { app -> app.category == it } }
-            .filter { it.second.isNotEmpty() }
+    val categories = remember(apps, customCategories) {
+        val custom = customCategories.mapNotNull { category ->
+            val selected = apps.filter { it.packageName in category.packageNames }
+            if (selected.isEmpty()) null else LibraryCategory(category.id, category.title, selected)
+        }
+        val assignedPackages = custom.flatMap { it.apps }.map { it.packageName }.toSet()
+        val automatic = AppCategory.entries.mapNotNull { category ->
+            val members = apps.filter {
+                it.category == category && it.packageName !in assignedPackages
+            }
+            if (members.isEmpty()) null else LibraryCategory(
+                id = "auto_${category.name}",
+                title = category.title,
+                apps = members,
+            )
+        }
+        custom + automatic
     }
-    val results = remember(apps, query) {
+
+    val searchResults = remember(apps, query) {
         if (query.isBlank()) emptyList()
         else apps.filter { it.label.contains(query.trim(), ignoreCase = true) }
     }
@@ -96,7 +154,7 @@ fun AppLibraryScreen(
     Box(
         Modifier
             .fillMaxSize()
-            .background(Color(0xFF0B0B10))
+            .background(MaterialTheme.colorScheme.background)
     ) {
         Column(
             Modifier
@@ -105,86 +163,136 @@ fun AppLibraryScreen(
                 .navigationBarsPadding()
                 .padding(horizontal = 16.dp)
         ) {
-            Spacer(Modifier.height(6.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = onClose) {
-                    Icon(
-                        Icons.Default.Close,
-                        contentDescription = "Close App Library",
-                        tint = Color.White,
-                    )
-                }
-                Spacer(Modifier.width(4.dp))
-                Text(
-                    text = "App Library",
-                    color = Color.White,
-                    fontSize = 34.sp,
-                    fontWeight = FontWeight.Bold,
+            Spacer(Modifier.height(8.dp))
+            LibraryHeader(
+                searchOpen = searchOpen,
+                onSearchClick = {
+                    searchOpen = !searchOpen
+                    if (!searchOpen) query = ""
+                },
+                onAddClick = { createDialogOpen = true },
+            )
+            if (searchOpen) {
+                Spacer(Modifier.height(10.dp))
+                OutlinedTextField(
+                    value = query,
+                    onValueChange = { query = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    placeholder = { Text("Search apps") },
+                    leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                    trailingIcon = {
+                        if (query.isNotEmpty()) {
+                            IconButton(onClick = { query = "" }) {
+                                Icon(Icons.Default.Close, contentDescription = "Clear search")
+                            }
+                        }
+                    },
+                    shape = RoundedCornerShape(20.dp),
                 )
             }
-            Spacer(Modifier.height(10.dp))
-            SearchField(query) { query = it }
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(14.dp))
 
-            if (query.isBlank()) {
-                LazyVerticalGrid(
-                    columns = GridCells.Fixed(2),
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
-                    contentPadding = PaddingValues(bottom = 32.dp)
+            if (searchOpen && query.isNotBlank()) {
+                LazyColumn(
+                    modifier = Modifier.weight(1f),
+                    contentPadding = PaddingValues(bottom = 24.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    items(grouped) { (category, list) ->
-                        CategoryCard(category.title, list, onLaunch)
+                    items(searchResults, key = { it.packageName }) { app ->
+                        SearchResultRow(app, onClick = { onLaunch(app) })
                     }
                 }
+            } else if (categories.isEmpty()) {
+                Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    Text(
+                        text = "No apps available",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
+                }
             } else {
-                LazyColumn(contentPadding = PaddingValues(bottom = 32.dp)) {
-                    items(results) { app ->
-                        Row(
-                            modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            AppIcon(app, 44.dp, onClick = { onLaunch(app) })
-                            Spacer(Modifier.width(14.dp))
-                            Text(app.label, style = TextStyle(color = LabelColor, fontSize = 17.sp))
-                        }
+                LazyVerticalGrid(
+                    modifier = Modifier.weight(1f),
+                    columns = GridCells.Fixed(2),
+                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                    contentPadding = PaddingValues(start = 2.dp, end = 2.dp, bottom = 28.dp),
+                ) {
+                    items(categories, key = { it.id }) { category ->
+                        CategoryCard(category.title, category.apps, onLaunch)
                     }
                 }
             }
         }
     }
+
+    if (createDialogOpen) {
+        CreateCategoryDialog(
+            apps = apps,
+            existingCategories = customCategories,
+            onDismiss = { createDialogOpen = false },
+            onSave = { title, packageNames ->
+                val updated = customCategories + AppLibraryCustomCategory(
+                    id = java.util.UUID.randomUUID().toString(),
+                    title = title,
+                    packageNames = packageNames,
+                )
+                if (AppLibraryCategoryStore.save(context, updated)) {
+                    customCategories = updated
+                    true
+                } else {
+                    false
+                }
+            },
+        )
+    }
 }
 
 @Composable
-private fun SearchField(value: String, onChange: (String) -> Unit) {
-    BasicTextField(
-        value = value,
-        onValueChange = onChange,
-        singleLine = true,
-        textStyle = TextStyle(color = Color.White, fontSize = 16.sp),
-        cursorBrush = SolidColor(Color.White),
+private fun LibraryHeader(
+    searchOpen: Boolean,
+    onSearchClick: () -> Unit,
+    onAddClick: () -> Unit,
+) {
+    Surface(
         modifier = Modifier.fillMaxWidth(),
-        decorationBox = { inner ->
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(44.dp)
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(GlassFill)
-                    .border(0.5.dp, GlassStroke, RoundedCornerShape(14.dp))
-                    .padding(horizontal = 14.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                if (value.isEmpty()) {
-                    Text(
-                        "Search apps",
-                        style = TextStyle(color = Color.White.copy(alpha = 0.7f), fontSize = 16.sp)
-                    )
-                }
-                inner()
+        shape = RoundedCornerShape(30.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.82f),
+        border = androidx.compose.foundation.BorderStroke(
+            1.dp,
+            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f),
+        ),
+    ) {
+        Row(
+            modifier = Modifier.height(64.dp).padding(horizontal = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            IconButton(onClick = onSearchClick) {
+                Icon(
+                    Icons.Default.Search,
+                    contentDescription = if (searchOpen) "Close search" else "Search apps",
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                Text(
+                    text = "App Library",
+                    color = MaterialTheme.colorScheme.onSurface,
+                    fontSize = 23.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                )
+            }
+            IconButton(onClick = onAddClick) {
+                Icon(
+                    Icons.Default.Add,
+                    contentDescription = "Create category",
+                    tint = MaterialTheme.colorScheme.primary,
+                )
             }
         }
-    )
+    }
 }
 
 @Composable
@@ -194,31 +302,35 @@ private fun CategoryCard(
     onLaunch: (AppInfo) -> Unit,
 ) {
     Column {
-        BoxWithConstraints(
-            modifier = Modifier
-                .fillMaxWidth()
-                .aspectRatio(1f)
-                .clip(RoundedCornerShape(28.dp))
-                .background(GlassFill)
-                .border(0.5.dp, GlassStroke, RoundedCornerShape(28.dp))
+        Surface(
+            modifier = Modifier.fillMaxWidth().aspectRatio(0.92f),
+            shape = RoundedCornerShape(28.dp),
+            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.78f),
+            border = androidx.compose.foundation.BorderStroke(
+                1.dp,
+                MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f),
+            ),
         ) {
-            val pad = 14.dp
-            val gap = 10.dp
-            val icon = (maxWidth - pad * 2 - gap) / 2
             Column(
-                modifier = Modifier.padding(pad),
-                verticalArrangement = Arrangement.spacedBy(gap)
+                modifier = Modifier.fillMaxSize().padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
-                    Slot(apps.getOrNull(0), icon, onLaunch)
-                    Slot(apps.getOrNull(1), icon, onLaunch)
+                Row(
+                    modifier = Modifier.weight(1f),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    AppSlot(apps.getOrNull(0), Modifier.weight(1f), onLaunch)
+                    AppSlot(apps.getOrNull(1), Modifier.weight(1f), onLaunch)
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
-                    Slot(apps.getOrNull(2), icon, onLaunch)
+                Row(
+                    modifier = Modifier.weight(1f),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    AppSlot(apps.getOrNull(2), Modifier.weight(1f), onLaunch)
                     if (apps.size > 4) {
-                        MiniCluster(apps.drop(3).take(4), icon, onLaunch)
+                        MiniCluster(apps.drop(3).take(4), Modifier.weight(1f), onLaunch)
                     } else {
-                        Slot(apps.getOrNull(3), icon, onLaunch)
+                        AppSlot(apps.getOrNull(3), Modifier.weight(1f), onLaunch)
                     }
                 }
             }
@@ -226,48 +338,191 @@ private fun CategoryCard(
         Spacer(Modifier.height(6.dp))
         Text(
             text = title,
-            style = TextStyle(color = LabelColor, fontSize = 13.sp),
-            modifier = Modifier.padding(start = 6.dp)
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 5.dp),
+            color = MaterialTheme.colorScheme.onSurface,
+            fontSize = 14.sp,
+            fontWeight = FontWeight.Medium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }
 
 @Composable
-private fun Slot(app: AppInfo?, size: Dp, onLaunch: (AppInfo) -> Unit) {
-    if (app != null) {
-        AppIcon(app, size, onClick = { onLaunch(app) })
+private fun AppSlot(
+    app: AppInfo?,
+    modifier: Modifier,
+    onLaunch: (AppInfo) -> Unit,
+) {
+    if (app == null) {
+        Spacer(modifier.aspectRatio(1f))
     } else {
-        Spacer(Modifier.size(size))
+        Image(
+            bitmap = app.icon,
+            contentDescription = app.label,
+            modifier = modifier
+                .aspectRatio(1f)
+                .clip(RoundedCornerShape(22.dp))
+                .clickable { onLaunch(app) },
+        )
     }
 }
 
 @Composable
-private fun MiniCluster(apps: List<AppInfo>, size: Dp, onLaunch: (AppInfo) -> Unit) {
-    val gap = 4.dp
-    val mini = (size - gap) / 2
-    Column(
-        modifier = Modifier.size(size),
-        verticalArrangement = Arrangement.spacedBy(gap)
+private fun MiniCluster(
+    apps: List<AppInfo>,
+    modifier: Modifier,
+    onLaunch: (AppInfo) -> Unit,
+) {
+    Column(modifier.aspectRatio(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            AppSlot(apps.getOrNull(0), Modifier.weight(1f), onLaunch)
+            AppSlot(apps.getOrNull(1), Modifier.weight(1f), onLaunch)
+        }
+        Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            AppSlot(apps.getOrNull(2), Modifier.weight(1f), onLaunch)
+            AppSlot(apps.getOrNull(3), Modifier.weight(1f), onLaunch)
+        }
+    }
+}
+
+@Composable
+private fun SearchResultRow(app: AppInfo, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
+            .clickable(onClick = onClick).padding(horizontal = 8.dp, vertical = 9.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
-            Slot(apps.getOrNull(0), mini, onLaunch)
-            Slot(apps.getOrNull(1), mini, onLaunch)
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
-            Slot(apps.getOrNull(2), mini, onLaunch)
-            Slot(apps.getOrNull(3), mini, onLaunch)
-        }
+        Image(
+            bitmap = app.icon,
+            contentDescription = null,
+            modifier = Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)),
+        )
+        Spacer(Modifier.width(14.dp))
+        Text(
+            text = app.label,
+            color = MaterialTheme.colorScheme.onSurface,
+            style = MaterialTheme.typography.bodyLarge,
+        )
     }
 }
 
 @Composable
-private fun AppIcon(app: AppInfo, size: Dp, onClick: () -> Unit) {
-    Image(
-        bitmap = app.icon,
-        contentDescription = app.label,
-        modifier = Modifier
-            .size(size)
-            .clip(RoundedCornerShape(size * 0.225f))
-            .clickable(onClick = onClick)
+private fun CreateCategoryDialog(
+    apps: List<AppInfo>,
+    existingCategories: List<AppLibraryCustomCategory>,
+    onDismiss: () -> Unit,
+    onSave: (String, List<String>) -> Boolean,
+) {
+    var title by remember { mutableStateOf("") }
+    var error by remember { mutableStateOf<String?>(null) }
+    val selected = remember { mutableStateListOf<String>() }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Text(
+                text = "Create category",
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.SemiBold,
+            )
+        },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                OutlinedTextField(
+                    value = title,
+                    onValueChange = {
+                        title = it
+                        error = null
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    label = { Text("Category name") },
+                    shape = RoundedCornerShape(16.dp),
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        "Choose apps",
+                        color = MaterialTheme.colorScheme.onSurface,
+                        fontWeight = FontWeight.Medium,
+                    )
+                    Spacer(Modifier.weight(1f))
+                    Text(
+                        "${selected.size} selected",
+                        color = MaterialTheme.colorScheme.primary,
+                        style = MaterialTheme.typography.labelMedium,
+                    )
+                }
+                LazyColumn(
+                    modifier = Modifier.fillMaxWidth().heightIn(max = 340.dp),
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    items(apps, key = { it.packageName }) { app ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth()
+                                .clip(RoundedCornerShape(12.dp))
+                                .clickable {
+                                    if (app.packageName in selected) selected.remove(app.packageName)
+                                    else selected.add(app.packageName)
+                                }
+                                .padding(horizontal = 2.dp, vertical = 5.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Image(
+                                bitmap = app.icon,
+                                contentDescription = null,
+                                modifier = Modifier.size(36.dp)
+                                    .clip(RoundedCornerShape(10.dp)),
+                            )
+                            Spacer(Modifier.width(10.dp))
+                            Text(
+                                app.label,
+                                modifier = Modifier.weight(1f),
+                                color = MaterialTheme.colorScheme.onSurface,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            Checkbox(
+                                checked = app.packageName in selected,
+                                onCheckedChange = { checked ->
+                                    if (checked) selected.add(app.packageName)
+                                    else selected.remove(app.packageName)
+                                },
+                            )
+                        }
+                    }
+                }
+                if (error != null) {
+                    Text(
+                        error!!,
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(
+                enabled = title.isNotBlank() && selected.isNotEmpty(),
+                onClick = {
+                    val cleanTitle = title.trim()
+                    if (existingCategories.any { it.title.equals(cleanTitle, ignoreCase = true) }) {
+                        error = "A category with this name already exists"
+                    } else if (onSave(cleanTitle, selected.toList())) {
+                        onDismiss()
+                    } else {
+                        error = "Could not save category. Please try again."
+                    }
+                },
+            ) {
+                Text("Save")
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("Cancel") }
+        },
     )
 }
