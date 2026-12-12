@@ -279,7 +279,7 @@ public abstract class BaseAllAppsAdapter
                 BubbleTextView icon = (BubbleTextView) holder.itemView;
                 icon.reset();
                 icon.setContainerTextVisibility(
-                        LauncherPrefs.get(mActivityContext).get(
+                        LauncherPrefs.get(mActivityContext.asContext()).get(
                                 LauncherPrefs.ALL_APPS_LABELS_VISIBLE));
                 icon.applyFromApplicationInfo(adapterItem.itemInfo);
                 icon.setOnFocusChangeListener(mIconFocusListener);
