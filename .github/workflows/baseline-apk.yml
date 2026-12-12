@@ -499,7 +499,7 @@ jobs:
             fi
           fi
           capture_screenshot category-editor.png
-          adb shell input keyevent KEYCODE_BACK || true
+          adb shell input tap 500 1610 || true
           sleep 2
 
           # A category card must open its app grid. The panel is a DragLayer overlay;
@@ -529,7 +529,7 @@ jobs:
           if [ -n "$CATEGORY_TAP" ]; then
             adb shell input tap $CATEGORY_TAP
           else
-            adb shell input tap 270 650
+            adb shell input tap 270 800
           fi
           sleep 4
           adb logcat -d > category-panel-logcat.txt

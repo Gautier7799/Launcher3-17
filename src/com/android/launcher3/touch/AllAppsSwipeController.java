@@ -54,6 +54,10 @@ public class AllAppsSwipeController extends AbstractStateChangeTouchController {
 
     // Depth to apply behind All Apps when it's presented on a sheet.
     private static final Interpolator ALL_APPS_SHEET_DEPTH = DECELERATED_EASE;
+    private static final float APP_LIBRARY_MIN_SWIPE_DP = 24f;
+
+    private boolean mAppLibraryGesture;
+    private float mAppLibraryDisplacement;
 
     public AllAppsSwipeController(Launcher l) {
         super(l, SingleAxisSwipeDetector.VERTICAL);
@@ -66,10 +70,35 @@ public class AllAppsSwipeController extends AbstractStateChangeTouchController {
                 && LauncherPrefs.get(mLauncher)
                         .get(LauncherPrefs.APP_LIBRARY_INSTEAD_OF_DRAWER)) {
             clearState();
-            mLauncher.openAppLibrary();
+            mAppLibraryGesture = true;
+            mAppLibraryDisplacement = 0f;
             return;
         }
+        mAppLibraryGesture = false;
         super.onDragStart(start, startDisplacement);
+    }
+
+    @Override
+    public boolean onDrag(float displacement) {
+        if (mAppLibraryGesture) {
+            mAppLibraryDisplacement = Math.max(mAppLibraryDisplacement, displacement);
+            return true;
+        }
+        return super.onDrag(displacement);
+    }
+
+    @Override
+    public void onDragEnd(float velocity) {
+        if (mAppLibraryGesture) {
+            mAppLibraryGesture = false;
+            float minSwipe = APP_LIBRARY_MIN_SWIPE_DP
+                    * mLauncher.getResources().getDisplayMetrics().density;
+            if (mAppLibraryDisplacement >= minSwipe) {
+                mLauncher.openAppLibrary();
+            }
+            return;
+        }
+        super.onDragEnd(velocity);
     }
 
     @Override

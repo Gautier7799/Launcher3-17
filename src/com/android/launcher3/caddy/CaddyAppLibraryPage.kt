@@ -365,7 +365,7 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
         shape = GradientDrawable.RECTANGLE
         val radius = dp(30f).toFloat()
         cornerRadii = floatArrayOf(radius, radius, radius, radius, 0f, 0f, 0f, 0f)
-        setColor(Color.argb(214, 247, 248, 244))
+        setColor(Color.argb(244, 247, 248, 244))
     }
 
     private fun buildCategoryCard(title: String, apps: List<AppInfo>): View {
@@ -405,7 +405,7 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
             maxIcons = 4,
             showTitle = true,
             titleAtBottom = false,
-            surfaceColorOverride = Color.argb(214, 255, 255, 255),
+            surfaceColorOverride = Color.argb(244, 255, 255, 255),
             foregroundColorOverride = Color.rgb(30, 32, 34),
             outlineColorOverride = Color.argb(26, 0, 0, 0),
             iconCircleColor = Color.WHITE,
@@ -807,7 +807,7 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
                     page.dp(48f)
                 }
                 val bars = View(launcher).apply {
-                    setBackgroundColor(Color.argb(214, 247, 248, 244))
+                    setBackgroundColor(Color.argb(244, 247, 248, 244))
                     isClickable = false
                     importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
                 }
