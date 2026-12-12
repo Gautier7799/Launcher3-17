@@ -21,6 +21,7 @@ import android.app.AlertDialog
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.ColorDrawable
 import android.util.AttributeSet
 import android.util.Log
 import android.util.TypedValue
@@ -39,6 +40,8 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
+import android.content.res.ColorStateList
+import android.view.WindowManager
 import com.android.launcher3.AbstractFloatingView
 import com.android.launcher3.allapps.AllAppsStore
 import com.android.launcher3.BubbleTextView
@@ -82,7 +85,16 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
 
     init {
         content.orientation = VERTICAL
-        setBackgroundColor(Color.rgb(16, 22, 26))
+        val paletteAccent = CaddyCardRenderer.resolveDynamicColor(context)
+        val librarySurface = blendColor(Color.rgb(16, 22, 26), paletteAccent, 0.16f)
+        setBackgroundColor(librarySurface)
+        content.setBackgroundColor(librarySurface)
+        root.setOnApplyWindowInsetsListener { _, insets ->
+            // Keep the header below the status bar and the final category above
+            // the gesture/navigation area on devices with edge-to-edge layouts.
+            content.setPadding(0, insets.systemWindowInsetTop, 0, insets.systemWindowInsetBottom)
+            insets
+        }
         elevation = dp(40f).toFloat()
         isClickable = true
         isFocusable = true
@@ -98,7 +110,7 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
             FrameLayout.LayoutParams.MATCH_PARENT,
         ))
 
-        panel.setBackgroundColor(Color.rgb(16, 22, 26))
+        panel.setBackgroundColor(librarySurface)
         panel.clipToOutline = true
         panel.elevation = dp(2f).toFloat()
         panel.isClickable = true
@@ -179,9 +191,9 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
             orientation = HORIZONTAL
             gravity = Gravity.CENTER
             background = roundedSurface(
-                fill = Color.argb(48, 255, 255, 255),
-                stroke = Color.argb(42, 255, 255, 255),
-                radius = 20f,
+                fill = blendColor(Color.rgb(43, 50, 55), paletteAccent, 0.22f),
+                stroke = Color.argb(90, Color.red(paletteAccent), Color.green(paletteAccent), Color.blue(paletteAccent)),
+                radius = 24f,
             )
             setPadding(dp(14f), 0, dp(14f), 0)
             minimumHeight = dp(54f)
@@ -204,7 +216,7 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
         search.addView(label, LinearLayout.LayoutParams(0, dp(54f), 1f))
         val addCategory = TextView(context).apply {
             text = "+"
-            setTextColor(Color.WHITE)
+            setTextColor(paletteAccent)
             textSize = 28f
             gravity = Gravity.CENTER
             contentDescription = "Add category"
@@ -260,7 +272,7 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
             maxIcons = 4,
             showTitle = true,
             titleAtBottom = true,
-            surfaceColorOverride = Color.rgb(54, 60, 64),
+            surfaceColorOverride = blendColor(Color.rgb(39, 47, 52), paletteAccent, 0.20f),
             foregroundColorOverride = Color.WHITE,
         )
         return host
@@ -291,13 +303,27 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
             }
         }
 
+        val paletteAccent = CaddyCardRenderer.resolveDynamicColor(context)
+        val dialogSurface = blendColor(Color.rgb(29, 37, 42), paletteAccent, 0.16f)
+        val dialogForeground = Color.WHITE
         val content = LinearLayout(context).apply {
             orientation = VERTICAL
-            setPadding(dp(20f), dp(8f), dp(20f), dp(4f))
+            setPadding(dp(20f), dp(12f), dp(20f), dp(10f))
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = dp(28f).toFloat()
+                setColor(dialogSurface)
+                setStroke(dp(1f), Color.argb(90, Color.red(paletteAccent), Color.green(paletteAccent), Color.blue(paletteAccent)))
+            }
         }
         val name = EditText(context).apply {
             setSingleLine(true)
             hint = "Category name"
+            setTextColor(dialogForeground)
+            setHintTextColor(Color.LTGRAY)
+            backgroundTintList = ColorStateList.valueOf(paletteAccent)
+            textSize = 17f
+            setPadding(dp(12f), dp(10f), dp(12f), dp(10f))
             setText(originalTitle)
         }
         content.addView(name, LinearLayout.LayoutParams(
@@ -318,6 +344,8 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
             val key = CaddyHomeCardSource.appKeyOf(app) ?: return@forEach
             val check = CheckBox(context).apply {
                 text = app.title
+                setTextColor(dialogForeground)
+                buttonTintList = ColorStateList.valueOf(paletteAccent)
                 tag = key
                 isChecked = key in selectedKeys
                 setOnCheckedChangeListener { _, checked ->
@@ -339,6 +367,22 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
                 if (existingCategory) setNeutralButton("Delete category", null)
             }
             .create()
+        dialog.setOnShowListener {
+            dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+            dialog.window?.setLayout(
+                (resources.displayMetrics.widthPixels * 0.90f).toInt(),
+                WindowManager.LayoutParams.WRAP_CONTENT,
+            )
+            dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+            list.setBackgroundColor(Color.TRANSPARENT)
+            for (buttonId in intArrayOf(AlertDialog.BUTTON_POSITIVE, AlertDialog.BUTTON_NEGATIVE, AlertDialog.BUTTON_NEUTRAL)) {
+                dialog.getButton(buttonId)?.apply {
+                    setTextColor(paletteAccent)
+                    isAllCaps = false
+                    textSize = 14f
+                }
+            }
+        }
         dialog.show()
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
             val title = name.text.toString().trim()
@@ -378,6 +422,12 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
             }
         }
     }
+
+    private fun blendColor(base: Int, accent: Int, amount: Float): Int = Color.rgb(
+        (Color.red(base) * (1f - amount) + Color.red(accent) * amount).toInt(),
+        (Color.green(base) * (1f - amount) + Color.green(accent) * amount).toInt(),
+        (Color.blue(base) * (1f - amount) + Color.blue(accent) * amount).toInt(),
+    )
 
     private fun roundedSurface(fill: Int, stroke: Int, radius: Float): GradientDrawable =
         GradientDrawable().apply {
