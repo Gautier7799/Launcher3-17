@@ -84,16 +84,18 @@ class CaddyCategoryPanel @JvmOverloads constructor(
         scrim.setOnClickListener { close(true) }
 
         panel.orientation = VERTICAL
-        panel.setPadding(dp(20f), dp(18f), dp(20f), dp(16f))
+        panel.setPadding(dp(20f), dp(10f), dp(20f), dp(16f))
         panel.background = GradientDrawable().apply {
             shape = GradientDrawable.RECTANGLE
-            cornerRadius = dp(30f).toFloat()
-            setColor(CaddyMaterialYou.surfaceContainer(context))
+            cornerRadius = dp(28f).toFloat()
+            setColor(CaddyMaterialYou.surface(context))
             setStroke(dp(1f), CaddyMaterialYou.outlineVariant(context))
         }
         panel.clipToOutline = true
-        panel.elevation = dp(12f).toFloat()
+        panel.elevation = dp(16f).toFloat()
         panel.isClickable = true
+        panel.isFocusable = true
+        panel.isFocusableInTouchMode = true
 
         val content = FrameLayout(context)
         content.addView(
@@ -116,8 +118,10 @@ class CaddyCategoryPanel @JvmOverloads constructor(
                     resources.displayMetrics.heightPixels,
                     resources.displayMetrics.density,
                 ),
-                Gravity.CENTER,
-            ),
+                Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL,
+            ).apply {
+                bottomMargin = dp(12f)
+            },
         )
         addView(content, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
     }
@@ -138,12 +142,29 @@ class CaddyCategoryPanel @JvmOverloads constructor(
             )
         }
 
+        val handleRow = FrameLayout(context)
+        val handle = View(context).apply {
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = dp(2f).toFloat()
+                setColor(Color.argb(120, Color.red(CaddyMaterialYou.onSurface(context)),
+                    Color.green(CaddyMaterialYou.onSurface(context)),
+                    Color.blue(CaddyMaterialYou.onSurface(context))))
+            }
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        }
+        handleRow.addView(handle, FrameLayout.LayoutParams(dp(36f), dp(4f), Gravity.CENTER))
+        panel.addView(handleRow, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            dp(20f),
+        ))
+
         val heading = TextView(context)
         heading.text = title
         heading.setTextColor(CaddyMaterialYou.onSurface(context))
-        heading.setTextSize(20f)
-        heading.typeface = Typeface.DEFAULT_BOLD
-        heading.setPadding(0, 0, 0, dp(14f))
+        heading.setTextSize(22f)
+        heading.typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+        heading.setPadding(0, 0, 0, dp(10f))
         panel.addView(
             heading,
             LinearLayout.LayoutParams(
@@ -364,10 +385,16 @@ class CaddyCategoryPanel @JvmOverloads constructor(
             removeSelf()
             return
         }
+        panel.animate()
+            .translationY(panel.height.toFloat())
+            .alpha(0f)
+            .setDuration(CLOSE_DURATION_MS)
+            .setInterpolator(DecelerateInterpolator())
+            .withEndAction(::removeSelf)
+            .start()
         animate()
             .alpha(0f)
             .setDuration(CLOSE_DURATION_MS)
-            .withEndAction(::removeSelf)
             .start()
     }
 
@@ -418,8 +445,7 @@ class CaddyCategoryPanel @JvmOverloads constructor(
             view.markOpen()
             Log.i(TAG, "CaddyCategoryPanel shown title=$title apps=${apps.size}")
             view.alpha = 0f
-            view.panel.scaleX = 0.965f
-            view.panel.scaleY = 0.965f
+            view.panel.translationY = view.dp(48f)
             // The DragLayer casts child params to InsettableFrameLayout.LayoutParams during
             // inset dispatch, so a plain LayoutParams here crashes the launcher.
             dragLayer.addView(
@@ -433,10 +459,11 @@ class CaddyCategoryPanel @JvmOverloads constructor(
                 .alpha(1f)
                 .setDuration(OPEN_DURATION_MS)
                 .setInterpolator(DecelerateInterpolator())
-                .withEndAction {
-                    view.panel.scaleX = 1f
-                    view.panel.scaleY = 1f
-                }
+                .start()
+            view.panel.animate()
+                .translationY(0f)
+                .setDuration(OPEN_DURATION_MS)
+                .setInterpolator(DecelerateInterpolator())
                 .start()
         }
     }

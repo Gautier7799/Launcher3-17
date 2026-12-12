@@ -29,7 +29,7 @@ import java.util.Locale
  */
 class Flowerpot(private val context: Context, val name: String, private val loader: Flowerpot.() -> Unit) {
 
-    val displayName: String by lazy { beautifyName(name) }
+    val displayName: String by lazy { DISPLAY_NAMES[name] ?: beautifyName(name) }
     private var loaded = false
     val rules: MutableSet<Rules> = mutableSetOf()
     val size get() = rules.size
@@ -86,6 +86,42 @@ class Flowerpot(private val context: Context, val name: String, private val load
          * Path relative to assets/ to the directory containing the shipped flowerpot files
          */
         const val ASSETS_PATH = "flowerpot"
+
+        private val DISPLAY_NAMES = mapOf(
+            "ART_AND_DESIGN" to "Art & Design",
+            "AUTO_AND_VEHICLES" to "Auto & Vehicles",
+            "BEAUTY" to "Beauty",
+            "BOOKS_AND_REFERENCE" to "Books & Reference",
+            "BUSINESS" to "Business",
+            "COMICS" to "Comics",
+            "COMMUNICATION" to "Communication",
+            "DATING" to "Dating",
+            "EDUCATION" to "Education",
+            "ENTERTAINMENT" to "Entertainment",
+            "EVENTS" to "Events",
+            "FINANCE" to "Finance",
+            "FOOD_AND_DRINK" to "Food & Drink",
+            "GAMES" to "Games",
+            "HEALTH_AND_FITNESS" to "Health & Fitness",
+            "HOUSE_AND_HOME" to "House & Home",
+            "LIBRARIES_AND_DEMO" to "Libraries & Demo",
+            "LIFESTYLE" to "Lifestyle",
+            "MAPS_AND_NAVIGATION" to "Maps & Navigation",
+            "MEDICAL" to "Medical",
+            "MUSIC_AND_AUDIO" to "Music & Audio",
+            "NEWS" to "News",
+            "PARENTING" to "Parenting",
+            "PERSONALIZATION" to "Personalization",
+            "PHOTOGRAPHY" to "Photography",
+            "PRODUCTIVITY" to "Productivity",
+            "SHOPPING" to "Shopping",
+            "SOCIAL" to "Social",
+            "SPORTS" to "Sports",
+            "TOOLS" to "Tools",
+            "TRAVEL_AND_LOCAL" to "Travel & Local",
+            "VIDEO" to "Video",
+            "WEATHER" to "Weather",
+        )
 
         private fun beautifyName(name: String): String {
             return name.replace('_', ' ').lowercase(Locale.getDefault())

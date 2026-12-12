@@ -78,14 +78,17 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
     private var grid: GridLayout? = null
     private var appScroll: ScrollView? = null
     private var systemBarScrim: View? = null
+    private var sectionTitle: TextView? = null
     private val searchField = EditText(context).apply {
         setSingleLine(true)
+        isCursorVisible = false
         hint = context.getString(R.string.caddy_app_library_search_hint)
         setTextColor(libraryText)
         setHintTextColor(Color.argb(110, Color.red(libraryText), Color.green(libraryText), Color.blue(libraryText)))
         background = null
         setPadding(0, 0, 0, 0)
         imeOptions = EditorInfo.IME_ACTION_SEARCH
+        setOnFocusChangeListener { _, hasFocus -> isCursorVisible = hasFocus }
         addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
@@ -131,6 +134,8 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
         panel.clipToOutline = true
         panel.elevation = dp(2f).toFloat()
         panel.isClickable = true
+        panel.isFocusable = true
+        panel.isFocusableInTouchMode = true
         panelWidth = resources.displayMetrics.widthPixels
         root.addView(panel, FrameLayout.LayoutParams(
             panelWidth,
@@ -151,9 +156,7 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
         }
         content.removeAllViews()
         content.addView(buildSearchHeader())
-        val allApps = launcher.appsView?.appsStore?.apps?.toList().orEmpty()
-        buildFeaturedApps(launcher, allApps)?.let { content.addView(it) }
-        content.addView(buildSectionTitle())
+        sectionTitle = buildSectionTitle().also { content.addView(it) }
 
         val scroll = ScrollView(context)
         scroll.isFillViewport = true
@@ -192,6 +195,8 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
             apps.filter { it.title.toString().contains(searchQuery, ignoreCase = true) }
         }
         val categories = CaddyHomeCardSource.build(context, filtered)
+        sectionTitle?.text = context.getString(R.string.caddy_app_library_categories) +
+            "  ·  " + categories.size
         Log.i(TAG, "CaddyAppLibrary categories=${categories.size} apps=${filtered.size}")
 
         if (categories.isEmpty()) {
@@ -257,6 +262,18 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
             dp(24f),
         ))
 
+        val title = TextView(context).apply {
+            text = context.getString(R.string.caddy_app_library_title)
+            setTextColor(libraryText)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 24f)
+            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+            setPadding(0, dp(2f), 0, 0)
+        }
+        header.addView(title, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+        ))
+
         val search = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -298,75 +315,18 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
         return header
     }
 
-    private fun buildFeaturedApps(launcher: Launcher, apps: List<AppInfo>): View? {
-        val featured = apps
-            .filter { it.intent != null && it.componentName != null }
-            .take(FEATURED_APP_COUNT)
-        if (featured.isEmpty()) return null
-        val row = LinearLayout(context).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.TOP
-            setPadding(dp(12f), dp(10f), dp(12f), 0)
-        }
-        featured.forEach { app ->
-            val item = LinearLayout(context).apply {
-                orientation = LinearLayout.VERTICAL
-                gravity = Gravity.CENTER_HORIZONTAL
-                isClickable = true
-                isFocusable = true
-                contentDescription = app.title
-            }
-            val iconHolder = FrameLayout(context).apply {
-                background = circleSurface(libraryCard)
-            }
-            val icon = ImageView(context).apply {
-                setImageDrawable(safeIcon(app))
-                scaleType = ImageView.ScaleType.CENTER_INSIDE
-                contentDescription = null
-            }
-            iconHolder.addView(icon, FrameLayout.LayoutParams(
-                dp(40f),
-                dp(40f),
-                Gravity.CENTER,
-            ))
-            item.addView(iconHolder, LinearLayout.LayoutParams(dp(56f), dp(56f)))
-            val label = TextView(context).apply {
-                text = app.title
-                setTextColor(libraryText)
-                setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
-                gravity = Gravity.CENTER
-                maxLines = 1
-                ellipsize = android.text.TextUtils.TruncateAt.END
-                setPadding(0, dp(6f), 0, 0)
-            }
-            item.addView(label, LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-            ))
-            item.setOnClickListener {
-                app.intent?.let { intent -> launcher.startActivitySafely(item, intent, app) }
-            }
-            row.addView(item, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        }
-        return row
-    }
-
-    private fun buildSectionTitle(): View = TextView(context).apply {
-        text = context.getString(R.string.caddy_app_library_all_apps)
-        setTextColor(Color.argb(150, Color.red(libraryText), Color.green(libraryText), Color.blue(libraryText)))
-        setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
-        gravity = Gravity.CENTER
-        setPadding(0, dp(16f), 0, dp(8f))
+    private fun buildSectionTitle(): TextView = TextView(context).apply {
+        text = context.getString(R.string.caddy_app_library_categories)
+        setTextColor(Color.argb(190, Color.red(libraryText), Color.green(libraryText), Color.blue(libraryText)))
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
+        typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+        gravity = Gravity.START
+        setPadding(dp(22f), dp(18f), dp(22f), dp(8f))
     }
 
     private fun safeIcon(app: AppInfo): android.graphics.drawable.Drawable? =
         runCatching { app.newIcon(context) }
             .getOrElse { context.getDrawable(android.R.drawable.sym_def_app_icon) }
-
-    private fun circleSurface(color: Int): GradientDrawable = GradientDrawable().apply {
-        shape = GradientDrawable.OVAL
-        setColor(color)
-    }
 
     private fun sheetBackground(): GradientDrawable = GradientDrawable().apply {
         shape = GradientDrawable.RECTANGLE
@@ -379,11 +339,12 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
         // Keep each preview in a measured card host. The Lawnchair renderer owns the
         // icon grid and scales the real BubbleTextView drawable to its measured cell.
         val host = FrameLayout(context).apply {
-            minimumHeight = dp(214f)
             clipChildren = false
             clipToPadding = false
             contentDescription = title
         }
+        val previewColumns = if (apps.size == 1) 1 else 2
+        val previewRows = (minOf(apps.size, 4) + previewColumns - 1) / previewColumns
         CaddyCardRenderer.renderCategoryCard(
             host = host,
             title = title,
@@ -408,17 +369,17 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
                 }
                 icon.setOnLongClickListener(CaddyCardIconLongClick.LISTENER)
             },
-            columns = 2,
+            columns = previewColumns,
             maxIcons = 4,
             showTitle = true,
             titleAtBottom = false,
             surfaceColorOverride = libraryCard,
             foregroundColorOverride = libraryText,
             outlineColorOverride = libraryOutline,
-            iconCircleColor = if (CaddyMaterialYou.isNight(context)) null else Color.WHITE,
-            titleTextSizeSp = 18f,
-            cornerRadiusDp = 26f,
-            gridHeightDp = 140f,
+            iconCircleColor = null,
+            titleTextSizeSp = 17f,
+            cornerRadiusDp = 24f,
+            gridHeightDp = previewRows * 70f + 4f,
             iconSizeDp = 60f,
             cellSizeDp = 70f,
         )
@@ -474,7 +435,7 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
             )
             setTextColor(CaddyMaterialYou.onSurface(context))
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 26f)
-            setTypeface(typeface, Typeface.BOLD)
+            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
         }
         root.addView(title, LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
@@ -617,8 +578,11 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
             list.removeAllViews()
             val query = search.text?.toString()?.trim().orEmpty()
             val filtered = allApps
-                .sortedBy { it.title.toString().lowercase() }
                 .filter { query.isEmpty() || it.title.toString().contains(query, true) }
+                .sortedWith(
+                    compareByDescending<AppInfo> { CaddyHomeCardSource.appKeyOf(it) in selectedKeys }
+                        .thenBy { it.title.toString().lowercase() },
+                )
             filtered.forEach { app ->
                 val key = CaddyHomeCardSource.appKeyOf(app) ?: return@forEach
                 val row = LinearLayout(context).apply {
@@ -638,7 +602,7 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
                     text = app.title
                     setTextColor(CaddyMaterialYou.onSurface(context))
                     setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
-                    setTypeface(typeface, Typeface.BOLD)
+                    typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
                     setPadding(dp(14f), 0, dp(8f), 0)
                 }
                 row.addView(label, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
@@ -786,10 +750,10 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
     override fun isOfType(type: Int): Boolean = type and AbstractFloatingView.TYPE_APP_LIBRARY != 0
 
     private val librarySurface: Int
-        get() = CaddyMaterialYou.surfaceContainer(context)
+        get() = CaddyMaterialYou.surface(context)
 
     private val libraryCard: Int
-        get() = if (CaddyMaterialYou.isNight(context)) Color.rgb(66, 71, 75) else Color.WHITE
+        get() = CaddyMaterialYou.cardSurface(context)
 
     private val libraryText: Int
         get() = CaddyMaterialYou.onSurface(context)
@@ -801,7 +765,6 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
 
     companion object {
         private const val TAG = "CaddyAppLibrary"
-        private const val FEATURED_APP_COUNT = 4
         private const val CLOSE_DURATION_MS = 150L
         private const val OPEN_DURATION_MS = 180L
 
@@ -822,6 +785,7 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
                 AbstractFloatingView.TYPE_APP_LIBRARY,
             )
             val page = CaddyAppLibraryPage(launcher)
+            page.bind(launcher)
             page.previousHotseatVisibility = launcher.getHotseat().visibility
             launcher.getHotseat().visibility = View.INVISIBLE
             page.panel.translationY = page.dp(96f).toFloat()
@@ -875,11 +839,7 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
                 .alpha(1f)
                 .setDuration(OPEN_DURATION_MS)
                 .start()
-            // Binding inflates every visible category card and loads icons. Do it after the
-            // sheet is on screen so the swipe gesture is not blocked by that work.
-            page.post {
-                if (page.isAttachedToWindow && page.isOpen) page.bind(launcher)
-            }
+            page.panel.requestFocus()
             Log.i(TAG, "CaddyAppLibrary shown width=${page.panelWidth} "
                     + "attached=${page.isAttachedToWindow}")
         }

@@ -475,9 +475,32 @@ jobs:
             echo "UI dump was unavailable; screenshot and Caddy log were captured"
           fi
 
+          # Locate the plus action from the UI dump; the header height changes with
+          # typography and must not break the smoke test.
+          PLUS_TAP="$(python3 - app-library-ui.xml <<'PY'
+          import re, sys
+          try:
+              xml = open(sys.argv[1], encoding="utf-8").read()
+          except OSError:
+              raise SystemExit(0)
+          for node in re.findall(r'<node[^>]*>', xml):
+              desc = re.search(r'content-desc="([^"]*)"', node)
+              bounds = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', node)
+              if not desc or not bounds or desc.group(1).strip() != "Add category":
+                  continue
+              x1, y1, x2, y2 = map(int, bounds.groups())
+              print((x1 + x2) // 2, (y1 + y2) // 2)
+              break
+          PY
+          )"
+
           # The plus action must open the custom category editor, not crash.
           adb logcat -c
-          adb shell input tap 940 300
+          if [ -n "$PLUS_TAP" ]; then
+            adb shell input tap $PLUS_TAP
+          else
+            adb shell input tap 940 340
+          fi
           sleep 4
           adb shell dumpsys activity activities > category-editor-activities.txt || true
           adb logcat -d > category-editor-logcat.txt
@@ -544,7 +567,11 @@ jobs:
           adb shell input keyevent KEYCODE_BACK || true
           sleep 2
           adb logcat -c
-          adb shell input tap 940 300
+          if [ -n "$PLUS_TAP" ]; then
+            adb shell input tap $PLUS_TAP
+          else
+            adb shell input tap 940 340
+          fi
           sleep 4
           adb shell input tap 540 734
           adb shell input text "Test" || true
@@ -565,6 +592,30 @@ jobs:
             exit 1
           fi
           capture_screenshot category-save.png
+
+          # Dark theme is a first-class surface: verify the sheet opens, draws no
+          # crash, and keep a screenshot for visual review.
+          adb shell cmd uimode night yes
+          sleep 4
+          adb shell am force-stop com.android.launcher3 || true
+          adb shell am start -W -n com.android.launcher3/.Launcher || true
+          sleep 10
+          adb logcat -c
+          adb shell input swipe 540 1700 540 700 300
+          sleep 5
+          adb logcat -d > app-library-dark-logcat.txt
+          if grep -q "FATAL EXCEPTION" app-library-dark-logcat.txt; then
+            echo "The dark App Library crashed"
+            grep -n "FATAL EXCEPTION" -A 80 app-library-dark-logcat.txt
+            exit 1
+          fi
+          if ! grep -q "CaddyAppLibrary categories=" app-library-dark-logcat.txt; then
+            echo "The dark App Library did not open"
+            grep -nE "CaddyAppLibrary|FATAL EXCEPTION" app-library-dark-logcat.txt || true
+            exit 1
+          fi
+          capture_screenshot app-library-dark.png
+          adb shell cmd uimode night no || true
 
       - name: Upload emulator logs
         if: always()
@@ -592,6 +643,8 @@ jobs:
             category-panel.png
             category-save-logcat.txt
             category-save.png
+            app-library-dark-logcat.txt
+            app-library-dark.png
             category-editor-activities.txt
             category-editor-logcat.txt
             category-editor-ui.xml

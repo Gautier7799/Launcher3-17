@@ -17,11 +17,13 @@
 package com.android.launcher3.caddy
 
 import android.content.Context
+import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.content.res.Resources
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.RippleDrawable
 import android.text.TextUtils
 import android.util.TypedValue
 import android.view.Gravity
@@ -130,12 +132,28 @@ object CaddyCardRenderer {
         // The workspace card paints its own surface so it survives content rebuilds; drawing a
         // second surface here would stack two rounded rectangles and double the outline.
         if (drawSurface) card.background = background
+        if (drawSurface && cardClick != null) {
+            val mask = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = background.cornerRadius
+            }
+            card.foreground = RippleDrawable(
+                ColorStateList.valueOf(Color.argb(36, Color.red(accent), Color.green(accent), Color.blue(accent))),
+                null,
+                mask,
+            )
+        }
         // Never clip the card's content to its rounded outline. An outline clip is a rounded
         // mask at the card's corner radius, so an icon near an edge loses its outer pixels and
         // reads as a squeezed, non-circular icon. The card keeps its rounded background; only
         // the content clip is dropped.
         card.clipToOutline = false
-        card.elevation = dp(context, if (fitGridToHost) 3f else 1f).toFloat()
+        // Dark surfaces use tonal elevation, not a dark drop shadow.
+        card.elevation = if (CaddyMaterialYou.isNight(context)) {
+            0f
+        } else {
+            dp(context, if (fitGridToHost) 3f else 1f).toFloat()
+        }
         host.addView(
             card,
             FrameLayout.LayoutParams(
@@ -149,7 +167,7 @@ object CaddyCardRenderer {
             titleView.text = if (isAddCategory) "+  Add category" else title
             titleView.setTextColor(foreground)
             titleView.textSize = if (fitGridToHost) 17f else titleTextSizeSp
-            titleView.typeface = Typeface.DEFAULT_BOLD
+            titleView.typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
             titleView.maxLines = 1
             titleView.ellipsize = TextUtils.TruncateAt.END
             titleView
