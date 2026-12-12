@@ -475,6 +475,33 @@ jobs:
             echo "UI dump was unavailable; screenshot and Caddy log were captured"
           fi
 
+          # The plus action must open the custom category editor, not crash.
+          adb logcat -c
+          adb shell input tap 940 260
+          sleep 4
+          adb shell dumpsys activity activities > category-editor-activities.txt || true
+          adb logcat -d > category-editor-logcat.txt
+          if grep -q "FATAL EXCEPTION" category-editor-logcat.txt; then
+            echo "The category editor crashed"
+            grep -n "FATAL EXCEPTION" -A 80 category-editor-logcat.txt
+            exit 1
+          fi
+          for attempt in 1 2 3; do
+            adb shell uiautomator dump /sdcard/category-editor-ui.xml && break
+            sleep 3
+          done
+          adb pull /sdcard/category-editor-ui.xml category-editor-ui.xml || true
+          if [ -s category-editor-ui.xml ]; then
+            if ! grep -qE "Create a category|Create category" category-editor-ui.xml; then
+              echo "The category editor did not show its title"
+              cat category-editor-ui.xml
+              exit 1
+            fi
+          fi
+          capture_screenshot category-editor.png
+          adb shell input keyevent KEYCODE_BACK || true
+          sleep 2
+
           # A category card must open its app grid. The panel is a DragLayer overlay;
           # verify both the click and the panel creation, not just that the card exists.
           CATEGORY_TAP="$(python3 - app-library-ui.xml <<'PY'
@@ -537,6 +564,10 @@ jobs:
             app-library-logcat.txt
             category-panel-logcat.txt
             category-panel.png
+            category-editor-activities.txt
+            category-editor-logcat.txt
+            category-editor-ui.xml
+            category-editor.png
             dock-prefs.xml
             dock-activities.txt
             dock-logcat.txt
