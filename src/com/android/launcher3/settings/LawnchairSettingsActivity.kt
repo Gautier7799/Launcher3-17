@@ -16,6 +16,7 @@
 
 package com.android.launcher3.settings
 
+import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -46,6 +47,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -56,7 +58,7 @@ import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.Backup
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ChevronRight
-import androidx.compose.material.icons.rounded.ColorLens
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.FileDownload
 import androidx.compose.material.icons.rounded.FileUpload
 import androidx.compose.material.icons.rounded.Folder
@@ -68,6 +70,7 @@ import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.Smartphone
 import androidx.compose.material.icons.rounded.TouchApp
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Wallpaper
@@ -150,6 +153,7 @@ private enum class SettingsPage {
     HomeScreen,
     Appearance,
     AppDrawer,
+    Notifications,
     Folders,
     Gestures,
     Backup,
@@ -195,6 +199,12 @@ private fun LauncherSettingsScreen() {
         ) {
             AppDrawerSettings()
         }
+        SettingsPage.Notifications -> SettingsPageScaffold(
+            title = stringResource(R.string.lawnchair_settings_notifications_title),
+            onBack = { page = SettingsPage.Root },
+        ) {
+            NotificationsSettings()
+        }
         SettingsPage.Folders -> SettingsPageScaffold(
             title = stringResource(R.string.lawnchair_settings_folders_title),
             onBack = { page = SettingsPage.Root },
@@ -237,13 +247,8 @@ private fun LauncherSettingsScreen() {
 @Composable
 private fun SettingsHome(onOpen: (SettingsPage) -> Unit) {
     var query by rememberSaveable { mutableStateOf("") }
+    val context = LocalContext.current
     val categories = listOf(
-        SettingsCategory(
-            page = SettingsPage.General,
-            icon = Icons.Rounded.Tune,
-            title = stringResource(R.string.lawnchair_settings_general_title),
-            summary = stringResource(R.string.lawnchair_settings_general_summary),
-        ),
         SettingsCategory(
             page = SettingsPage.HomeScreen,
             icon = Icons.Rounded.Home,
@@ -251,16 +256,34 @@ private fun SettingsHome(onOpen: (SettingsPage) -> Unit) {
             summary = stringResource(R.string.lawnchair_settings_home_screen_summary),
         ),
         SettingsCategory(
-            page = SettingsPage.Appearance,
-            icon = Icons.Rounded.ColorLens,
-            title = stringResource(R.string.lawnchair_settings_appearance_title),
-            summary = stringResource(R.string.lawnchair_settings_appearance_summary),
+            page = SettingsPage.Dock,
+            icon = Icons.Rounded.Smartphone,
+            title = stringResource(R.string.lawnchair_settings_dock_title),
+            summary = stringResource(R.string.lawnchair_settings_dock_summary),
         ),
         SettingsCategory(
             page = SettingsPage.AppDrawer,
             icon = Icons.Rounded.Apps,
             title = stringResource(R.string.lawnchair_settings_app_drawer_title),
             summary = stringResource(R.string.lawnchair_settings_app_drawer_summary),
+        ),
+        SettingsCategory(
+            page = SettingsPage.Notifications,
+            icon = Icons.Rounded.Notifications,
+            title = stringResource(R.string.lawnchair_settings_notifications_title),
+            summary = stringResource(R.string.lawnchair_settings_notifications_summary),
+        ),
+        SettingsCategory(
+            page = SettingsPage.Appearance,
+            icon = Icons.Rounded.Palette,
+            title = stringResource(R.string.lawnchair_settings_appearance_title),
+            summary = stringResource(R.string.lawnchair_settings_appearance_summary),
+        ),
+        SettingsCategory(
+            page = SettingsPage.General,
+            icon = Icons.Rounded.Settings,
+            title = stringResource(R.string.lawnchair_settings_general_title),
+            summary = stringResource(R.string.lawnchair_settings_general_summary),
         ),
         SettingsCategory(
             page = SettingsPage.Folders,
@@ -287,12 +310,6 @@ private fun SettingsHome(onOpen: (SettingsPage) -> Unit) {
             summary = stringResource(R.string.smart_actions_summary),
         ),
         SettingsCategory(
-            page = SettingsPage.Dock,
-            icon = Icons.Rounded.Wallpaper,
-            title = stringResource(R.string.lawnchair_settings_dock_title),
-            summary = stringResource(R.string.lawnchair_settings_dock_summary),
-        ),
-        SettingsCategory(
             page = SettingsPage.About,
             icon = Icons.Rounded.Info,
             title = stringResource(R.string.lawnchair_settings_about_title),
@@ -309,22 +326,34 @@ private fun SettingsHome(onOpen: (SettingsPage) -> Unit) {
             .statusBarsPadding()
             .navigationBarsPadding(),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 20.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    imageVector = Icons.Rounded.Settings,
-                    contentDescription = null,
-                    modifier = Modifier.size(30.dp),
-                    tint = MaterialTheme.colorScheme.primary,
-                )
-                Spacer(Modifier.width(12.dp))
-                Text(
-                    text = stringResource(R.string.lawnchair_settings_title),
-                    style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.SemiBold,
-                )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(R.string.lawnchair_settings_title),
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                    Text(
+                        text = stringResource(
+                            R.string.lawnchair_settings_version_footer,
+                            BuildConfig.VERSION_NAME,
+                        ),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                IconButton(onClick = { (context as? Activity)?.finish() }) {
+                    Icon(
+                        imageVector = Icons.Rounded.Close,
+                        contentDescription = stringResource(R.string.lawnchair_settings_close),
+                    )
+                }
             }
         }
         item {
@@ -335,32 +364,58 @@ private fun SettingsHome(onOpen: (SettingsPage) -> Unit) {
                 placeholder = { Text(stringResource(R.string.lawnchair_settings_search_hint)) },
                 leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
                 singleLine = true,
-                shape = RoundedCornerShape(18.dp),
+                shape = RoundedCornerShape(28.dp),
             )
         }
-        item {
-            SettingsGroup {
-                categories.forEachIndexed { index, category ->
-                    SettingsRow(
-                        icon = category.icon,
-                        title = category.title,
-                        summary = category.summary,
-                        onClick = { onOpen(category.page) },
+        items(categories) { category ->
+            SettingsCategoryCard(category = category, onClick = { onOpen(category.page) })
+        }
+    }
+}
+
+@Composable
+private fun SettingsCategoryCard(category: SettingsCategory, onClick: () -> Unit) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick),
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+        ),
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 18.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Surface(
+                modifier = Modifier.size(56.dp),
+                shape = CircleShape,
+                color = MaterialTheme.colorScheme.surfaceContainerHighest,
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        imageVector = category.icon,
+                        contentDescription = null,
+                        modifier = Modifier.size(28.dp),
+                        tint = MaterialTheme.colorScheme.onSurface,
                     )
-                    if (index != categories.lastIndex) SettingsDivider()
                 }
             }
-        }
-        item {
-            Text(
-                text = stringResource(
-                    R.string.lawnchair_settings_version_footer,
-                    BuildConfig.VERSION_NAME,
-                ),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 4.dp),
-            )
+            Spacer(Modifier.width(16.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = category.title,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = category.summary,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
     }
 }
@@ -410,32 +465,54 @@ private fun SettingsPageScaffold(
 @Composable
 private fun GeneralSettings() {
     val context = LocalContext.current
-    val themePreference = remember { LauncherComponentProvider.get(context).getThemePreference() }
-    var themedIcons by remember {
-        mutableStateOf(ThemePreference.MONO_THEME_VALUE == themePreference.value)
-    }
-
     SettingsGroup {
-        SwitchRow(
-            icon = Icons.Rounded.Palette,
-            title = stringResource(R.string.themed_icons_title),
-            summary = stringResource(R.string.themed_icons_summary),
-            checked = themedIcons,
-            onCheckedChange = {
-                themedIcons = it
-                themePreference.setValue(if (it) ThemePreference.MONO_THEME_VALUE else null)
+        SettingsRow(
+            icon = Icons.Rounded.Settings,
+            title = stringResource(R.string.lawnchair_settings_default_launcher_title),
+            summary = stringResource(R.string.lawnchair_settings_default_launcher_summary),
+            onClick = { context.startActivity(Intent(Settings.ACTION_HOME_SETTINGS)) },
+        )
+        SettingsDivider()
+        SettingsRow(
+            icon = Icons.Rounded.Info,
+            title = stringResource(R.string.lawnchair_settings_app_info_title),
+            summary = stringResource(R.string.lawnchair_settings_app_info_summary),
+            onClick = {
+                context.startActivity(
+                    Intent(
+                        Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        Uri.parse("package:${context.packageName}"),
+                    ),
+                )
             },
         )
         SettingsDivider()
         SettingsRow(
-            icon = Icons.Rounded.Notifications,
-            title = stringResource(R.string.notification_dots_title),
-            summary = stringResource(R.string.lawnchair_settings_notification_dots_summary),
-            onClick = {
-                context.startActivity(Intent(Settings.ACTION_NOTIFICATION_SETTINGS))
-            },
+            icon = Icons.Rounded.Settings,
+            title = stringResource(R.string.lawnchair_settings_system_settings_title),
+            summary = stringResource(R.string.lawnchair_settings_system_settings_summary),
+            onClick = { context.startActivity(Intent(Settings.ACTION_SETTINGS)) },
         )
     }
+}
+
+@Composable
+private fun NotificationsSettings() {
+    val context = LocalContext.current
+    SettingsGroup {
+        SettingsRow(
+            icon = Icons.Rounded.Notifications,
+            title = stringResource(R.string.lawnchair_settings_notifications_access_title),
+            summary = stringResource(R.string.lawnchair_settings_notifications_access_summary),
+            onClick = { context.startActivity(Intent(Settings.ACTION_NOTIFICATION_SETTINGS)) },
+        )
+    }
+    Text(
+        text = stringResource(R.string.lawnchair_settings_notifications_note),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(horizontal = 4.dp),
+    )
 }
 
 @Composable
@@ -548,9 +625,25 @@ private fun HomeScreenSettings() {
 private fun AppearanceSettings() {
     val context = LocalContext.current
     val prefs = remember { LauncherPrefs.get(context) }
+    val themePreference = remember { LauncherComponentProvider.get(context).getThemePreference() }
+    var themedIcons by remember {
+        mutableStateOf(ThemePreference.MONO_THEME_VALUE == themePreference.value)
+    }
     var selectedShape by remember { mutableStateOf(prefs.get(ThemeManager.PREF_ICON_SHAPE)) }
     val shapes = remember { ShapesProvider.iconShapes.toList() }
 
+    SettingsGroup {
+        SwitchRow(
+            icon = Icons.Rounded.Palette,
+            title = stringResource(R.string.themed_icons_title),
+            summary = stringResource(R.string.themed_icons_summary),
+            checked = themedIcons,
+            onCheckedChange = {
+                themedIcons = it
+                themePreference.setValue(if (it) ThemePreference.MONO_THEME_VALUE else null)
+            },
+        )
+    }
     SettingsSectionTitle(stringResource(R.string.settings_icon_shape_title))
     SettingsGroup {
         shapes.forEachIndexed { index, shape ->
