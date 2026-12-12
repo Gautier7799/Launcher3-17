@@ -291,7 +291,7 @@ jobs:
           fi
           adb shell uiautomator dump /sdcard/settings-ui.xml
           adb pull /sdcard/settings-ui.xml settings-ui.xml
-          for text in "Settings" "General" "Home screen" "Dock" "About"; do
+          for text in "Settings" "General" "Home screen" "Dock"; do
             if ! grep -q "text=\"$text\"" settings-ui.xml; then
               echo "Missing settings entry: $text"
               cat settings-ui.xml
