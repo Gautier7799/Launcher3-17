@@ -333,6 +333,28 @@ constructor(@ApplicationContext private val encryptedContext: Context) {
         val IOS_DOCK_ICON_SPACING = backedUpItem("pref_ios_dock_icon_spacing", 0)
 
         @JvmField
+        val ALL_APPS_BACKGROUND_ALPHA = backedUpItem("pref_all_apps_background_alpha", 100)
+
+        @JvmField
+        val ALL_APPS_BACKGROUND_COLOR = backedUpItem("pref_all_apps_background_color", 0)
+
+        @JvmField
+        val ALL_APPS_LABELS_VISIBLE = backedUpItem("pref_all_apps_labels_visible", true)
+
+        @JvmField
+        val FOLDER_BACKGROUND_ALPHA = backedUpItem("pref_folder_background_alpha", 100)
+
+        @JvmField
+        val FOLDER_BACKGROUND_COLOR = backedUpItem("pref_folder_background_color", 0)
+
+        @JvmField
+        val DOUBLE_TAP_ACTION = backedUpItem("pref_double_tap_action", "none")
+
+        @JvmField
+        val APP_LIBRARY_INSTEAD_OF_DRAWER =
+            backedUpItem("pref_app_library_instead_of_drawer", true)
+
+        @JvmField
         val EXPANDED_POPUP_MENU_SECTION =
             backedUpItem("pref_expanded_popup_menu", ExpandedSection.SYSTEM)
 

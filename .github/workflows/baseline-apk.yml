@@ -8,6 +8,7 @@ on:
       - work/ios-dock-transfer-20261209
       - feature/caddy-drawer-transfer
       - feature/smart-actions-automation-20261211
+      - feature/settings-migration
   workflow_dispatch:
 
 permissions:
@@ -69,6 +70,11 @@ jobs:
         run: |
           chmod +x ./gradlew
           ./gradlew --no-daemon --console=plain --stacktrace assembleAospWithoutQuickstepDebug
+
+      - name: Run launcher unit tests
+        working-directory: android/packages/apps/Launcher3
+        run: |
+          ./gradlew --no-daemon --console=plain --stacktrace testAospWithoutQuickstepDebugUnitTest
 
       - name: Verify APK output
         working-directory: android/packages/apps/Launcher3
@@ -285,14 +291,35 @@ jobs:
           fi
           adb shell uiautomator dump /sdcard/settings-ui.xml
           adb pull /sdcard/settings-ui.xml settings-ui.xml
-          for text in "Settings" "General" "Home screen" "Dock" "About"; do
+          for text in "Settings" "Home screen" "Appearance &amp; customization" "Apps"; do
             if ! grep -q "text=\"$text\"" settings-ui.xml; then
               echo "Missing settings entry: $text"
               cat settings-ui.xml
               exit 1
             fi
           done
-          DOCK_TAP="$(python3 - settings-ui.xml <<'PY'
+          HOME_TAP="$(python3 - settings-ui.xml <<'PY'
+          import re, sys
+          xml = open(sys.argv[1], encoding="utf-8").read()
+          match = re.search(r'text="Home screen"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml)
+          if not match:
+              match = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"[^>]*text="Home screen"', xml)
+          if match:
+              x1, y1, x2, y2 = map(int, match.groups())
+              print((x1 + x2) // 2, (y1 + y2) // 2)
+          PY
+          )"
+          if [ -z "$HOME_TAP" ]; then
+            echo "Could not find the Home screen card"
+            cat settings-ui.xml
+            exit 1
+          fi
+          adb shell input tap $HOME_TAP
+          sleep 3
+          adb shell uiautomator dump /sdcard/settings-home-ui.xml
+          adb pull /sdcard/settings-home-ui.xml settings-home-ui.xml
+
+          DOCK_TAP="$(python3 - settings-home-ui.xml <<'PY'
           import re, sys
           xml = open(sys.argv[1], encoding="utf-8").read()
           match = re.search(r'text="Dock"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml)
@@ -305,7 +332,7 @@ jobs:
           )"
           if [ -z "$DOCK_TAP" ]; then
             echo "Could not find the Dock row"
-            cat settings-ui.xml
+            cat settings-home-ui.xml
             exit 1
           fi
           adb shell input tap $DOCK_TAP
@@ -328,6 +355,7 @@ jobs:
           <?xml version='1.0' encoding='utf-8' standalone='yes' ?>
           <map>
               <boolean name="pref_ios_dock" value="true" />
+              <string name="pref_double_tap_action">settings</string>
           </map>
           EOF
           adb shell am force-stop com.android.launcher3 || true
@@ -358,10 +386,38 @@ jobs:
           fi
           capture_screenshot launcher-dock.png
 
+          # The double-tap gesture must open the configured destination.
+          adb logcat -c
+          adb shell 'input tap 540 1000; input tap 540 1000'
+          sleep 4
+          adb shell dumpsys activity activities > double-tap-activities.txt || true
+          if ! grep -q "topResumedActivity=.*LawnchairSettingsActivity" double-tap-activities.txt; then
+            echo "Double-tap gesture did not open settings"
+            cat double-tap-activities.txt
+            adb logcat -d | grep -E "Launcher|LawnchairSettingsActivity|FATAL EXCEPTION" || true
+            exit 1
+          fi
+          adb shell am force-stop com.android.launcher3 || true
+
           # Swipe inward from the right edge to open the Caddy side panel.
           adb shell settings put global window_animation_scale 0 || true
           adb shell settings put global transition_animation_scale 0 || true
           adb shell settings put global animator_duration_scale 0 || true
+          adb shell am force-stop com.android.launcher3 || true
+          adb shell am start -W -n com.android.launcher3/.Launcher || true
+          sleep 15
+
+          # Swiping up from the home screen must open the App Library instead of
+          # the legacy All Apps drawer.
+          adb logcat -c
+          adb shell input swipe 540 1700 540 700 300
+          sleep 5
+          if ! adb logcat -d | grep -q "CaddyAppLibrary categories="; then
+            echo "Swipe-up did not open the App Library"
+            adb logcat -d | grep -E "CaddyAppLibrary|AllApps|FATAL EXCEPTION" || true
+            exit 1
+          fi
+
           adb shell am force-stop com.android.launcher3 || true
           adb shell am start -W -n com.android.launcher3/.Launcher || true
           sleep 15
@@ -419,6 +475,33 @@ jobs:
             echo "UI dump was unavailable; screenshot and Caddy log were captured"
           fi
 
+          # The plus action must open the custom category editor, not crash.
+          adb logcat -c
+          adb shell input tap 940 300
+          sleep 4
+          adb shell dumpsys activity activities > category-editor-activities.txt || true
+          adb logcat -d > category-editor-logcat.txt
+          if grep -q "FATAL EXCEPTION" category-editor-logcat.txt; then
+            echo "The category editor crashed"
+            grep -n "FATAL EXCEPTION" -A 80 category-editor-logcat.txt
+            exit 1
+          fi
+          for attempt in 1 2 3; do
+            adb shell uiautomator dump /sdcard/category-editor-ui.xml && break
+            sleep 3
+          done
+          adb pull /sdcard/category-editor-ui.xml category-editor-ui.xml || true
+          if [ -s category-editor-ui.xml ]; then
+            if ! grep -qE "Create a category|Create category" category-editor-ui.xml; then
+              echo "The category editor did not show its title"
+              cat category-editor-ui.xml
+              exit 1
+            fi
+          fi
+          capture_screenshot category-editor.png
+          adb shell input tap 600 1938 || true
+          sleep 2
+
           # A category card must open its app grid. The panel is a DragLayer overlay;
           # verify both the click and the panel creation, not just that the card exists.
           CATEGORY_TAP="$(python3 - app-library-ui.xml <<'PY'
@@ -446,7 +529,7 @@ jobs:
           if [ -n "$CATEGORY_TAP" ]; then
             adb shell input tap $CATEGORY_TAP
           else
-            adb shell input tap 270 650
+            adb shell input tap 270 800
           fi
           sleep 4
           adb logcat -d > category-panel-logcat.txt
@@ -481,6 +564,10 @@ jobs:
             app-library-logcat.txt
             category-panel-logcat.txt
             category-panel.png
+            category-editor-activities.txt
+            category-editor-logcat.txt
+            category-editor-ui.xml
+            category-editor.png
             dock-prefs.xml
             dock-activities.txt
             dock-logcat.txt

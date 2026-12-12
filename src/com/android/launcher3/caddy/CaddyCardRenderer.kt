@@ -70,6 +70,13 @@ object CaddyCardRenderer {
         drawSurface: Boolean = true,
         surfaceColorOverride: Int? = null,
         foregroundColorOverride: Int? = null,
+        outlineColorOverride: Int? = null,
+        iconCircleColor: Int? = null,
+        titleTextSizeSp: Float = 14f,
+        cornerRadiusDp: Float = 28f,
+        gridHeightDp: Float = 128f,
+        iconSizeDp: Float = 56f,
+        cellSizeDp: Float = 64f,
     ) {
         val context = host.context
         host.removeAllViews()
@@ -88,11 +95,13 @@ object CaddyCardRenderer {
         val surface = surfaceColorOverride ?: Color.rgb(54, 60, 64)
         val accent = Color.rgb(232, 72, 86)
         val foreground = foregroundColorOverride ?: Color.WHITE
-        val outline = Color.rgb(112, 120, 124)
+        val outline = outlineColorOverride ?: Color.rgb(112, 120, 124)
         // Standard cards get a hairline outline; the "+ Add" card gets an accent outline so it
         // reads as an action rather than another category.
         val strokeColor = if (isAddCategory) {
             Color.argb(200, Color.red(accent), Color.green(accent), Color.blue(accent))
+        } else if (outlineColorOverride != null) {
+            outlineColorOverride
         } else {
             Color.argb(90, Color.red(outline), Color.green(outline), Color.blue(outline))
         }
@@ -116,7 +125,7 @@ object CaddyCardRenderer {
             GradientDrawable.Orientation.TOP_BOTTOM,
             intArrayOf(cardColor, cardColor),
         )
-        background.cornerRadius = dp(context, if (fitGridToHost) 30f else 28f).toFloat()
+        background.cornerRadius = dp(context, if (fitGridToHost) 30f else cornerRadiusDp).toFloat()
         background.setStroke(dp(context, if (fitGridToHost) 1f else 1f), strokeColor)
         // The workspace card paints its own surface so it survives content rebuilds; drawing a
         // second surface here would stack two rounded rectangles and double the outline.
@@ -139,7 +148,7 @@ object CaddyCardRenderer {
             val titleView = TextView(context)
             titleView.text = if (isAddCategory) "+  Add category" else title
             titleView.setTextColor(foreground)
-            titleView.textSize = if (fitGridToHost) 17f else 14f
+            titleView.textSize = if (fitGridToHost) 17f else titleTextSizeSp
             titleView.typeface = Typeface.DEFAULT_BOLD
             titleView.maxLines = 1
             titleView.ellipsize = TextUtils.TruncateAt.END
@@ -202,7 +211,7 @@ object CaddyCardRenderer {
         val gridHeight = when {
             explicitCell -> cellSizePx * rows
             fitGridToHost -> 0
-            else -> dp(context, 128f)
+            else -> dp(context, gridHeightDp)
         }
         val gridLp = LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
@@ -222,7 +231,7 @@ object CaddyCardRenderer {
             cellLp.height = when {
                 explicitCell -> cellSizePx
                 fitGridToHost -> 0
-                else -> dp(context, 64f)
+                else -> dp(context, cellSizeDp)
             }
             cellLp.columnSpec = GridLayout.spec(index % columns, 1f)
             cellLp.rowSpec = if (fitGridToHost && !explicitCell) {
@@ -236,13 +245,14 @@ object CaddyCardRenderer {
             val iconSize = if (explicitCell) {
                 CaddyCardMetrics.iconSizePx(cellSizePx, iconFillRatio)
             } else {
-                dp(context, if (fitGridToHost) 54f else 56f)
+                dp(context, if (fitGridToHost) 54f else iconSizeDp)
             }
             addCaddyAppIcon(
                 context,
                 cell,
                 app,
                 iconSize,
+                iconCircleColor,
                 iconBinder,
             )
         }
@@ -265,8 +275,17 @@ object CaddyCardRenderer {
         cell: FrameLayout,
         app: AppInfo,
         iconSize: Int,
+        iconCircleColor: Int?,
         iconBinder: (BubbleTextView, AppInfo) -> Unit,
     ) {
+        if (iconCircleColor != null) {
+            cell.background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(iconCircleColor)
+            }
+            val inset = dp(context, 4f)
+            cell.setPadding(inset, inset, inset, inset)
+        }
         // Use the same launcher icon widget as the default drawer. Its tag,
         // popup anchor, and long-press lifecycle are understood by Lawnchair's
         // native app action/drag handlers.

@@ -6,7 +6,7 @@ import android.graphics.Color
 
 /** Material You palette bridge for Caddy on the AOSP Launcher3 host. */
 object CaddyMaterialYou {
-    private fun isNight(context: Context): Boolean =
+    fun isNight(context: Context): Boolean =
         (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
             Configuration.UI_MODE_NIGHT_YES
 

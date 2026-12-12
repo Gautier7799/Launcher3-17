@@ -84,6 +84,7 @@ import com.android.launcher3.DropTarget;
 import com.android.launcher3.ExtendedEditText;
 import com.android.launcher3.Flags;
 import com.android.launcher3.Launcher;
+import com.android.launcher3.LauncherPrefs;
 import com.android.launcher3.OnAlarmListener;
 import com.android.launcher3.R;
 import com.android.launcher3.ShortcutAndWidgetContainer;
@@ -300,6 +301,7 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
         mBackground = (GradientDrawable) Objects.requireNonNull(
                 ResourcesCompat.getDrawable(getResources(),
                         R.drawable.round_rect_folder, getContext().getTheme()));
+        applyBackgroundStyle();
         mBackground.setCallback(this);
         mBoxSelectionHelper = enableWorkspaceSelection()
                 ? new BoxSelectionHelper(mActivityContext, this)
@@ -313,6 +315,16 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
 
         mBlurBackgroundHelper =
                 mActivityContext.getActivityComponent().getBlurBackgroundHelper();
+    }
+
+    private void applyBackgroundStyle() {
+        LauncherPrefs prefs = LauncherPrefs.get(getContext());
+        int color = prefs.get(LauncherPrefs.FOLDER_BACKGROUND_COLOR);
+        if (color != 0) {
+            mBackground.setColor(color);
+        }
+        int alpha = prefs.get(LauncherPrefs.FOLDER_BACKGROUND_ALPHA);
+        mBackground.setAlpha(Math.round(alpha * 255f / 100f));
     }
 
     @Override

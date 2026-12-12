@@ -210,6 +210,21 @@
     <string name="all_apps_button_label">Apps list</string>
     <string name="app_library">App Library</string>
     <string name="caddy_app_library_title">App Library</string>
+    <string name="caddy_app_library_search_hint">Search apps</string>
+    <string name="caddy_app_library_all_apps">All apps</string>
+    <string name="caddy_app_library_empty">No apps found</string>
+    <string name="caddy_category_create_title">Create a category</string>
+    <string name="caddy_category_edit_title">Edit category</string>
+    <string name="caddy_category_subtitle">Group apps into your own drawer category</string>
+    <string name="caddy_category_name_hint">Category name</string>
+    <string name="caddy_category_search_hint">Search apps</string>
+    <string name="caddy_category_selected_count">%1$d apps selected</string>
+    <string name="caddy_category_cancel">Cancel</string>
+    <string name="caddy_category_create">Create</string>
+    <string name="caddy_category_save">Save</string>
+    <string name="caddy_category_delete">Delete category</string>
+    <string name="caddy_category_validation">Enter a name and select at least one app</string>
+    <string name="caddy_category_save_failed">Could not save category</string>
     <string name="all_apps_search_results">Search results</string>
     <string name="all_apps_button_personal_label">Personal apps list</string>
     <string name="all_apps_button_work_label">Work apps list</string>
@@ -739,26 +754,97 @@
 
     <!-- Lawnchair-style settings -->
     <string name="lawnchair_settings_title">Settings</string>
-    <string name="lawnchair_settings_search_hint">Search settings</string>
+    <string name="lawnchair_settings_search_hint">Search settings…</string>
+    <string name="lawnchair_settings_close">Close</string>
     <string name="settings_back">Back</string>
     <string name="lawnchair_settings_general_title">General</string>
-    <string name="lawnchair_settings_general_summary">Themed icons, notifications, and launcher behavior</string>
+    <string name="lawnchair_settings_general_summary">Default launcher, app info, and system settings</string>
     <string name="lawnchair_settings_home_screen_title">Home screen</string>
-    <string name="lawnchair_settings_home_screen_summary">App icons and home screen behavior</string>
+    <string name="lawnchair_settings_home_screen_summary">Layout, gestures, and appearance</string>
     <string name="lawnchair_settings_home_screen_hint">This applies to apps installed after the change.</string>
     <string name="lawnchair_settings_dock_title">Dock</string>
     <string name="lawnchair_settings_dock_summary">Dock background, icon size, spacing, and opacity</string>
     <string name="lawnchair_settings_about_title">About</string>
-    <string name="lawnchair_settings_about_summary">Version and project information</string>
+    <string name="lawnchair_settings_about_summary">Version %1$s</string>
     <string name="lawnchair_settings_notification_dots_summary">Open the system notification settings</string>
+    <string name="lawnchair_settings_notifications_title">Notifications</string>
+    <string name="lawnchair_settings_notifications_summary">Notifications and badges</string>
+    <string name="lawnchair_settings_apps_title">Apps</string>
+    <string name="lawnchair_settings_apps_summary">Manage apps and notifications</string>
+    <string name="lawnchair_settings_sound_title">Sound &amp; vibration</string>
+    <string name="lawnchair_settings_sound_summary">Volume and vibration</string>
+    <string name="lawnchair_settings_advanced_title">Advanced settings</string>
+    <string name="lawnchair_settings_advanced_summary">Backup, privacy, performance, and updates</string>
+    <string name="lawnchair_settings_account_name">Amjed Gaidi</string>
+    <string name="lawnchair_settings_account_initial">A</string>
+    <string name="lawnchair_settings_account_summary">Google account and services</string>
+    <string name="lawnchair_settings_manage_apps_title">Manage apps</string>
+    <string name="lawnchair_settings_manage_apps_summary">Open the system app management screen</string>
+    <string name="lawnchair_settings_sound_controls_title">Sound controls</string>
+    <string name="lawnchair_settings_sound_controls_summary">Open the system sound settings</string>
+    <string name="lawnchair_settings_permissions_title">Permissions &amp; privacy</string>
+    <string name="lawnchair_settings_permissions_summary">Manage app permissions and privacy</string>
+    <string name="lawnchair_settings_performance_title">System performance</string>
+    <string name="lawnchair_settings_performance_summary">Improve performance and battery life</string>
+    <string name="lawnchair_settings_updates_title">System updates</string>
+    <string name="lawnchair_settings_updates_summary">Check for Android updates</string>
+    <string name="lawnchair_settings_notifications_access_title">Notification access</string>
+    <string name="lawnchair_settings_notifications_access_summary">Open the system notification settings</string>
+    <string name="lawnchair_settings_notifications_note">Badges are controlled by Android. Use this page to open the system notification settings.</string>
+    <string name="lawnchair_settings_default_launcher_title">Default launcher</string>
+    <string name="lawnchair_settings_default_launcher_summary">Open the system home app settings</string>
+    <string name="lawnchair_settings_app_info_title">App info</string>
+    <string name="lawnchair_settings_app_info_summary">Open Launcher3-17 application settings</string>
+    <string name="lawnchair_settings_system_settings_title">System settings</string>
+    <string name="lawnchair_settings_system_settings_summary">Open Android settings</string>
     <string name="lawnchair_settings_source_title">Source code</string>
     <string name="lawnchair_settings_source_summary">Open the Launcher3-17 repository on GitHub</string>
-    <string name="lawnchair_settings_version_footer">Launcher3-17 %1$s</string>
+    <string name="lawnchair_settings_version_footer">Launcher3-17 v%1$s</string>
 
 
     <!-- Smart Actions & Automation -->
-    <string name="smart_actions_title">Smart Actions &amp; Automation</string>
-    <string name="smart_actions_summary">Create and manage scheduled app actions</string>
+    <string name="smart_shortcuts_hero_title">Smart shortcuts</string>
+    <string name="smart_shortcuts_hero_summary">Create shortcuts quickly using natural language</string>
+    <string name="smart_shortcuts_create_button">Create new shortcut</string>
+    <string name="smart_shortcuts_automation_title">Automatic automation</string>
+    <string name="smart_shortcuts_time_title">At a specific time</string>
+    <string name="smart_shortcuts_time_summary">Run actions at specific times</string>
+    <string name="smart_shortcuts_wifi_title">When Wi-Fi connects</string>
+    <string name="smart_shortcuts_wifi_summary">Run actions when connecting to a network</string>
+    <string name="smart_shortcuts_app_title">When an app opens</string>
+    <string name="smart_shortcuts_app_summary">Run actions when opening a specific app</string>
+    <string name="smart_shortcuts_mine_title">My shortcuts</string>
+    <string name="smart_shortcuts_mine_summary">%1$d shortcuts</string>
+    <string name="shortcut_creator_header">Create new shortcut</string>
+    <string name="shortcut_creator_headline">Describe what you want to do…</string>
+    <string name="shortcut_creator_example">"When YouTube opens, turn off mobile data"</string>
+    <string name="shortcut_creator_input_hint">Type or speak…</string>
+    <string name="shortcut_creator_suggestions">Suggested examples</string>
+    <string name="shortcut_creator_suggestion_focus">Turn on focus mode</string>
+    <string name="shortcut_creator_suggestion_message">Send a message to a contact</string>
+    <string name="shortcut_creator_suggestion_brightness">Change screen brightness</string>
+    <string name="shortcut_creator_create">Create shortcut</string>
+    <string name="automation_title">Automatic automation</string>
+    <string name="automation_description">Run actions automatically when certain events occur</string>
+    <string name="automation_time_title">At a specific time</string>
+    <string name="automation_time_summary">Run at a specific time</string>
+    <string name="automation_wifi_title">When Wi-Fi connects</string>
+    <string name="automation_wifi_summary">Run actions when connecting to a network</string>
+    <string name="automation_location_title">When location changes</string>
+    <string name="automation_location_summary">Run an action when arriving at a place</string>
+    <string name="automation_app_title">When an app opens</string>
+    <string name="automation_app_summary">Run actions when opening an app</string>
+    <string name="automation_battery_title">At battery level</string>
+    <string name="automation_battery_summary">Run actions based on battery level</string>
+    <string name="shortcut_editor_title">Shortcut editor</string>
+    <string name="shortcut_editor_focus">Focus mode</string>
+    <string name="shortcut_editor_steps">Steps</string>
+    <string name="shortcut_editor_step_focus">Turn on focus mode</string>
+    <string name="shortcut_editor_step_music">Open music app</string>
+    <string name="shortcut_editor_step_brightness">Lower screen brightness</string>
+    <string name="shortcut_editor_add_step">Add step</string>
+    <string name="smart_actions_title">Smart shortcuts &amp; automation</string>
+    <string name="smart_actions_summary">Create and run shortcuts</string>
     <string name="smart_actions_create_title">Create an automation</string>
     <string name="smart_actions_create_description">Describe a time, optional days, and the app to open. Example: Every weekday at 08:30 open YouTube.</string>
     <string name="smart_actions_command_label">Your instruction</string>
@@ -783,5 +869,73 @@
     <string name="smart_actions_notification_body">Tap to open %1$s.</string>
     <string name="smart_actions_app_missing">The app %1$s is no longer installed.</string>
     <string name="smart_actions_open_app">Open app</string>
+
+    <!-- Settings migration: appearance, drawer, folders, gestures, backup -->
+    <string name="lawnchair_settings_appearance_title">Appearance &amp; customization</string>
+    <string name="lawnchair_settings_appearance_summary">Themes, colors, and icons</string>
+    <string name="lawnchair_settings_app_drawer_title">App drawer</string>
+    <string name="lawnchair_settings_app_drawer_summary">Background, labels, and drawer presentation</string>
+    <string name="lawnchair_settings_folders_title">Folders</string>
+    <string name="lawnchair_settings_folders_summary">Folder background color and transparency</string>
+    <string name="lawnchair_settings_gestures_title">Gestures</string>
+    <string name="lawnchair_settings_gestures_summary">Double-tap behavior on the home screen</string>
+    <string name="lawnchair_settings_backup_title">Backup &amp; restore</string>
+    <string name="lawnchair_settings_backup_summary">Export or import launcher settings</string>
+
+    <string name="settings_selected">Selected</string>
+    <string name="settings_icon_shape_title">Icon shape</string>
+    <string name="settings_icon_shape_summary">Use the system icon mask</string>
+    <string name="settings_icon_shape_note">Icon shape changes apply after the launcher reloads. Some shapes are available only when the launcher icon-shape feature flag is enabled.</string>
+
+    <string name="settings_workspace_labels_title">Show app labels</string>
+    <string name="settings_workspace_labels_summary">Show names below home screen icons</string>
+    <string name="settings_two_line_all_apps_title">Two-line app names</string>
+    <string name="settings_two_line_all_apps_summary">Allow app names in the drawer to wrap onto two lines</string>
+
+    <string name="settings_all_apps_labels_title">Show app labels</string>
+    <string name="settings_all_apps_labels_summary">Show names below app icons in the drawer</string>
+    <string name="settings_all_apps_background_alpha_title">Drawer background opacity</string>
+    <string name="settings_all_apps_background_alpha_summary">Control how much of the wallpaper shows through the app drawer</string>
+    <string name="settings_all_apps_background_color_title">Drawer background color</string>
+    <string name="settings_all_apps_background_color_summary">Choose a color, or keep the system theme color</string>
+
+    <string name="settings_folder_background_alpha_title">Folder background opacity</string>
+    <string name="settings_folder_background_alpha_summary">Control the transparency of open folders</string>
+    <string name="settings_folder_background_color_title">Folder background color</string>
+    <string name="settings_folder_background_color_summary">Choose a color, or keep the system theme color</string>
+
+    <string name="settings_color_default">System</string>
+    <string name="settings_color_light">Light</string>
+    <string name="settings_color_dark">Dark</string>
+    <string name="settings_color_blue">Blue</string>
+    <string name="settings_color_green">Green</string>
+    <string name="settings_color_purple">Purple</string>
+    <string name="settings_color_red">Red</string>
+
+    <string name="settings_double_tap_title">Double tap on the home screen</string>
+    <string name="settings_double_tap_summary">Choose what happens when you double tap the home screen</string>
+    <string name="settings_double_tap_none">Do nothing</string>
+    <string name="settings_double_tap_app_library">Open app library</string>
+    <string name="settings_double_tap_all_apps">Open app drawer</string>
+    <string name="settings_double_tap_settings">Open launcher settings</string>
+    <string name="settings_double_tap_note">Double tap is ignored while the app drawer, overview, or a popup is open.</string>
+
+    <string name="settings_backup_export_title">Export settings</string>
+    <string name="settings_backup_export_summary">Save a JSON file with launcher settings and automations</string>
+    <string name="settings_backup_import_title">Import settings</string>
+    <string name="settings_backup_import_summary">Restore settings and automations from a JSON backup</string>
+    <string name="settings_backup_export_success">Settings exported.</string>
+    <string name="settings_backup_export_failed">Could not export settings.</string>
+    <string name="settings_backup_import_success">Settings imported.</string>
+    <string name="settings_backup_import_failed">Could not import settings. Check the file.</string>
+    <string name="settings_backup_note">The backup contains launcher preferences and Smart Actions. It does not include the home screen database or installed apps.</string>
+
+    <string name="settings_reset_title">Reset launcher settings</string>
+    <string name="settings_reset_summary">Restore appearance, drawer, folder, gesture, dock, and home screen defaults</string>
+    <string name="settings_reset_confirm_title">Reset launcher settings?</string>
+    <string name="settings_reset_confirm_message">This restores the settings changed on these pages. Your home screen layout and installed apps are not affected.</string>
+    <string name="settings_reset_confirm">Reset</string>
+    <string name="settings_reset_cancel">Cancel</string>
+    <string name="settings_reset_success">Launcher settings reset.</string>
 
 </resources>

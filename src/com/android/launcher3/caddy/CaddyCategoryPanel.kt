@@ -85,16 +85,11 @@ class CaddyCategoryPanel @JvmOverloads constructor(
 
         panel.orientation = VERTICAL
         panel.setPadding(dp(20f), dp(18f), dp(20f), dp(16f))
-        panel.background = GradientDrawable(
-            GradientDrawable.Orientation.TOP_BOTTOM,
-            intArrayOf(
-                Color.argb(246, Color.red(glassTop()), Color.green(glassTop()), Color.blue(glassTop())),
-                Color.argb(250, Color.red(glassBase()), Color.green(glassBase()), Color.blue(glassBase())),
-                Color.argb(252, Color.red(glassBottom()), Color.green(glassBottom()), Color.blue(glassBottom())),
-            ),
-        ).apply {
+        panel.background = GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
             cornerRadius = dp(30f).toFloat()
-            setStroke(dp(1f), Color.argb(48, 255, 255, 255))
+            setColor(CaddyMaterialYou.surfaceContainer(context))
+            setStroke(dp(1f), CaddyMaterialYou.outlineVariant(context))
         }
         panel.clipToOutline = true
         panel.elevation = dp(12f).toFloat()
@@ -127,12 +122,6 @@ class CaddyCategoryPanel @JvmOverloads constructor(
         addView(content, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
     }
 
-    private fun glassBase() = Color.rgb(27, 35, 37)
-
-    private fun glassTop() = Color.rgb(39, 49, 51)
-
-    private fun glassBottom() = Color.rgb(25, 33, 35)
-
     /** Fills the panel with [apps] under [title] and sizes it to the host. */
     fun bind(title: CharSequence?, apps: List<AppInfo>) {
         panel.removeAllViews()
@@ -151,7 +140,7 @@ class CaddyCategoryPanel @JvmOverloads constructor(
 
         val heading = TextView(context)
         heading.text = title
-        heading.setTextColor(Color.WHITE)
+        heading.setTextColor(CaddyMaterialYou.onSurface(context))
         heading.setTextSize(20f)
         heading.typeface = Typeface.DEFAULT_BOLD
         heading.setPadding(0, 0, 0, dp(14f))
@@ -280,7 +269,7 @@ class CaddyCategoryPanel @JvmOverloads constructor(
 
         val label = TextView(context)
         label.text = app.title
-        label.setTextColor(Color.WHITE)
+        label.setTextColor(CaddyMaterialYou.onSurface(context))
         label.setTextSize(11f)
         label.gravity = Gravity.CENTER
         label.maxLines = 2
