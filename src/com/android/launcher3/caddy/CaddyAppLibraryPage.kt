@@ -74,6 +74,9 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
     private val scrim = View(context)
     private var panelWidth = 0
     private var previousHotseatVisibility: Int? = null
+    private var previousSystemUiVisibility: Int? = null
+    private var previousStatusBarColor: Int? = null
+    private var previousNavigationBarColor: Int? = null
     private var boundLauncher: Launcher? = null
     private val paletteAccent: Int get() = CaddyCardRenderer.resolveDynamicColor(context)
     private val appsUpdatedListener = AllAppsStore.OnUpdateListener {
@@ -566,8 +569,15 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
         boundLauncher?.appsView?.appsStore?.removeUpdateListener(appsUpdatedListener)
         boundLauncher?.let { launcher ->
             previousHotseatVisibility?.let { launcher.getHotseat().visibility = it }
+            val window = launcher.window
+            previousSystemUiVisibility?.let { window.decorView.systemUiVisibility = it }
+            previousStatusBarColor?.let { window.statusBarColor = it }
+            previousNavigationBarColor?.let { window.navigationBarColor = it }
         }
         previousHotseatVisibility = null
+        previousSystemUiVisibility = null
+        previousStatusBarColor = null
+        previousNavigationBarColor = null
         boundLauncher = null
         val duration = if (animate) CLOSE_DURATION_MS else 0L
         panel.animate().cancel()
@@ -608,6 +618,25 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
             )
             val page = CaddyAppLibraryPage(launcher)
             page.previousHotseatVisibility = launcher.getHotseat().visibility
+
+            // Extend this floating library behind the system bars only while it is open.
+            // Save and restore the launcher's exact window state so the home screen,
+            // dock and other launcher surfaces are not affected.
+            val window = launcher.window
+            page.previousSystemUiVisibility = window.decorView.systemUiVisibility
+            page.previousStatusBarColor = window.statusBarColor
+            page.previousNavigationBarColor = window.navigationBarColor
+            window.decorView.systemUiVisibility = page.previousSystemUiVisibility!! or
+                View.SYSTEM_UI_FLAG_LAYOUT_STABLE or
+                View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
+                View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+            window.statusBarColor = Color.TRANSPARENT
+            window.navigationBarColor = Color.TRANSPARENT
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+                window.isStatusBarContrastEnforced = false
+                window.isNavigationBarContrastEnforced = false
+            }
+
             launcher.getHotseat().visibility = View.INVISIBLE
             page.bind(launcher)
             page.panel.translationX = 0f
