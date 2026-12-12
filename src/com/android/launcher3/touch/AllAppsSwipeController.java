@@ -69,7 +69,6 @@ public class AllAppsSwipeController extends AbstractStateChangeTouchController {
                 && mDetector.wasInitialTouchPositive()
                 && LauncherPrefs.get(mLauncher)
                         .get(LauncherPrefs.APP_LIBRARY_INSTEAD_OF_DRAWER)) {
-            clearState();
             mAppLibraryGesture = true;
             mAppLibraryDisplacement = 0f;
             return;
