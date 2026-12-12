@@ -46,6 +46,7 @@ import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import com.android.launcher3.AbstractFloatingView
+import com.android.launcher3.InsettableFrameLayout
 import com.android.launcher3.allapps.AllAppsStore
 import com.android.launcher3.BubbleTextView
 import com.android.launcher3.Launcher
@@ -75,6 +76,7 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
     private var searchQuery = ""
     private var grid: GridLayout? = null
     private var appScroll: ScrollView? = null
+    private var systemBarScrim: View? = null
     private val searchField = EditText(context).apply {
         setSingleLine(true)
         hint = context.getString(R.string.caddy_app_library_search_hint)
@@ -656,6 +658,8 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
         }
         previousHotseatVisibility = null
         boundLauncher = null
+        systemBarScrim?.let { (it.parent as? ViewGroup)?.removeView(it) }
+        systemBarScrim = null
         val duration = if (animate) CLOSE_DURATION_MS else 0L
         panel.animate().cancel()
         scrim.animate().cancel()
@@ -700,6 +704,23 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
             page.panel.translationX = 0f
             page.scrim.alpha = 1f
             page.markOpen()
+            val root = launcher.getRootView() as? ViewGroup
+            if (root != null) {
+                val bars = View(launcher).apply {
+                    setBackgroundColor(Color.rgb(16, 22, 26))
+                    isClickable = false
+                    importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                }
+                root.addView(
+                    bars,
+                    0,
+                    InsettableFrameLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                    ).apply { ignoreInsets = true },
+                )
+                page.systemBarScrim = bars
+            }
             launcher.dragLayer.addView(
                 page,
                 ViewGroup.LayoutParams(
