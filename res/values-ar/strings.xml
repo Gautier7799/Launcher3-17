@@ -405,6 +405,9 @@
     <string name="settings_double_tap_summary">اختيار ما يحدث عند النقر المزدوج على الشاشة الرئيسية</string>
     <string name="settings_double_tap_none">عدم فعل شيء</string>
     <string name="settings_double_tap_app_library">فتح مكتبة التطبيقات</string>
+    <string name="caddy_app_library_title">مكتبة التطبيقات</string>
+    <string name="caddy_app_library_search_hint">البحث عن التطبيقات</string>
+    <string name="caddy_app_library_empty">لم يتم العثور على تطبيقات</string>
     <string name="settings_double_tap_all_apps">فتح درج التطبيقات</string>
     <string name="settings_double_tap_settings">فتح إعدادات المشغّل</string>
     <string name="settings_double_tap_note">يُتجاهل النقر المزدوج أثناء فتح درج التطبيقات أو النظرة العامة أو أي نافذة منبثقة.</string>
