@@ -463,7 +463,11 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
         val root = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(24f), dp(24f), dp(24f), dp(18f))
-            background = roundedSurface(Color.rgb(248, 248, 248), Color.TRANSPARENT, 30f)
+            background = roundedSurface(
+                CaddyMaterialYou.surfaceContainer(context),
+                Color.TRANSPARENT,
+                30f,
+            )
         }
 
         val title = TextView(context).apply {
@@ -471,7 +475,7 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
                 if (existingCategory) R.string.caddy_category_edit_title
                 else R.string.caddy_category_create_title,
             )
-            setTextColor(Color.rgb(27, 27, 31))
+            setTextColor(CaddyMaterialYou.onSurface(context))
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 26f)
             setTypeface(typeface, Typeface.BOLD)
         }
@@ -482,7 +486,7 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
 
         val subtitle = TextView(context).apply {
             text = context.getString(R.string.caddy_category_subtitle)
-            setTextColor(Color.rgb(92, 92, 98))
+            setTextColor(CaddyMaterialYou.onSurface(context))
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
             setPadding(0, dp(6f), 0, 0)
         }
@@ -493,7 +497,7 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
 
         fun fieldBackground(): GradientDrawable = roundedSurface(
             fill = Color.TRANSPARENT,
-            stroke = Color.rgb(198, 198, 202),
+            stroke = CaddyMaterialYou.outlineVariant(context),
             radius = 18f,
         )
         val name = EditText(context).apply {
@@ -501,8 +505,13 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
             hint = context.getString(R.string.caddy_category_name_hint)
             setText(originalTitle)
             setSelection(text.length)
-            setTextColor(Color.rgb(27, 27, 31))
-            setHintTextColor(Color.rgb(118, 118, 124))
+            setTextColor(CaddyMaterialYou.onSurface(context))
+            setHintTextColor(Color.argb(
+                120,
+                Color.red(CaddyMaterialYou.onSurface(context)),
+                Color.green(CaddyMaterialYou.onSurface(context)),
+                Color.blue(CaddyMaterialYou.onSurface(context)),
+            ))
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f)
             background = fieldBackground()
             setPadding(dp(16f), 0, dp(16f), 0)
@@ -516,8 +525,13 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
         val search = EditText(context).apply {
             setSingleLine(true)
             hint = context.getString(R.string.caddy_category_search_hint)
-            setTextColor(Color.rgb(27, 27, 31))
-            setHintTextColor(Color.rgb(118, 118, 124))
+            setTextColor(CaddyMaterialYou.onSurface(context))
+            setHintTextColor(Color.argb(
+                120,
+                Color.red(CaddyMaterialYou.onSurface(context)),
+                Color.green(CaddyMaterialYou.onSurface(context)),
+                Color.blue(CaddyMaterialYou.onSurface(context)),
+            ))
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f)
             background = fieldBackground()
             setPadding(dp(16f), 0, dp(16f), 0)
@@ -529,7 +543,7 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
         ).apply { topMargin = dp(10f) })
 
         val count = TextView(context).apply {
-            setTextColor(Color.rgb(92, 92, 98))
+            setTextColor(CaddyMaterialYou.onSurface(context))
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
             setPadding(0, dp(16f), 0, dp(4f))
         }
@@ -560,7 +574,7 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
 
         val cancel = TextView(context).apply {
             text = context.getString(R.string.caddy_category_cancel)
-            setTextColor(Color.rgb(92, 92, 98))
+            setTextColor(CaddyMaterialYou.onSurface(context))
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
             setTypeface(typeface, Typeface.BOLD)
             gravity = Gravity.CENTER
@@ -586,7 +600,7 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
             gravity = Gravity.CENTER
             setPadding(dp(22f), 0, dp(22f), 0)
             minHeight = dp(48f)
-            background = roundedSurface(Color.rgb(91, 91, 95), Color.TRANSPARENT, 24f)
+            background = roundedSurface(CaddyMaterialYou.accent(context), Color.TRANSPARENT, 24f)
             isClickable = true
             isFocusable = true
         }
@@ -625,7 +639,7 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
                 row.addView(icon, LinearLayout.LayoutParams(dp(42f), dp(42f)))
                 val label = TextView(context).apply {
                     text = app.title
-                    setTextColor(Color.rgb(27, 27, 31))
+                    setTextColor(CaddyMaterialYou.onSurface(context))
                     setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
                     setTypeface(typeface, Typeface.BOLD)
                     setPadding(dp(14f), 0, dp(8f), 0)
@@ -633,7 +647,7 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
                 row.addView(label, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
                 val check = CheckBox(context).apply {
                     isChecked = key in selectedKeys
-                    buttonTintList = ColorStateList.valueOf(Color.rgb(74, 74, 80))
+                    buttonTintList = ColorStateList.valueOf(CaddyMaterialYou.accent(context))
                     setOnCheckedChangeListener { _, checked ->
                         if (checked) selectedKeys.add(key) else selectedKeys.remove(key)
                         updateCount()

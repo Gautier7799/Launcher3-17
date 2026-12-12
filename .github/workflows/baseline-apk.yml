@@ -540,6 +540,32 @@ jobs:
           fi
           capture_screenshot category-panel.png
 
+          # Saving a new category must persist and rebuild the library without crashing.
+          adb shell input keyevent KEYCODE_BACK || true
+          sleep 2
+          adb logcat -c
+          adb shell input tap 940 300
+          sleep 4
+          adb shell input tap 540 734
+          adb shell input text "Test" || true
+          adb shell input keyevent KEYCODE_BACK || true
+          sleep 1
+          adb shell input tap 900 1149
+          adb shell input tap 844 1954
+          sleep 4
+          adb logcat -d > category-save-logcat.txt
+          if grep -q "FATAL EXCEPTION" category-save-logcat.txt; then
+            echo "Saving a category crashed"
+            grep -n "FATAL EXCEPTION" -A 80 category-save-logcat.txt
+            exit 1
+          fi
+          if ! grep -q "CaddyAppLibrary categories=3" category-save-logcat.txt; then
+            echo "The custom category was not persisted"
+            grep -nE "CaddyAppLibrary|Caddy category" category-save-logcat.txt || true
+            exit 1
+          fi
+          capture_screenshot category-save.png
+
       - name: Upload emulator logs
         if: always()
         uses: actions/upload-artifact@v6
@@ -564,6 +590,8 @@ jobs:
             app-library-logcat.txt
             category-panel-logcat.txt
             category-panel.png
+            category-save-logcat.txt
+            category-save.png
             category-editor-activities.txt
             category-editor-logcat.txt
             category-editor-ui.xml
