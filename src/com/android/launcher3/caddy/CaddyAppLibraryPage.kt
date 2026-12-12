@@ -195,14 +195,15 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
             apps.filter { it.title.toString().contains(searchQuery, ignoreCase = true) }
         }
         if (searchQuery.isNotBlank()) {
-            target.columnCount = SEARCH_COLUMNS
+            target.columnCount = searchColumns()
             sectionTitle?.text = context.getString(R.string.caddy_app_library_results) +
                 "  ·  " + filtered.size
             renderSearchResults(target, launcher, filtered)
             return
         }
 
-        target.columnCount = 2
+        val columns = categoryColumns()
+        target.columnCount = columns
         val categories = CaddyHomeCardSource.build(context, filtered)
         sectionTitle?.text = context.getString(R.string.caddy_app_library_categories) +
             "  ·  " + categories.size
@@ -217,7 +218,7 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
             }
             target.addView(empty, GridLayout.LayoutParams(
                 GridLayout.spec(0),
-                GridLayout.spec(0, 2f),
+                GridLayout.spec(0, columns.toFloat()),
             ).apply {
                 width = 0
                 height = ViewGroup.LayoutParams.WRAP_CONTENT
@@ -231,8 +232,8 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
             if (categoryApps.isEmpty()) return@forEachIndexed
             val card = buildCategoryCard(category.title, categoryApps)
             val params = GridLayout.LayoutParams(
-                GridLayout.spec(index / 2),
-                GridLayout.spec(index % 2, 1f),
+                GridLayout.spec(index / columns),
+                GridLayout.spec(index % columns, 1f),
             ).apply {
                 width = 0
                 height = ViewGroup.LayoutParams.WRAP_CONTENT
@@ -324,6 +325,12 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
         return header
     }
 
+    private fun categoryColumns(): Int =
+        if (resources.configuration.screenWidthDp >= 600) 3 else 2
+
+    private fun searchColumns(): Int =
+        if (resources.configuration.screenWidthDp >= 600) 6 else SEARCH_COLUMNS
+
     private fun renderSearchResults(target: GridLayout, launcher: Launcher, apps: List<AppInfo>) {
         if (apps.isEmpty()) {
             val empty = TextView(context).apply {
@@ -334,7 +341,7 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
             }
             target.addView(empty, GridLayout.LayoutParams(
                 GridLayout.spec(0),
-                GridLayout.spec(0, SEARCH_COLUMNS.toFloat()),
+                GridLayout.spec(0, searchColumns().toFloat()),
             ).apply {
                 width = 0
                 height = ViewGroup.LayoutParams.WRAP_CONTENT
@@ -372,9 +379,10 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
             cell.setOnClickListener {
                 app.intent?.let { intent -> launcher.startActivitySafely(cell, intent, app) }
             }
+            val searchCols = searchColumns()
             target.addView(cell, GridLayout.LayoutParams(
-                GridLayout.spec(index / SEARCH_COLUMNS),
-                GridLayout.spec(index % SEARCH_COLUMNS, 1f),
+                GridLayout.spec(index / searchCols),
+                GridLayout.spec(index % searchCols, 1f),
             ).apply {
                 width = 0
                 height = ViewGroup.LayoutParams.WRAP_CONTENT
@@ -489,7 +497,7 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
             orientation = LinearLayout.VERTICAL
             setPadding(dp(24f), dp(24f), dp(24f), dp(18f))
             background = roundedSurface(
-                CaddyMaterialYou.surfaceContainer(context),
+                CaddyMaterialYou.surface(context),
                 Color.TRANSPARENT,
                 30f,
             )
