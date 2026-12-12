@@ -308,7 +308,7 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
         val dialogForeground = Color.WHITE
         val content = LinearLayout(context).apply {
             orientation = VERTICAL
-            setPadding(dp(20f), dp(12f), dp(20f), dp(10f))
+            setPadding(dp(20f), dp(16f), dp(20f), dp(10f))
             background = GradientDrawable().apply {
                 shape = GradientDrawable.RECTANGLE
                 cornerRadius = dp(28f).toFloat()
@@ -316,6 +316,17 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
                 setStroke(dp(1f), Color.argb(90, Color.red(paletteAccent), Color.green(paletteAccent), Color.blue(paletteAccent)))
             }
         }
+        val heading = TextView(context).apply {
+            text = if (existingCategory) "Edit category" else "Create category"
+            setTextColor(dialogForeground)
+            textSize = 22f
+            typeface = Typeface.DEFAULT_BOLD
+            setPadding(0, 0, 0, dp(10f))
+        }
+        content.addView(heading, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+        ))
         val name = EditText(context).apply {
             setSingleLine(true)
             hint = "Category name"
@@ -359,7 +370,6 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
         }
 
         val dialog = AlertDialog.Builder(context)
-            .setTitle(if (existingCategory) "Edit category" else "Create category")
             .setView(content)
             .setNegativeButton(android.R.string.cancel, null)
             .setPositiveButton("Save", null)
