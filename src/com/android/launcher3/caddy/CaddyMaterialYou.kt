@@ -35,7 +35,13 @@ object CaddyMaterialYou {
         Color.WHITE
     }
 
-    fun accent(context: Context): Int = CaddyCardRenderer.resolveDynamicColor(context)
+    fun accent(context: Context): Int = if (isNight(context)) {
+        systemColor(context, "system_accent1_200")
+            ?: systemColor(context, "system_accent2_200")
+            ?: CaddyCardRenderer.resolveDynamicColor(context)
+    } else {
+        CaddyCardRenderer.resolveDynamicColor(context)
+    }
 
     fun onSurface(context: Context): Int =
         systemColor(context, if (isNight(context)) "system_neutral1_50" else "system_neutral1_900")
