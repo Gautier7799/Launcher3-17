@@ -477,7 +477,7 @@ jobs:
 
           # The plus action must open the custom category editor, not crash.
           adb logcat -c
-          adb shell input tap 940 260
+          adb shell input tap 940 300
           sleep 4
           adb shell dumpsys activity activities > category-editor-activities.txt || true
           adb logcat -d > category-editor-logcat.txt

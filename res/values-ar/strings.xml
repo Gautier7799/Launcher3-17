@@ -407,6 +407,7 @@
     <string name="settings_double_tap_app_library">فتح مكتبة التطبيقات</string>
     <string name="caddy_app_library_title">مكتبة التطبيقات</string>
     <string name="caddy_app_library_search_hint">البحث عن التطبيقات</string>
+    <string name="caddy_app_library_all_apps">كل التطبيقات</string>
     <string name="caddy_app_library_empty">لم يتم العثور على تطبيقات</string>
     <string name="caddy_category_create_title">إنشاء تصنيف</string>
     <string name="caddy_category_edit_title">تعديل التصنيف</string>

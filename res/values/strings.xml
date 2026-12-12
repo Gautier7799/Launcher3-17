@@ -211,6 +211,7 @@
     <string name="app_library">App Library</string>
     <string name="caddy_app_library_title">App Library</string>
     <string name="caddy_app_library_search_hint">Search apps</string>
+    <string name="caddy_app_library_all_apps">All apps</string>
     <string name="caddy_app_library_empty">No apps found</string>
     <string name="caddy_category_create_title">Create a category</string>
     <string name="caddy_category_edit_title">Edit category</string>

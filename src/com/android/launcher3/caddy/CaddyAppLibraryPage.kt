@@ -80,8 +80,8 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
     private val searchField = EditText(context).apply {
         setSingleLine(true)
         hint = context.getString(R.string.caddy_app_library_search_hint)
-        setTextColor(Color.WHITE)
-        setHintTextColor(Color.argb(150, 255, 255, 255))
+        setTextColor(Color.rgb(28, 30, 32))
+        setHintTextColor(Color.argb(110, 28, 30, 32))
         background = null
         setPadding(0, 0, 0, 0)
         imeOptions = EditorInfo.IME_ACTION_SEARCH
@@ -110,13 +110,13 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
 
     init {
         content.orientation = VERTICAL
-        setBackgroundColor(Color.rgb(16, 22, 26))
+        setBackgroundColor(Color.TRANSPARENT)
         elevation = dp(40f).toFloat()
         isClickable = true
         isFocusable = true
         addView(root, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
 
-        scrim.setBackgroundColor(Color.argb(120, 0, 0, 0))
+        scrim.setBackgroundColor(Color.TRANSPARENT)
         scrim.setOnTouchListener { _, event ->
             scrimGestureDetector.onTouchEvent(event)
             true
@@ -126,7 +126,7 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
             FrameLayout.LayoutParams.MATCH_PARENT,
         ))
 
-        panel.setBackgroundColor(Color.rgb(16, 22, 26))
+        panel.background = sheetBackground()
         panel.clipToOutline = true
         panel.elevation = dp(2f).toFloat()
         panel.isClickable = true
@@ -134,8 +134,8 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
         root.addView(panel, FrameLayout.LayoutParams(
             panelWidth,
             FrameLayout.LayoutParams.MATCH_PARENT,
-            Gravity.END,
-        ))
+            Gravity.BOTTOM,
+        ).apply { topMargin = dp(24f) })
         panel.addView(content, FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.MATCH_PARENT,
             FrameLayout.LayoutParams.MATCH_PARENT,
@@ -150,6 +150,9 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
         }
         content.removeAllViews()
         content.addView(buildSearchHeader())
+        val allApps = launcher.appsView?.appsStore?.apps?.toList().orEmpty()
+        buildFeaturedApps(launcher, allApps)?.let { content.addView(it) }
+        content.addView(buildSectionTitle())
 
         val scroll = ScrollView(context)
         scroll.isFillViewport = true
@@ -191,7 +194,7 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
         if (categories.isEmpty()) {
             val empty = TextView(context).apply {
                 text = context.getString(R.string.caddy_app_library_empty)
-                setTextColor(Color.argb(180, 255, 255, 255))
+                setTextColor(Color.argb(170, 28, 30, 32))
                 gravity = Gravity.CENTER
                 setPadding(0, dp(48f), 0, 0)
             }
@@ -229,44 +232,49 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
 
     private fun buildSearchHeader(): View {
         val header = LinearLayout(context).apply {
-            orientation = VERTICAL
-            setPadding(dp(20f), dp(8f), dp(20f), dp(8f))
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20f), 0, dp(20f), 0)
         }
-        val title = TextView(context).apply {
-            text = context.getString(R.string.caddy_app_library_title)
-            setTextColor(Color.WHITE)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 24f)
-            setTypeface(typeface, Typeface.BOLD)
-            setPadding(0, 0, 0, dp(8f))
+        val handleRow = FrameLayout(context)
+        val handle = View(context).apply {
+            background = roundedSurface(Color.argb(170, 28, 30, 32), Color.TRANSPARENT, 2f)
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         }
-        header.addView(title, LinearLayout.LayoutParams(
+        handleRow.addView(handle, FrameLayout.LayoutParams(
+            dp(40f),
+            dp(4f),
+            Gravity.CENTER,
+        ).apply { topMargin = dp(10f) })
+        header.addView(handleRow, LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
-            ViewGroup.LayoutParams.WRAP_CONTENT,
+            dp(24f),
         ))
+
         val search = LinearLayout(context).apply {
-            orientation = HORIZONTAL
-            gravity = Gravity.CENTER
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
             background = roundedSurface(
-                fill = Color.argb(48, 255, 255, 255),
-                stroke = Color.argb(42, 255, 255, 255),
-                radius = 20f,
+                fill = Color.argb(246, 255, 255, 255),
+                stroke = Color.TRANSPARENT,
+                radius = 28f,
             )
-            setPadding(dp(14f), 0, dp(14f), 0)
-            minimumHeight = dp(54f)
+            setPadding(dp(16f), 0, dp(10f), 0)
+            minimumHeight = dp(56f)
         }
         val magnifier = ImageView(context).apply {
             setImageResource(android.R.drawable.ic_menu_search)
-            setColorFilter(Color.WHITE)
-            alpha = 0.82f
+            setColorFilter(Color.rgb(62, 64, 66))
             contentDescription = null
         }
-        search.addView(magnifier, LinearLayout.LayoutParams(dp(22f), dp(22f)))
+        search.addView(magnifier, LinearLayout.LayoutParams(dp(24f), dp(24f)))
         searchField.setText(searchQuery)
         searchField.setSelection(searchField.text.length)
-        search.addView(searchField, LinearLayout.LayoutParams(0, dp(54f), 1f))
+        search.addView(searchField, LinearLayout.LayoutParams(0, dp(56f), 1f).apply {
+            marginStart = dp(10f)
+        })
         val addCategory = TextView(context).apply {
             text = "+"
-            setTextColor(Color.WHITE)
+            setTextColor(Color.rgb(48, 50, 52))
             textSize = 28f
             gravity = Gravity.CENTER
             contentDescription = "Add category"
@@ -274,22 +282,96 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
             isFocusable = true
             setOnClickListener { showCategoryEditor(null, emptyList()) }
         }
-        search.addView(addCategory, LinearLayout.LayoutParams(dp(44f), dp(54f)))
-        header.addView(
-            search,
-            LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                dp(54f),
-            ),
-        )
+        search.addView(addCategory, LinearLayout.LayoutParams(dp(44f), dp(56f)))
+        header.addView(search, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            dp(56f),
+        ).apply { topMargin = dp(8f) })
         return header
+    }
+
+    private fun buildFeaturedApps(launcher: Launcher, apps: List<AppInfo>): View? {
+        val featured = apps
+            .filter { it.intent != null && it.componentName != null }
+            .take(FEATURED_APP_COUNT)
+        if (featured.isEmpty()) return null
+        val row = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.TOP
+            setPadding(dp(12f), dp(10f), dp(12f), 0)
+        }
+        featured.forEach { app ->
+            val item = LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER_HORIZONTAL
+                isClickable = true
+                isFocusable = true
+                contentDescription = app.title
+            }
+            val iconHolder = FrameLayout(context).apply {
+                background = circleSurface(Color.WHITE)
+            }
+            val icon = ImageView(context).apply {
+                setImageDrawable(safeIcon(app))
+                scaleType = ImageView.ScaleType.CENTER_INSIDE
+                contentDescription = null
+            }
+            iconHolder.addView(icon, FrameLayout.LayoutParams(
+                dp(40f),
+                dp(40f),
+                Gravity.CENTER,
+            ))
+            item.addView(iconHolder, LinearLayout.LayoutParams(dp(56f), dp(56f)))
+            val label = TextView(context).apply {
+                text = app.title
+                setTextColor(Color.rgb(34, 36, 38))
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+                gravity = Gravity.CENTER
+                maxLines = 1
+                ellipsize = android.text.TextUtils.TruncateAt.END
+                setPadding(0, dp(6f), 0, 0)
+            }
+            item.addView(label, LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+            ))
+            item.setOnClickListener {
+                app.intent?.let { intent -> launcher.startActivitySafely(item, intent, app) }
+            }
+            row.addView(item, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        }
+        return row
+    }
+
+    private fun buildSectionTitle(): View = TextView(context).apply {
+        text = context.getString(R.string.caddy_app_library_all_apps)
+        setTextColor(Color.argb(150, 28, 30, 32))
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
+        gravity = Gravity.CENTER
+        setPadding(0, dp(16f), 0, dp(8f))
+    }
+
+    private fun safeIcon(app: AppInfo): android.graphics.drawable.Drawable? =
+        runCatching { app.newIcon(context) }
+            .getOrElse { context.getDrawable(android.R.drawable.sym_def_app_icon) }
+
+    private fun circleSurface(color: Int): GradientDrawable = GradientDrawable().apply {
+        shape = GradientDrawable.OVAL
+        setColor(color)
+    }
+
+    private fun sheetBackground(): GradientDrawable = GradientDrawable().apply {
+        shape = GradientDrawable.RECTANGLE
+        val radius = dp(30f).toFloat()
+        cornerRadii = floatArrayOf(radius, radius, radius, radius, 0f, 0f, 0f, 0f)
+        setColor(Color.argb(214, 247, 248, 244))
     }
 
     private fun buildCategoryCard(title: String, apps: List<AppInfo>): View {
         // Keep each preview in a measured card host. The Lawnchair renderer owns the
         // icon grid and scales the real BubbleTextView drawable to its measured cell.
         val host = FrameLayout(context).apply {
-            minimumHeight = dp(184f)
+            minimumHeight = dp(196f)
             clipChildren = false
             clipToPadding = false
             contentDescription = title
@@ -321,9 +403,13 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
             columns = 2,
             maxIcons = 4,
             showTitle = true,
-            titleAtBottom = true,
-            surfaceColorOverride = Color.rgb(54, 60, 64),
-            foregroundColorOverride = Color.WHITE,
+            titleAtBottom = false,
+            surfaceColorOverride = Color.argb(214, 255, 255, 255),
+            foregroundColorOverride = Color.rgb(30, 32, 34),
+            outlineColorOverride = Color.argb(26, 0, 0, 0),
+            iconCircleColor = Color.WHITE,
+            titleTextSizeSp = 17f,
+            cornerRadiusDp = 24f,
         )
         return host
     }
@@ -391,7 +477,7 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
             ViewGroup.LayoutParams.WRAP_CONTENT,
         ))
 
-        val fieldBackground = roundedSurface(
+        fun fieldBackground(): GradientDrawable = roundedSurface(
             fill = Color.TRANSPARENT,
             stroke = Color.rgb(198, 198, 202),
             radius = 18f,
@@ -404,7 +490,7 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
             setTextColor(Color.rgb(27, 27, 31))
             setHintTextColor(Color.rgb(118, 118, 124))
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f)
-            background = fieldBackground
+            background = fieldBackground()
             setPadding(dp(16f), 0, dp(16f), 0)
             minHeight = dp(54f)
         }
@@ -419,7 +505,7 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
             setTextColor(Color.rgb(27, 27, 31))
             setHintTextColor(Color.rgb(118, 118, 124))
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f)
-            background = fieldBackground
+            background = fieldBackground()
             setPadding(dp(16f), 0, dp(16f), 0)
             minHeight = dp(54f)
         }
@@ -518,7 +604,7 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
                     isFocusable = true
                 }
                 val icon = ImageView(context).apply {
-                    setImageDrawable(app.newIcon(context))
+                    setImageDrawable(safeIcon(app))
                     scaleType = ImageView.ScaleType.CENTER_INSIDE
                     contentDescription = null
                 }
@@ -626,6 +712,7 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
         updateCount()
         renderApps()
         dialog.setContentView(root)
+        dialog.setCanceledOnTouchOutside(true)
         dialog.show()
         dialog.window?.apply {
             setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
@@ -706,8 +793,18 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
             page.markOpen()
             val root = launcher.getRootView() as? ViewGroup
             if (root != null) {
+                val navBarId = launcher.resources.getIdentifier(
+                    "navigation_bar_height",
+                    "dimen",
+                    "android",
+                )
+                val navBarHeight = if (navBarId != 0) {
+                    launcher.resources.getDimensionPixelSize(navBarId)
+                } else {
+                    page.dp(48f)
+                }
                 val bars = View(launcher).apply {
-                    setBackgroundColor(Color.rgb(16, 22, 26))
+                    setBackgroundColor(Color.argb(214, 247, 248, 244))
                     isClickable = false
                     importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
                 }
@@ -716,7 +813,8 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
                     0,
                     InsettableFrameLayout.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT,
-                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        navBarHeight,
+                        Gravity.BOTTOM,
                     ).apply { ignoreInsets = true },
                 )
                 page.systemBarScrim = bars
