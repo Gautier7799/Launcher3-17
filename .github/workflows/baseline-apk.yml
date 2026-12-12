@@ -334,6 +334,7 @@ jobs:
           <?xml version='1.0' encoding='utf-8' standalone='yes' ?>
           <map>
               <boolean name="pref_ios_dock" value="true" />
+              <string name="pref_double_tap_action">settings</string>
           </map>
           EOF
           adb shell am force-stop com.android.launcher3 || true
@@ -363,6 +364,19 @@ jobs:
             exit 1
           fi
           capture_screenshot launcher-dock.png
+
+          # The double-tap gesture must open the configured destination.
+          adb logcat -c
+          adb shell 'input tap 540 1000; input tap 540 1000'
+          sleep 4
+          adb shell dumpsys activity activities > double-tap-activities.txt || true
+          if ! grep -q "topResumedActivity=.*LawnchairSettingsActivity" double-tap-activities.txt; then
+            echo "Double-tap gesture did not open settings"
+            cat double-tap-activities.txt
+            adb logcat -d | grep -E "Launcher|LawnchairSettingsActivity|FATAL EXCEPTION" || true
+            exit 1
+          fi
+          adb shell am force-stop com.android.launcher3 || true
 
           # Swipe inward from the right edge to open the Caddy side panel.
           adb shell settings put global window_animation_scale 0 || true
