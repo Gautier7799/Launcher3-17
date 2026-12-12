@@ -25,6 +25,8 @@ import android.graphics.drawable.ColorDrawable
 import android.util.AttributeSet
 import android.util.Log
 import android.util.TypedValue
+import android.text.Editable
+import android.text.TextWatcher
 import android.view.GestureDetector
 import android.view.Gravity
 import android.view.LayoutInflater
@@ -42,6 +44,8 @@ import android.widget.TextView
 import android.widget.Toast
 import android.content.res.ColorStateList
 import android.view.WindowManager
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import com.android.launcher3.AbstractFloatingView
 import com.android.launcher3.allapps.AllAppsStore
 import com.android.launcher3.BubbleTextView
@@ -90,10 +94,11 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
         val librarySurface = blendColor(Color.rgb(16, 22, 26), paletteAccent, 0.16f)
         setBackgroundColor(librarySurface)
         content.setBackgroundColor(librarySurface)
-        root.setOnApplyWindowInsetsListener { _, insets ->
-            // Keep the header below the status bar and the final category above
-            // the gesture/navigation area on devices with edge-to-edge layouts.
-            content.setPadding(0, insets.systemWindowInsetTop, 0, insets.systemWindowInsetBottom)
+        ViewCompat.setOnApplyWindowInsetsListener(root) { _, insets ->
+            // Apply only the actual system-bar insets. Do not add a second,
+            // fixed spacer below the scroll content.
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            content.setPadding(0, bars.top, 0, bars.bottom)
             insets
         }
         elevation = dp(40f).toFloat()
@@ -146,7 +151,7 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
         scroll.clipToPadding = false
         // Keep the final card fully reachable above the gesture-navigation area and
         // avoid clipping the first/last card shadows at the scroll viewport edges.
-        scroll.setPadding(0, dp(8f), 0, dp(56f))
+        scroll.setPadding(0, dp(6f), 0, dp(12f))
         val grid = GridLayout(context).apply {
             columnCount = 2
             useDefaultMargins = false
@@ -186,7 +191,7 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
     private fun buildSearchHeader(): View {
         val header = LinearLayout(context).apply {
             orientation = VERTICAL
-            setPadding(dp(20f), dp(22f), dp(20f), dp(16f))
+            setPadding(dp(20f), dp(8f), dp(20f), dp(12f))
         }
         val search = LinearLayout(context).apply {
             orientation = HORIZONTAL
@@ -304,109 +309,214 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
             }
         }
 
-        val paletteAccent = CaddyCardRenderer.resolveDynamicColor(context)
-        val dialogSurface = blendColor(Color.rgb(29, 37, 42), paletteAccent, 0.16f)
-        val dialogForeground = Color.WHITE
-        val content = LinearLayout(context).apply {
+        val accent = CaddyCardRenderer.resolveDynamicColor(context)
+        val surface = blendColor(Color.rgb(29, 37, 42), accent, 0.22f)
+        val foreground = Color.WHITE
+        val muted = Color.rgb(185, 195, 201)
+        val dialogContent = LinearLayout(context).apply {
             orientation = VERTICAL
-            setPadding(dp(20f), dp(16f), dp(20f), dp(10f))
+            setPadding(dp(20f), dp(18f), dp(20f), dp(12f))
             background = GradientDrawable().apply {
                 shape = GradientDrawable.RECTANGLE
                 cornerRadius = dp(28f).toFloat()
-                setColor(dialogSurface)
-                setStroke(dp(1f), Color.argb(90, Color.red(paletteAccent), Color.green(paletteAccent), Color.blue(paletteAccent)))
+                setColor(surface)
+                setStroke(dp(1f), Color.argb(100, Color.red(accent), Color.green(accent), Color.blue(accent)))
             }
         }
+
         val heading = TextView(context).apply {
             text = if (existingCategory) "Edit category" else "Create category"
-            setTextColor(dialogForeground)
+            setTextColor(foreground)
             textSize = 22f
             typeface = Typeface.DEFAULT_BOLD
-            setPadding(0, 0, 0, dp(10f))
+            setPadding(0, 0, 0, dp(12f))
         }
-        content.addView(heading, LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT,
-            ViewGroup.LayoutParams.WRAP_CONTENT,
-        ))
+        dialogContent.addView(heading)
+
         val name = EditText(context).apply {
             setSingleLine(true)
             hint = "Category name"
-            setTextColor(dialogForeground)
-            setHintTextColor(Color.LTGRAY)
-            backgroundTintList = ColorStateList.valueOf(paletteAccent)
-            textSize = 17f
-            setPadding(dp(12f), dp(10f), dp(12f), dp(10f))
+            setTextColor(foreground)
+            setHintTextColor(muted)
+            background = roundedSurface(
+                fill = blendColor(surface, Color.WHITE, 0.06f),
+                stroke = Color.argb(110, Color.red(accent), Color.green(accent), Color.blue(accent)),
+                radius = 12f,
+            )
+            textSize = 16f
+            setPadding(dp(14f), dp(12f), dp(14f), dp(12f))
             setText(originalTitle)
         }
-        content.addView(name, LinearLayout.LayoutParams(
+        dialogContent.addView(name, LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
-            ViewGroup.LayoutParams.WRAP_CONTENT,
-        ))
-        val list = LinearLayout(context).apply { orientation = VERTICAL }
-        val scroll = ScrollView(context)
-        scroll.addView(list)
-        content.addView(scroll, LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT,
-            dp(340f),
+            dp(52f),
         ))
 
-        val selectedKeys = linkedSetOf<String>()
-        selectedApps.mapNotNullTo(selectedKeys) { CaddyHomeCardSource.appKeyOf(it) }
-        allApps.sortedBy { it.title.toString().lowercase() }.forEach { app ->
-            val key = CaddyHomeCardSource.appKeyOf(app) ?: return@forEach
-            val check = CheckBox(context).apply {
-                text = app.title
-                setTextColor(dialogForeground)
-                buttonTintList = ColorStateList.valueOf(paletteAccent)
-                tag = key
-                isChecked = key in selectedKeys
-                setOnCheckedChangeListener { _, checked ->
-                    if (checked) selectedKeys.add(key) else selectedKeys.remove(key)
-                }
-            }
-            list.addView(check, LinearLayout.LayoutParams(
+        val search = EditText(context).apply {
+            setSingleLine(true)
+            hint = "Search apps"
+            setTextColor(foreground)
+            setHintTextColor(muted)
+            textSize = 15f
+            background = roundedSurface(
+                fill = blendColor(surface, Color.WHITE, 0.06f),
+                stroke = Color.argb(65, 255, 255, 255),
+                radius = 12f,
+            )
+            setPadding(dp(14f), dp(10f), dp(14f), dp(10f))
+        }
+        dialogContent.addView(search, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            dp(48f),
+        ).apply { topMargin = dp(12f) })
+
+        val selectionCount = TextView(context).apply {
+            setTextColor(accent)
+            textSize = 13f
+            typeface = Typeface.DEFAULT_BOLD
+            setPadding(dp(2f), dp(12f), 0, dp(8f))
+        }
+        dialogContent.addView(selectionCount)
+
+        val list = LinearLayout(context).apply {
+            orientation = VERTICAL
+        }
+        val scroll = ScrollView(context).apply {
+            isFillViewport = false
+            clipToPadding = false
+            setPadding(0, 0, 0, dp(4f))
+            addView(list, ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT,
             ))
         }
+        dialogContent.addView(scroll, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            dp(300f),
+        ))
+
+        val selectedKeys = linkedSetOf<String>()
+        selectedApps.mapNotNullTo(selectedKeys) { CaddyHomeCardSource.appKeyOf(it) }
+        val appRows = mutableListOf<Pair<String, View>>()
+
+        fun updateSelectionCount() {
+            selectionCount.text = "${selectedKeys.size} apps selected"
+        }
+
+        allApps.sortedBy { it.title.toString().lowercase() }.forEach { app ->
+            val key = CaddyHomeCardSource.appKeyOf(app) ?: return@forEach
+            val row = LinearLayout(context).apply {
+                orientation = HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(8f), dp(5f), dp(8f), dp(5f))
+                isClickable = true
+                isFocusable = true
+                background = roundedSurface(
+                    fill = Color.TRANSPARENT,
+                    stroke = Color.argb(28, 255, 255, 255),
+                    radius = 12f,
+                )
+            }
+            val icon = ImageView(context).apply {
+                setImageDrawable(app.newIcon(context))
+                scaleType = ImageView.ScaleType.FIT_CENTER
+                contentDescription = null
+            }
+            row.addView(icon, LinearLayout.LayoutParams(dp(40f), dp(40f)))
+
+            val label = TextView(context).apply {
+                text = app.title
+                setTextColor(foreground)
+                textSize = 14f
+                maxLines = 2
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(12f), 0, dp(6f), 0)
+            }
+            row.addView(label, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+
+            val check = CheckBox(context).apply {
+                buttonTintList = ColorStateList.valueOf(accent)
+                isChecked = key in selectedKeys
+                contentDescription = "Select ${app.title}"
+                setOnCheckedChangeListener { _, checked ->
+                    if (checked) selectedKeys.add(key) else selectedKeys.remove(key)
+                    updateSelectionCount()
+                }
+            }
+            row.addView(check, LinearLayout.LayoutParams(dp(44f), dp(48f)))
+            row.setOnClickListener { check.isChecked = !check.isChecked }
+            list.addView(row, LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                dp(54f),
+            ).apply { bottomMargin = dp(4f) })
+            appRows.add(key to row)
+        }
+        updateSelectionCount()
+
+        search.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                val query = s?.toString()?.trim()?.lowercase().orEmpty()
+                appRows.forEach { (key, row) ->
+                    val app = allApps.firstOrNull { CaddyHomeCardSource.appKeyOf(it) == key }
+                    val title = app?.title?.toString()?.lowercase().orEmpty()
+                    row.visibility = if (query.isEmpty() || title.contains(query)) View.VISIBLE else View.GONE
+                }
+            }
+            override fun afterTextChanged(s: Editable?) = Unit
+        })
 
         val dialog = AlertDialog.Builder(context)
-            .setView(content)
-            .setNegativeButton(android.R.string.cancel, null)
-            .setPositiveButton("Save", null)
+            .setView(dialogContent)
+            .setNegativeButton("Cancel", null)
+            .setPositiveButton(if (existingCategory) "Save" else "Create", null)
             .apply {
-                if (existingCategory) setNeutralButton("Delete category", null)
+                if (existingCategory) setNeutralButton("Delete", null)
             }
             .create()
+
         dialog.setOnShowListener {
             dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+            val maxHeight = (resources.displayMetrics.heightPixels * 0.78f).toInt()
             dialog.window?.setLayout(
                 (resources.displayMetrics.widthPixels * 0.90f).toInt(),
-                WindowManager.LayoutParams.WRAP_CONTENT,
+                minOf(maxHeight, dp(620f)),
             )
             dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
-            list.setBackgroundColor(Color.TRANSPARENT)
-            for (buttonId in intArrayOf(AlertDialog.BUTTON_POSITIVE, AlertDialog.BUTTON_NEGATIVE, AlertDialog.BUTTON_NEUTRAL)) {
+            for (buttonId in intArrayOf(
+                AlertDialog.BUTTON_POSITIVE,
+                AlertDialog.BUTTON_NEGATIVE,
+                AlertDialog.BUTTON_NEUTRAL,
+            )) {
                 dialog.getButton(buttonId)?.apply {
-                    setTextColor(paletteAccent)
+                    setTextColor(accent)
                     isAllCaps = false
                     textSize = 14f
                 }
             }
         }
         dialog.show()
+
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
             val title = name.text.toString().trim()
             if (title.isEmpty() || selectedKeys.isEmpty()) {
                 Toast.makeText(context, "Enter a name and select at least one app", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
+            val duplicate = (0 until stored.length()).any { index ->
+                val storedTitle = stored.optJSONObject(index)?.optString("title").orEmpty()
+                storedTitle.equals(title, ignoreCase = true) &&
+                    !storedTitle.equals(originalTitle, ignoreCase = true)
+            }
+            if (duplicate) {
+                name.error = "A category with this name already exists"
+                return@setOnClickListener
+            }
+
             val next = JSONArray()
             for (i in 0 until stored.length()) {
                 val item = stored.optJSONObject(i) ?: continue
-                if (item.optString("title") != originalTitle && item.optString("title") != title) {
-                    next.put(item)
-                }
+                if (!item.optString("title").equals(originalTitle, ignoreCase = true)) next.put(item)
             }
             val category = JSONObject().apply {
                 put("title", title)
@@ -420,12 +530,13 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
             dialog.dismiss()
             bind(launcher)
         }
+
         if (existingCategory) {
             dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener {
                 val next = JSONArray()
                 for (i in 0 until stored.length()) {
                     val item = stored.optJSONObject(i) ?: continue
-                    if (item.optString("title") != originalTitle) next.put(item)
+                    if (!item.optString("title").equals(originalTitle, ignoreCase = true)) next.put(item)
                 }
                 preferences.edit().putString(CaddyHomeCardSource.CUSTOM_CATEGORIES_KEY, next.toString()).commit()
                 dialog.dismiss()
