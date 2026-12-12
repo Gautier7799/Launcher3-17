@@ -291,14 +291,35 @@ jobs:
           fi
           adb shell uiautomator dump /sdcard/settings-ui.xml
           adb pull /sdcard/settings-ui.xml settings-ui.xml
-          for text in "Settings" "General" "Home screen" "Dock"; do
+          for text in "Settings" "Home screen" "Appearance &amp; customization" "Apps"; do
             if ! grep -q "text=\"$text\"" settings-ui.xml; then
               echo "Missing settings entry: $text"
               cat settings-ui.xml
               exit 1
             fi
           done
-          DOCK_TAP="$(python3 - settings-ui.xml <<'PY'
+          HOME_TAP="$(python3 - settings-ui.xml <<'PY'
+          import re, sys
+          xml = open(sys.argv[1], encoding="utf-8").read()
+          match = re.search(r'text="Home screen"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml)
+          if not match:
+              match = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"[^>]*text="Home screen"', xml)
+          if match:
+              x1, y1, x2, y2 = map(int, match.groups())
+              print((x1 + x2) // 2, (y1 + y2) // 2)
+          PY
+          )"
+          if [ -z "$HOME_TAP" ]; then
+            echo "Could not find the Home screen card"
+            cat settings-ui.xml
+            exit 1
+          fi
+          adb shell input tap $HOME_TAP
+          sleep 3
+          adb shell uiautomator dump /sdcard/settings-home-ui.xml
+          adb pull /sdcard/settings-home-ui.xml settings-home-ui.xml
+
+          DOCK_TAP="$(python3 - settings-home-ui.xml <<'PY'
           import re, sys
           xml = open(sys.argv[1], encoding="utf-8").read()
           match = re.search(r'text="Dock"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml)
@@ -311,7 +332,7 @@ jobs:
           )"
           if [ -z "$DOCK_TAP" ]; then
             echo "Could not find the Dock row"
-            cat settings-ui.xml
+            cat settings-home-ui.xml
             exit 1
           fi
           adb shell input tap $DOCK_TAP

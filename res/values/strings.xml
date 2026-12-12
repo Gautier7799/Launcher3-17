@@ -739,13 +739,13 @@
 
     <!-- Lawnchair-style settings -->
     <string name="lawnchair_settings_title">Settings</string>
-    <string name="lawnchair_settings_search_hint">Search settings</string>
+    <string name="lawnchair_settings_search_hint">Search settings…</string>
     <string name="lawnchair_settings_close">Close</string>
     <string name="settings_back">Back</string>
     <string name="lawnchair_settings_general_title">General</string>
     <string name="lawnchair_settings_general_summary">Default launcher, app info, and system settings</string>
     <string name="lawnchair_settings_home_screen_title">Home screen</string>
-    <string name="lawnchair_settings_home_screen_summary">Layout, grid, labels, and app icons</string>
+    <string name="lawnchair_settings_home_screen_summary">Layout, gestures, and appearance</string>
     <string name="lawnchair_settings_home_screen_hint">This applies to apps installed after the change.</string>
     <string name="lawnchair_settings_dock_title">Dock</string>
     <string name="lawnchair_settings_dock_summary">Dock background, icon size, spacing, and opacity</string>
@@ -753,7 +753,26 @@
     <string name="lawnchair_settings_about_summary">Version and project information</string>
     <string name="lawnchair_settings_notification_dots_summary">Open the system notification settings</string>
     <string name="lawnchair_settings_notifications_title">Notifications</string>
-    <string name="lawnchair_settings_notifications_summary">Badges and notification access</string>
+    <string name="lawnchair_settings_notifications_summary">Notifications and badges</string>
+    <string name="lawnchair_settings_apps_title">Apps</string>
+    <string name="lawnchair_settings_apps_summary">Manage apps and notifications</string>
+    <string name="lawnchair_settings_sound_title">Sound &amp; vibration</string>
+    <string name="lawnchair_settings_sound_summary">Volume and vibration</string>
+    <string name="lawnchair_settings_advanced_title">Advanced settings</string>
+    <string name="lawnchair_settings_advanced_summary">Backup, privacy, performance, and updates</string>
+    <string name="lawnchair_settings_account_name">Amjed Gaidi</string>
+    <string name="lawnchair_settings_account_initial">A</string>
+    <string name="lawnchair_settings_account_summary">Google account and services</string>
+    <string name="lawnchair_settings_manage_apps_title">Manage apps</string>
+    <string name="lawnchair_settings_manage_apps_summary">Open the system app management screen</string>
+    <string name="lawnchair_settings_sound_controls_title">Sound controls</string>
+    <string name="lawnchair_settings_sound_controls_summary">Open the system sound settings</string>
+    <string name="lawnchair_settings_permissions_title">Permissions &amp; privacy</string>
+    <string name="lawnchair_settings_permissions_summary">Manage app permissions and privacy</string>
+    <string name="lawnchair_settings_performance_title">System performance</string>
+    <string name="lawnchair_settings_performance_summary">Improve performance and battery life</string>
+    <string name="lawnchair_settings_updates_title">System updates</string>
+    <string name="lawnchair_settings_updates_summary">Check for Android updates</string>
     <string name="lawnchair_settings_notifications_access_title">Notification access</string>
     <string name="lawnchair_settings_notifications_access_summary">Open the system notification settings</string>
     <string name="lawnchair_settings_notifications_note">Badges are controlled by Android. Use this page to open the system notification settings.</string>
@@ -769,8 +788,8 @@
 
 
     <!-- Smart Actions & Automation -->
-    <string name="smart_actions_title">Smart Actions &amp; Automation</string>
-    <string name="smart_actions_summary">Create and manage scheduled app actions</string>
+    <string name="smart_actions_title">Smart shortcuts &amp; automation</string>
+    <string name="smart_actions_summary">Create and run shortcuts</string>
     <string name="smart_actions_create_title">Create an automation</string>
     <string name="smart_actions_create_description">Describe a time, optional days, and the app to open. Example: Every weekday at 08:30 open YouTube.</string>
     <string name="smart_actions_command_label">Your instruction</string>
@@ -797,8 +816,8 @@
     <string name="smart_actions_open_app">Open app</string>
 
     <!-- Settings migration: appearance, drawer, folders, gestures, backup -->
-    <string name="lawnchair_settings_appearance_title">Theme</string>
-    <string name="lawnchair_settings_appearance_summary">Icon shape, themed icons, and colors</string>
+    <string name="lawnchair_settings_appearance_title">Appearance &amp; customization</string>
+    <string name="lawnchair_settings_appearance_summary">Themes, colors, and icons</string>
     <string name="lawnchair_settings_app_drawer_title">App drawer</string>
     <string name="lawnchair_settings_app_drawer_summary">Background, labels, and drawer presentation</string>
     <string name="lawnchair_settings_folders_title">Folders</string>

@@ -278,16 +278,35 @@
 
     <!-- إعدادات Launcher3-17 -->
     <string name="lawnchair_settings_title">الإعدادات</string>
-    <string name="lawnchair_settings_search_hint">البحث في الإعدادات</string>
+    <string name="lawnchair_settings_search_hint">البحث في الإعدادات...</string>
     <string name="lawnchair_settings_close">إغلاق</string>
     <string name="lawnchair_settings_general_title">عام</string>
     <string name="lawnchair_settings_general_summary">المشغّل الافتراضي ومعلومات التطبيق وإعدادات النظام</string>
     <string name="lawnchair_settings_home_screen_title">الشاشة الرئيسية</string>
-    <string name="lawnchair_settings_home_screen_summary">التخطيط والشبكة والتسميات وأيقونات التطبيقات</string>
+    <string name="lawnchair_settings_home_screen_summary">الشكل، الإيماءات، التخطيط</string>
     <string name="lawnchair_settings_dock_title">الدوك</string>
     <string name="lawnchair_settings_dock_summary">خلفية الدوك وحجم الأيقونات والتباعد والشفافية</string>
     <string name="lawnchair_settings_notifications_title">الإشعارات</string>
-    <string name="lawnchair_settings_notifications_summary">الشارات والوصول إلى الإشعارات</string>
+    <string name="lawnchair_settings_notifications_summary">قائمة الإشعارات والإشارات</string>
+    <string name="lawnchair_settings_apps_title">التطبيقات</string>
+    <string name="lawnchair_settings_apps_summary">إدارة التطبيقات والإشعارات</string>
+    <string name="lawnchair_settings_sound_title">الصوت والاهتزاز</string>
+    <string name="lawnchair_settings_sound_summary">مستوى الصوت، الاهتزاز</string>
+    <string name="lawnchair_settings_advanced_title">الإعدادات المتقدمة</string>
+    <string name="lawnchair_settings_advanced_summary">النسخ الاحتياطي والخصوصية والأداء والتحديثات</string>
+    <string name="lawnchair_settings_account_name">Amjed Gaidi</string>
+    <string name="lawnchair_settings_account_initial">A</string>
+    <string name="lawnchair_settings_account_summary">حساب Google والخدمات</string>
+    <string name="lawnchair_settings_manage_apps_title">إدارة التطبيقات</string>
+    <string name="lawnchair_settings_manage_apps_summary">فتح شاشة إدارة التطبيقات في النظام</string>
+    <string name="lawnchair_settings_sound_controls_title">إعدادات الصوت</string>
+    <string name="lawnchair_settings_sound_controls_summary">فتح إعدادات الصوت في النظام</string>
+    <string name="lawnchair_settings_permissions_title">الأذونات والخصوصية</string>
+    <string name="lawnchair_settings_permissions_summary">إدارة الأذونات والبيانات</string>
+    <string name="lawnchair_settings_performance_title">أداء النظام</string>
+    <string name="lawnchair_settings_performance_summary">تحسين الأداء واستهلاك البطارية</string>
+    <string name="lawnchair_settings_updates_title">تحديثات النظام</string>
+    <string name="lawnchair_settings_updates_summary">التحقق من تحديثات Android</string>
     <string name="lawnchair_settings_notifications_access_title">الوصول إلى الإشعارات</string>
     <string name="lawnchair_settings_notifications_access_summary">فتح إعدادات الإشعارات في النظام</string>
     <string name="lawnchair_settings_notifications_note">تتحكم Android في الشارات. استخدم هذه الصفحة لفتح إعدادات الإشعارات في النظام.</string>
@@ -299,8 +318,8 @@
     <string name="lawnchair_settings_system_settings_summary">فتح إعدادات Android</string>
     <string name="lawnchair_settings_about_title">حول</string>
     <string name="lawnchair_settings_about_summary">الإصدار ومعلومات المشروع</string>
-    <string name="lawnchair_settings_appearance_title">السمة</string>
-    <string name="lawnchair_settings_appearance_summary">شكل الأيقونات والألوان والتنسيق</string>
+    <string name="lawnchair_settings_appearance_title">المظهر والتخصيص</string>
+    <string name="lawnchair_settings_appearance_summary">السمات والألوان والأيقونات</string>
     <string name="lawnchair_settings_app_drawer_title">درج التطبيقات</string>
     <string name="lawnchair_settings_app_drawer_summary">الخلفية والتسميات ومظهر الدرج</string>
     <string name="lawnchair_settings_folders_title">المجلدات</string>
@@ -309,6 +328,8 @@
     <string name="lawnchair_settings_gestures_summary">سلوك النقر المزدوج على الشاشة الرئيسية</string>
     <string name="lawnchair_settings_backup_title">النسخ الاحتياطي والاستعادة</string>
     <string name="lawnchair_settings_backup_summary">تصدير أو استيراد إعدادات المشغّل</string>
+    <string name="smart_actions_title">الاختصارات والأتمتة الذكية</string>
+    <string name="smart_actions_summary">إنشاء وتشغيل الاختصارات</string>
 
     <string name="settings_selected">محدد</string>
     <string name="settings_icon_shape_title">شكل الأيقونة</string>

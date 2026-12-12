@@ -54,8 +54,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.Backup
+import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Close
@@ -72,6 +74,7 @@ import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Smartphone
 import androidx.compose.material.icons.rounded.TouchApp
+import androidx.compose.material.icons.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Wallpaper
 import androidx.compose.material3.AlertDialog
@@ -81,6 +84,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
@@ -107,6 +111,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
@@ -154,6 +159,9 @@ private enum class SettingsPage {
     Appearance,
     AppDrawer,
     Notifications,
+    Apps,
+    Sound,
+    Advanced,
     Folders,
     Gestures,
     Backup,
@@ -185,7 +193,7 @@ private fun LauncherSettingsScreen() {
             title = stringResource(R.string.lawnchair_settings_home_screen_title),
             onBack = { page = SettingsPage.Root },
         ) {
-            HomeScreenSettings()
+            HomeScreenSettings(onOpenDock = { page = SettingsPage.Dock })
         }
         SettingsPage.Appearance -> SettingsPageScaffold(
             title = stringResource(R.string.lawnchair_settings_appearance_title),
@@ -204,6 +212,24 @@ private fun LauncherSettingsScreen() {
             onBack = { page = SettingsPage.Root },
         ) {
             NotificationsSettings()
+        }
+        SettingsPage.Apps -> SettingsPageScaffold(
+            title = stringResource(R.string.lawnchair_settings_apps_title),
+            onBack = { page = SettingsPage.Root },
+        ) {
+            AppsSettings()
+        }
+        SettingsPage.Sound -> SettingsPageScaffold(
+            title = stringResource(R.string.lawnchair_settings_sound_title),
+            onBack = { page = SettingsPage.Root },
+        ) {
+            SoundSettings()
+        }
+        SettingsPage.Advanced -> SettingsPageScaffold(
+            title = stringResource(R.string.lawnchair_settings_advanced_title),
+            onBack = { page = SettingsPage.Root },
+        ) {
+            AdvancedSettings(onOpen = { page = it })
         }
         SettingsPage.Folders -> SettingsPageScaffold(
             title = stringResource(R.string.lawnchair_settings_folders_title),
@@ -247,7 +273,6 @@ private fun LauncherSettingsScreen() {
 @Composable
 private fun SettingsHome(onOpen: (SettingsPage) -> Unit) {
     var query by rememberSaveable { mutableStateOf("") }
-    val context = LocalContext.current
     val categories = listOf(
         SettingsCategory(
             page = SettingsPage.HomeScreen,
@@ -256,16 +281,23 @@ private fun SettingsHome(onOpen: (SettingsPage) -> Unit) {
             summary = stringResource(R.string.lawnchair_settings_home_screen_summary),
         ),
         SettingsCategory(
-            page = SettingsPage.Dock,
-            icon = Icons.Rounded.Smartphone,
-            title = stringResource(R.string.lawnchair_settings_dock_title),
-            summary = stringResource(R.string.lawnchair_settings_dock_summary),
+            page = SettingsPage.Appearance,
+            icon = Icons.Rounded.Palette,
+            title = stringResource(R.string.lawnchair_settings_appearance_title),
+            summary = stringResource(R.string.lawnchair_settings_appearance_summary),
         ),
         SettingsCategory(
-            page = SettingsPage.AppDrawer,
+            page = SettingsPage.SmartActions,
+            icon = Icons.Rounded.Bolt,
+            title = stringResource(R.string.smart_actions_title),
+            summary = stringResource(R.string.smart_actions_summary),
+            highlight = true,
+        ),
+        SettingsCategory(
+            page = SettingsPage.Apps,
             icon = Icons.Rounded.Apps,
-            title = stringResource(R.string.lawnchair_settings_app_drawer_title),
-            summary = stringResource(R.string.lawnchair_settings_app_drawer_summary),
+            title = stringResource(R.string.lawnchair_settings_apps_title),
+            summary = stringResource(R.string.lawnchair_settings_apps_summary),
         ),
         SettingsCategory(
             page = SettingsPage.Notifications,
@@ -274,46 +306,16 @@ private fun SettingsHome(onOpen: (SettingsPage) -> Unit) {
             summary = stringResource(R.string.lawnchair_settings_notifications_summary),
         ),
         SettingsCategory(
-            page = SettingsPage.Appearance,
-            icon = Icons.Rounded.Palette,
-            title = stringResource(R.string.lawnchair_settings_appearance_title),
-            summary = stringResource(R.string.lawnchair_settings_appearance_summary),
+            page = SettingsPage.Sound,
+            icon = Icons.Rounded.VolumeUp,
+            title = stringResource(R.string.lawnchair_settings_sound_title),
+            summary = stringResource(R.string.lawnchair_settings_sound_summary),
         ),
         SettingsCategory(
-            page = SettingsPage.General,
+            page = SettingsPage.Advanced,
             icon = Icons.Rounded.Settings,
-            title = stringResource(R.string.lawnchair_settings_general_title),
-            summary = stringResource(R.string.lawnchair_settings_general_summary),
-        ),
-        SettingsCategory(
-            page = SettingsPage.Folders,
-            icon = Icons.Rounded.Folder,
-            title = stringResource(R.string.lawnchair_settings_folders_title),
-            summary = stringResource(R.string.lawnchair_settings_folders_summary),
-        ),
-        SettingsCategory(
-            page = SettingsPage.Gestures,
-            icon = Icons.Rounded.TouchApp,
-            title = stringResource(R.string.lawnchair_settings_gestures_title),
-            summary = stringResource(R.string.lawnchair_settings_gestures_summary),
-        ),
-        SettingsCategory(
-            page = SettingsPage.Backup,
-            icon = Icons.Rounded.Backup,
-            title = stringResource(R.string.lawnchair_settings_backup_title),
-            summary = stringResource(R.string.lawnchair_settings_backup_summary),
-        ),
-        SettingsCategory(
-            page = SettingsPage.SmartActions,
-            icon = Icons.Rounded.Schedule,
-            title = stringResource(R.string.smart_actions_title),
-            summary = stringResource(R.string.smart_actions_summary),
-        ),
-        SettingsCategory(
-            page = SettingsPage.About,
-            icon = Icons.Rounded.Info,
-            title = stringResource(R.string.lawnchair_settings_about_title),
-            summary = stringResource(R.string.lawnchair_settings_about_summary),
+            title = stringResource(R.string.lawnchair_settings_advanced_title),
+            summary = stringResource(R.string.lawnchair_settings_advanced_summary),
         ),
     ).filter {
         query.isBlank() || it.title.contains(query, ignoreCase = true) ||
@@ -325,36 +327,19 @@ private fun SettingsHome(onOpen: (SettingsPage) -> Unit) {
             .fillMaxSize()
             .statusBarsPadding()
             .navigationBarsPadding(),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 20.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 18.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         item {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = stringResource(R.string.lawnchair_settings_title),
-                        style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                    Text(
-                        text = stringResource(
-                            R.string.lawnchair_settings_version_footer,
-                            BuildConfig.VERSION_NAME,
-                        ),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                IconButton(onClick = { (context as? Activity)?.finish() }) {
-                    Icon(
-                        imageVector = Icons.Rounded.Close,
-                        contentDescription = stringResource(R.string.lawnchair_settings_close),
-                    )
-                }
-            }
+            Text(
+                text = stringResource(R.string.lawnchair_settings_title),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 4.dp),
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center,
+            )
         }
         item {
             OutlinedTextField(
@@ -365,43 +350,95 @@ private fun SettingsHome(onOpen: (SettingsPage) -> Unit) {
                 leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
                 singleLine = true,
                 shape = RoundedCornerShape(28.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    focusedBorderColor = Color.Transparent,
+                    unfocusedBorderColor = Color.Transparent,
+                ),
             )
         }
+        item {
+            AccountCard()
+        }
         items(categories) { category ->
-            SettingsCategoryCard(category = category, onClick = { onOpen(category.page) })
+            SettingsDashboardCard(category = category, onClick = { onOpen(category.page) })
         }
     }
 }
 
 @Composable
-private fun SettingsCategoryCard(category: SettingsCategory, onClick: () -> Unit) {
+private fun AccountCard() {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+        ),
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Surface(
+                modifier = Modifier.size(52.dp),
+                shape = CircleShape,
+                color = MaterialTheme.colorScheme.surfaceContainerHighest,
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Text(
+                        text = stringResource(R.string.lawnchair_settings_account_initial),
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
+            }
+            Spacer(Modifier.width(14.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(R.string.lawnchair_settings_account_name),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                Text(
+                    text = stringResource(R.string.lawnchair_settings_account_summary),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SettingsDashboardCard(category: SettingsCategory, onClick: () -> Unit) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick),
         shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            containerColor = if (category.highlight) {
+                MaterialTheme.colorScheme.surfaceContainerHigh
+            } else {
+                MaterialTheme.colorScheme.surfaceContainer
+            },
         ),
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 18.dp),
+            modifier = Modifier.padding(horizontal = 18.dp, vertical = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Surface(
-                modifier = Modifier.size(56.dp),
-                shape = CircleShape,
-                color = MaterialTheme.colorScheme.surfaceContainerHighest,
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        imageVector = category.icon,
-                        contentDescription = null,
-                        modifier = Modifier.size(28.dp),
-                        tint = MaterialTheme.colorScheme.onSurface,
-                    )
-                }
-            }
+            Icon(
+                imageVector = category.icon,
+                contentDescription = null,
+                modifier = Modifier.size(28.dp),
+                tint = if (category.highlight) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                },
+            )
             Spacer(Modifier.width(16.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
@@ -416,6 +453,11 @@ private fun SettingsCategoryCard(category: SettingsCategory, onClick: () -> Unit
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+            Icon(
+                imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }
@@ -447,9 +489,12 @@ private fun SettingsPageScaffold(
             }
             Text(
                 text = title,
+                modifier = Modifier.weight(1f),
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.SemiBold,
+                textAlign = TextAlign.Center,
             )
+            Spacer(Modifier.width(48.dp))
         }
         Column(
             modifier = Modifier
@@ -516,7 +561,95 @@ private fun NotificationsSettings() {
 }
 
 @Composable
-private fun HomeScreenSettings() {
+private fun AppsSettings() {
+    val context = LocalContext.current
+    SettingsGroup {
+        SettingsRow(
+            icon = Icons.Rounded.Apps,
+            title = stringResource(R.string.lawnchair_settings_manage_apps_title),
+            summary = stringResource(R.string.lawnchair_settings_manage_apps_summary),
+            onClick = { context.startActivity(Intent(Settings.ACTION_MANAGE_APPLICATIONS_SETTINGS)) },
+        )
+        SettingsDivider()
+        SettingsRow(
+            icon = Icons.Rounded.Info,
+            title = stringResource(R.string.lawnchair_settings_app_info_title),
+            summary = stringResource(R.string.lawnchair_settings_app_info_summary),
+            onClick = {
+                context.startActivity(
+                    Intent(
+                        Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        Uri.parse("package:${context.packageName}"),
+                    ),
+                )
+            },
+        )
+        SettingsDivider()
+        SettingsRow(
+            icon = Icons.Rounded.Settings,
+            title = stringResource(R.string.lawnchair_settings_default_launcher_title),
+            summary = stringResource(R.string.lawnchair_settings_default_launcher_summary),
+            onClick = { context.startActivity(Intent(Settings.ACTION_HOME_SETTINGS)) },
+        )
+    }
+}
+
+@Composable
+private fun SoundSettings() {
+    val context = LocalContext.current
+    SettingsGroup {
+        SettingsRow(
+            icon = Icons.Rounded.VolumeUp,
+            title = stringResource(R.string.lawnchair_settings_sound_controls_title),
+            summary = stringResource(R.string.lawnchair_settings_sound_controls_summary),
+            onClick = { context.startActivity(Intent(Settings.ACTION_SOUND_SETTINGS)) },
+        )
+    }
+}
+
+@Composable
+private fun AdvancedSettings(onOpen: (SettingsPage) -> Unit) {
+    val context = LocalContext.current
+    SettingsGroup {
+        SettingsRow(
+            icon = Icons.Rounded.Backup,
+            title = stringResource(R.string.lawnchair_settings_backup_title),
+            summary = stringResource(R.string.lawnchair_settings_backup_summary),
+            onClick = { onOpen(SettingsPage.Backup) },
+        )
+        SettingsDivider()
+        SettingsRow(
+            icon = Icons.Rounded.Info,
+            title = stringResource(R.string.lawnchair_settings_permissions_title),
+            summary = stringResource(R.string.lawnchair_settings_permissions_summary),
+            onClick = { context.startActivity(Intent(Settings.ACTION_PRIVACY_SETTINGS)) },
+        )
+        SettingsDivider()
+        SettingsRow(
+            icon = Icons.Rounded.Tune,
+            title = stringResource(R.string.lawnchair_settings_performance_title),
+            summary = stringResource(R.string.lawnchair_settings_performance_summary),
+            onClick = { context.startActivity(Intent(Settings.ACTION_BATTERY_SAVER_SETTINGS)) },
+        )
+        SettingsDivider()
+        SettingsRow(
+            icon = Icons.Rounded.Settings,
+            title = stringResource(R.string.lawnchair_settings_updates_title),
+            summary = stringResource(R.string.lawnchair_settings_updates_summary),
+            onClick = { context.startActivity(Intent(Settings.ACTION_SYSTEM_UPDATE_SETTINGS)) },
+        )
+        SettingsDivider()
+        SettingsRow(
+            icon = Icons.Rounded.Info,
+            title = stringResource(R.string.lawnchair_settings_about_title),
+            summary = stringResource(R.string.lawnchair_settings_about_summary),
+            onClick = { onOpen(SettingsPage.About) },
+        )
+    }
+}
+
+@Composable
+private fun HomeScreenSettings(onOpenDock: () -> Unit) {
     val context = LocalContext.current
     val prefs = remember { context.launcherPrefs() }
     val idp = remember(context) { InvariantDeviceProfile.INSTANCE.get(context) }
@@ -531,6 +664,15 @@ private fun HomeScreenSettings() {
     }
     var twoLineAllApps by remember {
         mutableStateOf(launcherPrefs.get(LauncherPrefs.ENABLE_TWOLINE_ALLAPPS_TOGGLE))
+    }
+
+    SettingsGroup {
+        SettingsRow(
+            icon = Icons.Rounded.Wallpaper,
+            title = stringResource(R.string.lawnchair_settings_dock_title),
+            summary = stringResource(R.string.lawnchair_settings_dock_summary),
+            onClick = onOpenDock,
+        )
     }
 
     Text(
@@ -1239,35 +1381,22 @@ private fun SettingsIcon(icon: ImageVector) {
 
 @Composable
 private fun LauncherSettingsTheme(content: @Composable () -> Unit) {
-    val context = LocalContext.current
-    val dark = isSystemInDarkTheme()
-    val colorScheme = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-        if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-    } else if (dark) {
-        darkColorScheme(
-            primary = Color(0xFFA8C7FA),
-            onPrimary = Color(0xFF0A305F),
-            primaryContainer = Color(0xFF284777),
-            onPrimaryContainer = Color(0xFFD6E3FF),
-            background = Color(0xFF101418),
-            surface = Color(0xFF101418),
-            surfaceContainer = Color(0xFF1B2026),
-            onSurface = Color(0xFFE2E2E9),
-            onSurfaceVariant = Color(0xFFC4C6D0),
-        )
-    } else {
-        lightColorScheme(
-            primary = Color(0xFF3B5F91),
-            onPrimary = Color.White,
-            primaryContainer = Color(0xFFD6E3FF),
-            onPrimaryContainer = Color(0xFF001B3D),
-            background = Color(0xFFF8F9FF),
-            surface = Color(0xFFF8F9FF),
-            surfaceContainer = Color(0xFFEEF1F8),
-            onSurface = Color(0xFF191C20),
-            onSurfaceVariant = Color(0xFF44474F),
-        )
-    }
+    val colorScheme = darkColorScheme(
+        primary = Color(0xFFD9D7E3),
+        onPrimary = Color(0xFF1B1B1F),
+        primaryContainer = Color(0xFF3A3D45),
+        onPrimaryContainer = Color(0xFFF2F0F4),
+        background = Color(0xFF101216),
+        onBackground = Color(0xFFF2F0F4),
+        surface = Color(0xFF101216),
+        onSurface = Color(0xFFF2F0F4),
+        surfaceVariant = Color(0xFF2A2C31),
+        onSurfaceVariant = Color(0xFFB8B6BF),
+        surfaceContainer = Color(0xFF2A2C31),
+        surfaceContainerHigh = Color(0xFF33353B),
+        surfaceContainerHighest = Color(0xFF3D3F46),
+        outline = Color(0xFF4A4C54),
+    )
     MaterialTheme(colorScheme = colorScheme, content = content)
 }
 
@@ -1276,6 +1405,7 @@ private data class SettingsCategory(
     val icon: ImageVector,
     val title: String,
     val summary: String,
+    val highlight: Boolean = false,
 )
 
 private const val SMART_ACTIONS_PREFS_FILE = "launcher_smart_actions"
