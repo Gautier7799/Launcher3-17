@@ -445,7 +445,7 @@ class CaddyCategoryPanel @JvmOverloads constructor(
             view.markOpen()
             Log.i(TAG, "CaddyCategoryPanel shown title=$title apps=${apps.size}")
             view.alpha = 0f
-            view.panel.translationY = view.dp(48f)
+            view.panel.translationY = view.dp(48f).toFloat()
             // The DragLayer casts child params to InsettableFrameLayout.LayoutParams during
             // inset dispatch, so a plain LayoutParams here crashes the launcher.
             dragLayer.addView(
