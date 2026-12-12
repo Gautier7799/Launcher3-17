@@ -80,7 +80,7 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
     private var appScroll: ScrollView? = null
     private var systemBarScrim: View? = null
     private var sectionTitle: TextView? = null
-    private val searchField = EditText(context).apply {
+    private val searchField: EditText = EditText(context).apply {
         setSingleLine(true)
         isCursorVisible = false
         hint = context.getString(R.string.caddy_app_library_search_hint)
@@ -109,7 +109,7 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
             }
         }
     }
-    private val clearSearch = TextView(context).apply {
+    private val clearSearch: TextView = TextView(context).apply {
         text = "\u00d7"
         setTextColor(Color.argb(160, Color.red(libraryText), Color.green(libraryText), Color.blue(libraryText)))
         setTextSize(TypedValue.COMPLEX_UNIT_SP, 24f)
