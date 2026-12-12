@@ -39,6 +39,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -56,7 +57,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Apps
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Backup
+import androidx.compose.material.icons.rounded.BatteryChargingFull
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ChevronRight
@@ -64,7 +67,11 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.FileDownload
 import androidx.compose.material.icons.rounded.FileUpload
 import androidx.compose.material.icons.rounded.Folder
+import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.LocationOn
+import androidx.compose.material.icons.rounded.Mic
+import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Palette
@@ -75,9 +82,13 @@ import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Smartphone
 import androidx.compose.material.icons.rounded.TouchApp
 import androidx.compose.material.icons.rounded.VolumeUp
+import androidx.compose.material.icons.rounded.WbSunny
+import androidx.compose.material.icons.rounded.Wifi
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Wallpaper
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -166,6 +177,10 @@ private enum class SettingsPage {
     Gestures,
     Backup,
     SmartActions,
+    SmartActionCreator,
+    ShortcutCreator,
+    Automation,
+    ShortcutEditor,
     Dock,
     About,
 }
@@ -253,7 +268,31 @@ private fun LauncherSettingsScreen() {
             title = stringResource(R.string.smart_actions_title),
             onBack = { page = SettingsPage.Root },
         ) {
+            SmartShortcutsSettings(onOpen = { page = it })
+        }
+        SettingsPage.SmartActionCreator -> SettingsPageScaffold(
+            title = stringResource(R.string.smart_actions_title),
+            onBack = { page = SettingsPage.SmartActions },
+        ) {
             SmartActionsSettings()
+        }
+        SettingsPage.ShortcutCreator -> SettingsPageScaffold(
+            title = stringResource(R.string.shortcut_creator_header),
+            onBack = { page = SettingsPage.SmartActions },
+        ) {
+            ShortcutCreatorSettings(onOpenEditor = { page = SettingsPage.ShortcutEditor })
+        }
+        SettingsPage.Automation -> SettingsPageScaffold(
+            title = stringResource(R.string.automation_title),
+            onBack = { page = SettingsPage.SmartActions },
+        ) {
+            AutomationSettings()
+        }
+        SettingsPage.ShortcutEditor -> SettingsPageScaffold(
+            title = stringResource(R.string.shortcut_editor_title),
+            onBack = { page = SettingsPage.ShortcutCreator },
+        ) {
+            ShortcutEditorSettings()
         }
         SettingsPage.Dock -> SettingsPageScaffold(
             title = stringResource(R.string.lawnchair_settings_dock_title),
@@ -642,8 +681,389 @@ private fun AdvancedSettings(onOpen: (SettingsPage) -> Unit) {
         SettingsRow(
             icon = Icons.Rounded.Info,
             title = stringResource(R.string.lawnchair_settings_about_title),
-            summary = stringResource(R.string.lawnchair_settings_about_summary),
+            summary = stringResource(
+                R.string.lawnchair_settings_about_summary,
+                BuildConfig.VERSION_NAME,
+            ),
             onClick = { onOpen(SettingsPage.About) },
+        )
+    }
+}
+
+@Composable
+private fun SmartShortcutsSettings(onOpen: (SettingsPage) -> Unit) {
+    val context = LocalContext.current
+    val shortcutCount = remember { SmartActionStore.getAll(context).size }
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(24.dp),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainer,
+            ),
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(20.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Bolt,
+                    contentDescription = null,
+                    modifier = Modifier.size(44.dp),
+                    tint = MaterialTheme.colorScheme.primary,
+                )
+                Text(
+                    text = stringResource(R.string.smart_shortcuts_hero_title),
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                )
+                Text(
+                    text = stringResource(R.string.smart_shortcuts_hero_summary),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                )
+                Button(
+                    onClick = { onOpen(SettingsPage.ShortcutCreator) },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(50),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary,
+                    ),
+                ) {
+                    Icon(Icons.Rounded.AutoAwesome, contentDescription = null)
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.smart_shortcuts_create_button))
+                }
+            }
+        }
+
+        Text(
+            text = stringResource(R.string.smart_shortcuts_automation_title),
+            modifier = Modifier.fillMaxWidth(),
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold,
+            textAlign = TextAlign.End,
+        )
+        SettingsGroup {
+            SettingsRow(
+                icon = Icons.Rounded.Schedule,
+                title = stringResource(R.string.smart_shortcuts_time_title),
+                summary = stringResource(R.string.smart_shortcuts_time_summary),
+                onClick = { onOpen(SettingsPage.Automation) },
+            )
+            SettingsDivider()
+            SettingsRow(
+                icon = Icons.Rounded.Wifi,
+                title = stringResource(R.string.smart_shortcuts_wifi_title),
+                summary = stringResource(R.string.smart_shortcuts_wifi_summary),
+                onClick = { onOpen(SettingsPage.Automation) },
+            )
+            SettingsDivider()
+            SettingsRow(
+                icon = Icons.Rounded.Apps,
+                title = stringResource(R.string.smart_shortcuts_app_title),
+                summary = stringResource(R.string.smart_shortcuts_app_summary),
+                onClick = { onOpen(SettingsPage.Automation) },
+            )
+            SettingsDivider()
+            SettingsRow(
+                icon = Icons.Rounded.Bolt,
+                title = stringResource(R.string.smart_shortcuts_mine_title),
+                summary = stringResource(R.string.smart_shortcuts_mine_summary, shortcutCount),
+                onClick = { onOpen(SettingsPage.SmartActionCreator) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun ShortcutCreatorSettings(onOpenEditor: () -> Unit) {
+    var command by rememberSaveable { mutableStateOf("") }
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        AssistantMark()
+        Text(
+            text = stringResource(R.string.shortcut_creator_headline),
+            modifier = Modifier.fillMaxWidth(),
+            style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center,
+        )
+        Text(
+            text = stringResource(R.string.shortcut_creator_example),
+            modifier = Modifier.fillMaxWidth(),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
+        OutlinedTextField(
+            value = command,
+            onValueChange = { command = it },
+            modifier = Modifier.fillMaxWidth(),
+            placeholder = { Text(stringResource(R.string.shortcut_creator_input_hint)) },
+            trailingIcon = { Icon(Icons.Rounded.Mic, contentDescription = null) },
+            singleLine = true,
+            shape = RoundedCornerShape(50),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                focusedBorderColor = Color.Transparent,
+                unfocusedBorderColor = Color.Transparent,
+            ),
+        )
+        Text(
+            text = stringResource(R.string.shortcut_creator_suggestions),
+            modifier = Modifier.fillMaxWidth(),
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold,
+            textAlign = TextAlign.End,
+        )
+        ShortcutSuggestion(
+            icon = Icons.Rounded.AutoAwesome,
+            text = stringResource(R.string.shortcut_creator_suggestion_focus),
+        ) { command = it }
+        ShortcutSuggestion(
+            icon = Icons.Rounded.Mic,
+            text = stringResource(R.string.shortcut_creator_suggestion_message),
+        ) { command = it }
+        ShortcutSuggestion(
+            icon = Icons.Rounded.WbSunny,
+            text = stringResource(R.string.shortcut_creator_suggestion_brightness),
+        ) { command = it }
+        Button(
+            onClick = onOpenEditor,
+            enabled = command.isNotBlank(),
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(50),
+        ) {
+            Text(stringResource(R.string.shortcut_creator_create))
+        }
+    }
+}
+
+@Composable
+private fun AssistantMark() {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(96.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(
+            modifier = Modifier
+                .offset(x = (-22).dp, y = (-18).dp)
+                .size(38.dp)
+                .background(Color(0xFF4285F4), CircleShape),
+        )
+        Box(
+            modifier = Modifier
+                .offset(x = 18.dp, y = (-24).dp)
+                .size(20.dp)
+                .background(Color(0xFFEA4335), CircleShape),
+        )
+        Box(
+            modifier = Modifier
+                .offset(x = 20.dp, y = (6).dp)
+                .size(20.dp)
+                .background(Color(0xFFFBBC05), CircleShape),
+        )
+        Box(
+            modifier = Modifier
+                .offset(x = (-10).dp, y = (18).dp)
+                .size(14.dp)
+                .background(Color(0xFF34A853), CircleShape),
+        )
+    }
+}
+
+@Composable
+private fun ShortcutSuggestion(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    text: String,
+    onClick: (String) -> Unit,
+) {
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onClick(text) },
+        shape = RoundedCornerShape(50),
+        color = MaterialTheme.colorScheme.surfaceContainer,
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+            )
+            Spacer(Modifier.width(12.dp))
+            Text(
+                text = text,
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = FontWeight.Medium,
+            )
+        }
+    }
+}
+
+@Composable
+private fun AutomationSettings() {
+    var timeEnabled by rememberSaveable { mutableStateOf(false) }
+    var wifiEnabled by rememberSaveable { mutableStateOf(false) }
+    var locationEnabled by rememberSaveable { mutableStateOf(false) }
+    var appEnabled by rememberSaveable { mutableStateOf(false) }
+    var batteryEnabled by rememberSaveable { mutableStateOf(false) }
+
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(
+            text = stringResource(R.string.automation_description),
+            modifier = Modifier.fillMaxWidth(),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.End,
+        )
+        SettingsGroup {
+            SwitchRow(
+                icon = Icons.Rounded.Schedule,
+                title = stringResource(R.string.automation_time_title),
+                summary = stringResource(R.string.automation_time_summary),
+                checked = timeEnabled,
+                onCheckedChange = { timeEnabled = it },
+            )
+            SettingsDivider()
+            SwitchRow(
+                icon = Icons.Rounded.Wifi,
+                title = stringResource(R.string.automation_wifi_title),
+                summary = stringResource(R.string.automation_wifi_summary),
+                checked = wifiEnabled,
+                onCheckedChange = { wifiEnabled = it },
+            )
+            SettingsDivider()
+            SwitchRow(
+                icon = Icons.Rounded.LocationOn,
+                title = stringResource(R.string.automation_location_title),
+                summary = stringResource(R.string.automation_location_summary),
+                checked = locationEnabled,
+                onCheckedChange = { locationEnabled = it },
+            )
+            SettingsDivider()
+            SwitchRow(
+                icon = Icons.Rounded.Apps,
+                title = stringResource(R.string.automation_app_title),
+                summary = stringResource(R.string.automation_app_summary),
+                checked = appEnabled,
+                onCheckedChange = { appEnabled = it },
+            )
+            SettingsDivider()
+            SwitchRow(
+                icon = Icons.Rounded.BatteryChargingFull,
+                title = stringResource(R.string.automation_battery_title),
+                summary = stringResource(R.string.automation_battery_summary),
+                checked = batteryEnabled,
+                onCheckedChange = { batteryEnabled = it },
+            )
+        }
+    }
+}
+
+@Composable
+private fun ShortcutEditorSettings() {
+    var steps by rememberSaveable { mutableStateOf(listOf(0, 1, 2)) }
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(24.dp),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainer,
+            ),
+        ) {
+            Row(
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 18.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.DarkMode,
+                    contentDescription = null,
+                    modifier = Modifier.size(30.dp),
+                    tint = MaterialTheme.colorScheme.primary,
+                )
+                Spacer(Modifier.width(14.dp))
+                Text(
+                    text = stringResource(R.string.shortcut_editor_focus),
+                    modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                Icon(
+                    imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        Text(
+            text = stringResource(R.string.shortcut_editor_steps),
+            modifier = Modifier.fillMaxWidth(),
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold,
+            textAlign = TextAlign.End,
+        )
+        SettingsGroup {
+            steps.forEachIndexed { index, step ->
+                ShortcutStepRow(index + 1, step)
+                if (index != steps.lastIndex) SettingsDivider()
+            }
+        }
+        Button(
+            onClick = { steps = steps + steps.size },
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(50),
+        ) {
+            Text(stringResource(R.string.shortcut_editor_add_step))
+        }
+    }
+}
+
+@Composable
+private fun ShortcutStepRow(number: Int, step: Int) {
+    val icon = when (step % 3) {
+        0 -> Icons.Rounded.DarkMode
+        1 -> Icons.Rounded.MusicNote
+        else -> Icons.Rounded.WbSunny
+    }
+    val title = when (step % 3) {
+        0 -> stringResource(R.string.shortcut_editor_step_focus)
+        1 -> stringResource(R.string.shortcut_editor_step_music)
+        else -> stringResource(R.string.shortcut_editor_step_brightness)
+    }
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = number.toString(),
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.width(16.dp))
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+        )
+        Spacer(Modifier.width(12.dp))
+        Text(
+            text = title,
+            style = MaterialTheme.typography.bodyLarge,
+            fontWeight = FontWeight.Medium,
         )
     }
 }

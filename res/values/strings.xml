@@ -750,7 +750,7 @@
     <string name="lawnchair_settings_dock_title">Dock</string>
     <string name="lawnchair_settings_dock_summary">Dock background, icon size, spacing, and opacity</string>
     <string name="lawnchair_settings_about_title">About</string>
-    <string name="lawnchair_settings_about_summary">Version and project information</string>
+    <string name="lawnchair_settings_about_summary">Version %1$s</string>
     <string name="lawnchair_settings_notification_dots_summary">Open the system notification settings</string>
     <string name="lawnchair_settings_notifications_title">Notifications</string>
     <string name="lawnchair_settings_notifications_summary">Notifications and badges</string>
@@ -788,6 +788,46 @@
 
 
     <!-- Smart Actions & Automation -->
+    <string name="smart_shortcuts_hero_title">Smart shortcuts</string>
+    <string name="smart_shortcuts_hero_summary">Create shortcuts quickly using natural language</string>
+    <string name="smart_shortcuts_create_button">Create new shortcut</string>
+    <string name="smart_shortcuts_automation_title">Automatic automation</string>
+    <string name="smart_shortcuts_time_title">At a specific time</string>
+    <string name="smart_shortcuts_time_summary">Run actions at specific times</string>
+    <string name="smart_shortcuts_wifi_title">When Wi-Fi connects</string>
+    <string name="smart_shortcuts_wifi_summary">Run actions when connecting to a network</string>
+    <string name="smart_shortcuts_app_title">When an app opens</string>
+    <string name="smart_shortcuts_app_summary">Run actions when opening a specific app</string>
+    <string name="smart_shortcuts_mine_title">My shortcuts</string>
+    <string name="smart_shortcuts_mine_summary">%1$d shortcuts</string>
+    <string name="shortcut_creator_header">Create new shortcut</string>
+    <string name="shortcut_creator_headline">Describe what you want to do…</string>
+    <string name="shortcut_creator_example">"When YouTube opens, turn off mobile data"</string>
+    <string name="shortcut_creator_input_hint">Type or speak…</string>
+    <string name="shortcut_creator_suggestions">Suggested examples</string>
+    <string name="shortcut_creator_suggestion_focus">Turn on focus mode</string>
+    <string name="shortcut_creator_suggestion_message">Send a message to a contact</string>
+    <string name="shortcut_creator_suggestion_brightness">Change screen brightness</string>
+    <string name="shortcut_creator_create">Create shortcut</string>
+    <string name="automation_title">Automatic automation</string>
+    <string name="automation_description">Run actions automatically when certain events occur</string>
+    <string name="automation_time_title">At a specific time</string>
+    <string name="automation_time_summary">Run at a specific time</string>
+    <string name="automation_wifi_title">When Wi-Fi connects</string>
+    <string name="automation_wifi_summary">Run actions when connecting to a network</string>
+    <string name="automation_location_title">When location changes</string>
+    <string name="automation_location_summary">Run an action when arriving at a place</string>
+    <string name="automation_app_title">When an app opens</string>
+    <string name="automation_app_summary">Run actions when opening an app</string>
+    <string name="automation_battery_title">At battery level</string>
+    <string name="automation_battery_summary">Run actions based on battery level</string>
+    <string name="shortcut_editor_title">Shortcut editor</string>
+    <string name="shortcut_editor_focus">Focus mode</string>
+    <string name="shortcut_editor_steps">Steps</string>
+    <string name="shortcut_editor_step_focus">Turn on focus mode</string>
+    <string name="shortcut_editor_step_music">Open music app</string>
+    <string name="shortcut_editor_step_brightness">Lower screen brightness</string>
+    <string name="shortcut_editor_add_step">Add step</string>
     <string name="smart_actions_title">Smart shortcuts &amp; automation</string>
     <string name="smart_actions_summary">Create and run shortcuts</string>
     <string name="smart_actions_create_title">Create an automation</string>
