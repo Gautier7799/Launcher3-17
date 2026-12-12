@@ -1505,6 +1505,10 @@ public class Launcher extends StatefulActivity<LauncherState>
     }
 
     private void toggleAllApps(boolean alreadyOnHome, boolean focusSearch) {
+        if (LauncherPrefs.get(this).get(LauncherPrefs.APP_LIBRARY_INSTEAD_OF_DRAWER)) {
+            openAppLibrary();
+            return;
+        }
         if (getStateManager().isInStableState(ALL_APPS)) {
             getStateManager().goToState(NORMAL, alreadyOnHome);
         } else {
@@ -1532,6 +1536,10 @@ public class Launcher extends StatefulActivity<LauncherState>
     }
 
     private void showAllAppsWithSelectedTabFromIntent(boolean alreadyOnHome, int tab) {
+        if (LauncherPrefs.get(this).get(LauncherPrefs.APP_LIBRARY_INSTEAD_OF_DRAWER)) {
+            openAppLibrary();
+            return;
+        }
         AbstractFloatingView.closeAllOpenViews(this);
         getStateManager().goToState(ALL_APPS, alreadyOnHome);
         if (mAppsView.isSearching()) {
@@ -1959,7 +1967,7 @@ public class Launcher extends StatefulActivity<LauncherState>
                 openAppLibrary();
                 return true;
             case "all_apps":
-                mStateManager.goToState(ALL_APPS);
+                openAppDrawer();
                 return true;
             case "settings":
                 startActivity(new Intent(this, LawnchairSettingsActivity.class));
@@ -2324,6 +2332,15 @@ public class Launcher extends StatefulActivity<LauncherState>
     public void onPageEndTransition() {}
 
     private long mLastAppLibraryOpen;
+
+    /** Opens the app drawer, or the App Library when it replaces the drawer. */
+    public void openAppDrawer() {
+        if (LauncherPrefs.get(this).get(LauncherPrefs.APP_LIBRARY_INSTEAD_OF_DRAWER)) {
+            openAppLibrary();
+        } else {
+            mStateManager.goToState(ALL_APPS);
+        }
+    }
 
     /** Opens the Caddy App Library overlay from a workspace edge swipe. */
     public void openAppLibrary() {

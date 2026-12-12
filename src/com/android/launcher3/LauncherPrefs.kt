@@ -351,6 +351,10 @@ constructor(@ApplicationContext private val encryptedContext: Context) {
         val DOUBLE_TAP_ACTION = backedUpItem("pref_double_tap_action", "none")
 
         @JvmField
+        val APP_LIBRARY_INSTEAD_OF_DRAWER =
+            backedUpItem("pref_app_library_instead_of_drawer", true)
+
+        @JvmField
         val EXPANDED_POPUP_MENU_SECTION =
             backedUpItem("pref_expanded_popup_menu", ExpandedSection.SYSTEM)
 

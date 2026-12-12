@@ -36,6 +36,7 @@ import android.view.animation.Interpolator;
 import com.android.app.animation.Interpolators;
 import com.android.launcher3.AbstractFloatingView;
 import com.android.launcher3.Launcher;
+import com.android.launcher3.LauncherPrefs;
 import com.android.launcher3.LauncherState;
 import com.android.launcher3.states.StateAnimationConfig;
 
@@ -56,6 +57,19 @@ public class AllAppsSwipeController extends AbstractStateChangeTouchController {
 
     public AllAppsSwipeController(Launcher l) {
         super(l, SingleAxisSwipeDetector.VERTICAL);
+    }
+
+    @Override
+    public void onDragStart(boolean start, float startDisplacement) {
+        if (mLauncher.isInState(NORMAL)
+                && mDetector.wasInitialTouchPositive()
+                && LauncherPrefs.get(mLauncher)
+                        .get(LauncherPrefs.APP_LIBRARY_INSTEAD_OF_DRAWER)) {
+            clearState();
+            mLauncher.openAppLibrary();
+            return;
+        }
+        super.onDragStart(start, startDisplacement);
     }
 
     @Override
