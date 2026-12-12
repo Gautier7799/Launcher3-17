@@ -81,7 +81,7 @@ public class AllAppsSwipeController extends AbstractStateChangeTouchController {
     @Override
     public boolean onDrag(float displacement) {
         if (mAppLibraryGesture) {
-            mAppLibraryDisplacement = Math.max(mAppLibraryDisplacement, displacement);
+            mAppLibraryDisplacement = Math.max(mAppLibraryDisplacement, -displacement);
             return true;
         }
         return super.onDrag(displacement);
