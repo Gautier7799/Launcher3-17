@@ -71,6 +71,7 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
     private var panelWidth = 0
     private var previousHotseatVisibility: Int? = null
     private var boundLauncher: Launcher? = null
+    private val paletteAccent: Int get() = CaddyCardRenderer.resolveDynamicColor(context)
     private val appsUpdatedListener = AllAppsStore.OnUpdateListener {
         boundLauncher?.let { if (mIsOpen) bind(it) }
     }
