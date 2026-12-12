@@ -415,11 +415,7 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
             surfaceColorOverride = libraryCard,
             foregroundColorOverride = libraryText,
             outlineColorOverride = libraryOutline,
-            iconCircleColor = if (CaddyMaterialYou.isNight(context)) {
-                Color.rgb(78, 83, 87)
-            } else {
-                Color.WHITE
-            },
+            iconCircleColor = if (CaddyMaterialYou.isNight(context)) null else Color.WHITE,
             titleTextSizeSp = 18f,
             cornerRadiusDp = 26f,
             gridHeightDp = 140f,
