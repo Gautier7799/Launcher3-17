@@ -120,7 +120,8 @@ object AppLibraryCategoryStore {
                     val packages = item.optJSONArray("packages") ?: JSONArray()
                     val names = buildList {
                         for (appIndex in 0 until packages.length()) {
-                            packages.optString(appIndex).takeIf(String::isNotBlank)?.let(::add)
+                            val packageName = packages.optString(appIndex)
+                            if (packageName.isNotBlank()) add(packageName)
                         }
                     }
                     if (title.isNotBlank() && names.isNotEmpty()) {
