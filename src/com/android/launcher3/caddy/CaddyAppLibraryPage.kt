@@ -77,6 +77,8 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
     private var previousSystemUiVisibility: Int? = null
     private var previousStatusBarColor: Int? = null
     private var previousNavigationBarColor: Int? = null
+    private var previousStatusBarContrastEnforced: Boolean? = null
+    private var previousNavigationBarContrastEnforced: Boolean? = null
     private var boundLauncher: Launcher? = null
     private val paletteAccent: Int get() = CaddyCardRenderer.resolveDynamicColor(context)
     private val appsUpdatedListener = AllAppsStore.OnUpdateListener {
@@ -573,11 +575,17 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
             previousSystemUiVisibility?.let { window.decorView.systemUiVisibility = it }
             previousStatusBarColor?.let { window.statusBarColor = it }
             previousNavigationBarColor?.let { window.navigationBarColor = it }
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+                previousStatusBarContrastEnforced?.let { window.isStatusBarContrastEnforced = it }
+                previousNavigationBarContrastEnforced?.let { window.isNavigationBarContrastEnforced = it }
+            }
         }
         previousHotseatVisibility = null
         previousSystemUiVisibility = null
         previousStatusBarColor = null
         previousNavigationBarColor = null
+        previousStatusBarContrastEnforced = null
+        previousNavigationBarContrastEnforced = null
         boundLauncher = null
         val duration = if (animate) CLOSE_DURATION_MS else 0L
         panel.animate().cancel()
@@ -626,6 +634,10 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
             page.previousSystemUiVisibility = window.decorView.systemUiVisibility
             page.previousStatusBarColor = window.statusBarColor
             page.previousNavigationBarColor = window.navigationBarColor
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+                page.previousStatusBarContrastEnforced = window.isStatusBarContrastEnforced
+                page.previousNavigationBarContrastEnforced = window.isNavigationBarContrastEnforced
+            }
             window.decorView.systemUiVisibility = page.previousSystemUiVisibility!! or
                 View.SYSTEM_UI_FLAG_LAYOUT_STABLE or
                 View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
