@@ -397,7 +397,7 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
 
         val selectedKeys = linkedSetOf<String>()
         selectedApps.mapNotNullTo(selectedKeys) { CaddyHomeCardSource.appKeyOf(it) }
-        val appRows = mutableListOf<Pair<String, View>>()
+        val appRows = mutableListOf<Triple<String, String, View>>()
 
         fun updateSelectionCount() {
             selectionCount.text = "${selectedKeys.size} apps selected"
@@ -449,7 +449,7 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 dp(54f),
             ).apply { bottomMargin = dp(4f) })
-            appRows.add(key to row)
+            appRows.add(Triple(key, app.title.toString().lowercase(), row))
         }
         updateSelectionCount()
 
@@ -457,9 +457,7 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
                 val query = s?.toString()?.trim()?.lowercase().orEmpty()
-                appRows.forEach { (key, row) ->
-                    val app = allApps.firstOrNull { CaddyHomeCardSource.appKeyOf(it) == key }
-                    val title = app?.title?.toString()?.lowercase().orEmpty()
+                appRows.forEach { (_, title, row) ->
                     row.visibility = if (query.isEmpty() || title.contains(query)) View.VISIBLE else View.GONE
                 }
             }
@@ -477,10 +475,9 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
 
         dialog.setOnShowListener {
             dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
-            val maxHeight = (resources.displayMetrics.heightPixels * 0.78f).toInt()
             dialog.window?.setLayout(
                 (resources.displayMetrics.widthPixels * 0.90f).toInt(),
-                minOf(maxHeight, dp(620f)),
+                WindowManager.LayoutParams.WRAP_CONTENT,
             )
             dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
             for (buttonId in intArrayOf(
@@ -623,6 +620,7 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
                     ViewGroup.LayoutParams.MATCH_PARENT,
                 ),
             )
+            ViewCompat.requestApplyInsets(page.root)
             Log.i(TAG, "CaddyAppLibrary shown width=${page.panelWidth} "
                     + "attached=${page.isAttachedToWindow}")
         }
