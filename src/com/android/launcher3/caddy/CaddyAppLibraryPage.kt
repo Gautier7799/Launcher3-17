@@ -764,7 +764,7 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
         val duration = if (animate) CLOSE_DURATION_MS else 0L
         panel.animate().cancel()
         scrim.animate().cancel()
-        panel.animate().translationX(panelWidth.toFloat()).setDuration(duration)
+        panel.animate().translationY(panel.height.toFloat()).alpha(0f).setDuration(duration)
             .withEndAction { (parent as? ViewGroup)?.removeView(this) }
             .start()
         scrim.animate().alpha(0f).setDuration(duration).start()
@@ -813,7 +813,8 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
             val page = CaddyAppLibraryPage(launcher)
             page.previousHotseatVisibility = launcher.getHotseat().visibility
             launcher.getHotseat().visibility = View.INVISIBLE
-            page.panel.translationX = page.panelWidth.toFloat()
+            page.panel.translationY = page.dp(96f).toFloat()
+            page.panel.alpha = 0f
             page.scrim.alpha = 0f
             page.markOpen()
             val root = launcher.getRootView() as? ViewGroup
@@ -854,7 +855,8 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
                 ),
             )
             page.panel.animate()
-                .translationX(0f)
+                .translationY(0f)
+                .alpha(1f)
                 .setDuration(OPEN_DURATION_MS)
                 .setInterpolator(DecelerateInterpolator())
                 .start()
