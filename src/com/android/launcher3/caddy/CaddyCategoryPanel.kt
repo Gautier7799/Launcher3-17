@@ -94,7 +94,8 @@ class CaddyCategoryPanel @JvmOverloads constructor(
             ),
         ).apply {
             cornerRadius = dp(30f).toFloat()
-            setStroke(dp(1f), Color.argb(48, 255, 255, 255))
+            val outline = CaddyMaterialYou.outlineVariant(context)
+            setStroke(dp(1f), Color.argb(110, Color.red(outline), Color.green(outline), Color.blue(outline)))
         }
         panel.clipToOutline = true
         panel.elevation = dp(12f).toFloat()
@@ -127,11 +128,11 @@ class CaddyCategoryPanel @JvmOverloads constructor(
         addView(content, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
     }
 
-    private fun glassBase() = Color.rgb(27, 35, 37)
+    private fun glassBase() = CaddyMaterialYou.surface(context)
 
-    private fun glassTop() = Color.rgb(39, 49, 51)
+    private fun glassTop() = CaddyMaterialYou.surfaceContainerHigh(context)
 
-    private fun glassBottom() = Color.rgb(25, 33, 35)
+    private fun glassBottom() = CaddyMaterialYou.surfaceContainer(context)
 
     /** Fills the panel with [apps] under [title] and sizes it to the host. */
     fun bind(title: CharSequence?, apps: List<AppInfo>) {
@@ -151,7 +152,7 @@ class CaddyCategoryPanel @JvmOverloads constructor(
 
         val heading = TextView(context)
         heading.text = title
-        heading.setTextColor(Color.WHITE)
+        heading.setTextColor(CaddyMaterialYou.onSurface(context))
         heading.setTextSize(20f)
         heading.typeface = Typeface.DEFAULT_BOLD
         heading.setPadding(0, 0, 0, dp(14f))
@@ -280,7 +281,7 @@ class CaddyCategoryPanel @JvmOverloads constructor(
 
         val label = TextView(context)
         label.text = app.title
-        label.setTextColor(Color.WHITE)
+        label.setTextColor(CaddyMaterialYou.onSurfaceVariant(context))
         label.setTextSize(11f)
         label.gravity = Gravity.CENTER
         label.maxLines = 2
