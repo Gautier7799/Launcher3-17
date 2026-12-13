@@ -95,15 +95,17 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
 
     init {
         content.orientation = VERTICAL
-        val paletteAccent = CaddyCardRenderer.resolveDynamicColor(context)
-        val librarySurface = blendColor(Color.rgb(16, 22, 26), paletteAccent, 0.16f)
+        val librarySurface = CaddyMaterialYou.surface(context)
         setBackgroundColor(librarySurface)
+        root.setBackgroundColor(librarySurface)
         content.setBackgroundColor(librarySurface)
         ViewCompat.setOnApplyWindowInsetsListener(root) { _, insets ->
-            // Apply only the actual system-bar insets. Do not add a second,
-            // fixed spacer below the scroll content.
-            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            content.setPadding(0, bars.top, 0, bars.bottom)
+            // Draw the library edge-to-edge, but keep interactive content clear of
+            // status/navigation bars and display cutouts on every supported layout.
+            val safeInsets = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout(),
+            )
+            content.setPadding(safeInsets.left, safeInsets.top, safeInsets.right, safeInsets.bottom)
             insets
         }
         elevation = dp(40f).toFloat()
@@ -202,8 +204,8 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
             orientation = HORIZONTAL
             gravity = Gravity.CENTER
             background = roundedSurface(
-                fill = blendColor(Color.rgb(43, 50, 55), paletteAccent, 0.22f),
-                stroke = Color.argb(90, Color.red(paletteAccent), Color.green(paletteAccent), Color.blue(paletteAccent)),
+                fill = CaddyMaterialYou.surfaceContainerHigh(context),
+                stroke = CaddyMaterialYou.outlineVariant(context),
                 radius = 24f,
             )
             setPadding(dp(14f), 0, dp(14f), 0)
@@ -211,7 +213,7 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
         }
         val magnifier = ImageView(context).apply {
             setImageResource(android.R.drawable.ic_menu_search)
-            setColorFilter(Color.WHITE)
+            setColorFilter(CaddyMaterialYou.onSurfaceVariant(context))
             alpha = 0.82f
             contentDescription = null
         }
@@ -219,15 +221,15 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
         val label = TextView(context).apply {
             text = context.getString(R.string.caddy_app_library_title)
             gravity = Gravity.CENTER
-            setTextColor(Color.WHITE)
-            alpha = 0.88f
+            setTextColor(CaddyMaterialYou.onSurface(context))
+            alpha = 1f
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f)
             setPadding(dp(8f), 0, 0, 0)
         }
         search.addView(label, LinearLayout.LayoutParams(0, dp(54f), 1f))
         val addCategory = TextView(context).apply {
             text = "+"
-            setTextColor(paletteAccent)
+            setTextColor(CaddyMaterialYou.primary(context))
             textSize = 28f
             gravity = Gravity.CENTER
             contentDescription = "Add category"
@@ -283,8 +285,8 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
             maxIcons = 4,
             showTitle = true,
             titleAtBottom = true,
-            surfaceColorOverride = blendColor(Color.rgb(39, 47, 52), paletteAccent, 0.20f),
-            foregroundColorOverride = Color.WHITE,
+            surfaceColorOverride = CaddyMaterialYou.surfaceContainer(context),
+            foregroundColorOverride = CaddyMaterialYou.onSurface(context),
         )
         return host
     }
@@ -314,10 +316,12 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
             }
         }
 
-        val accent = CaddyCardRenderer.resolveDynamicColor(context)
-        val surface = blendColor(Color.rgb(29, 37, 42), accent, 0.22f)
-        val foreground = Color.WHITE
-        val muted = Color.rgb(185, 195, 201)
+        val accent = CaddyMaterialYou.primary(context)
+        val surface = CaddyMaterialYou.surfaceContainerHigh(context)
+        val fieldSurface = CaddyMaterialYou.surfaceContainer(context)
+        val foreground = CaddyMaterialYou.onSurface(context)
+        val muted = CaddyMaterialYou.onSurfaceVariant(context)
+        val outline = CaddyMaterialYou.outlineVariant(context)
         val dialogContent = LinearLayout(context).apply {
             orientation = VERTICAL
             setPadding(dp(20f), dp(18f), dp(20f), dp(12f))
@@ -344,8 +348,8 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
             setTextColor(foreground)
             setHintTextColor(muted)
             background = roundedSurface(
-                fill = blendColor(surface, Color.WHITE, 0.06f),
-                stroke = Color.argb(110, Color.red(accent), Color.green(accent), Color.blue(accent)),
+                fill = fieldSurface,
+                stroke = outline,
                 radius = 12f,
             )
             textSize = 16f
@@ -364,8 +368,8 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
             setHintTextColor(muted)
             textSize = 15f
             background = roundedSurface(
-                fill = blendColor(surface, Color.WHITE, 0.06f),
-                stroke = Color.argb(65, 255, 255, 255),
+                fill = fieldSurface,
+                stroke = outline,
                 radius = 12f,
             )
             setPadding(dp(14f), dp(10f), dp(14f), dp(10f))
@@ -418,7 +422,7 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
                 isFocusable = true
                 background = roundedSurface(
                     fill = Color.TRANSPARENT,
-                    stroke = Color.argb(28, 255, 255, 255),
+                    stroke = outline,
                     radius = 12f,
                 )
             }
