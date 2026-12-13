@@ -2426,9 +2426,21 @@ public class Launcher extends StatefulActivity<LauncherState>
      * Shows the default options popup
      */
     public void showDefaultOptions(float x, float y) {
-        Rect pos = new Rect();
-        pos.offsetTo((int) x, (int) y);
-        pos.inset(-20, -20);
+        // WorkspaceTouchListener reports coordinates in Workspace space, while
+        // PopupContainer.showForMenuItems expects its anchor rectangle in DragLayer space.
+        // Map the touch point before positioning the popup so it remains visible when the
+        // workspace is inset, translated, or scaled.
+        int[] touchPoint = {(int) x, (int) y};
+        if (mDragLayer != null && mWorkspace != null) {
+            mDragLayer.getDescendantCoordRelativeToSelf(mWorkspace, touchPoint);
+        }
+
+        Rect pos = new Rect(
+                touchPoint[0] - 20,
+                touchPoint[1] - 20,
+                touchPoint[0] + 20,
+                touchPoint[1] + 20
+        );
         PopupContainer.Companion.showForMenuItems(
                 this,
                 getRootView(),
