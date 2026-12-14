@@ -9,6 +9,7 @@ on:
       - feature/caddy-drawer-transfer
       - feature/smart-actions-automation-20261211
       - feature/app-library-polish-20261212
+      - feature/idroid-inspired-polish-20261214
   workflow_dispatch:
 
 permissions:
