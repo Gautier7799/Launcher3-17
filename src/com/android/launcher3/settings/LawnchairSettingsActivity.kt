@@ -70,6 +70,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.dynamicDarkColorScheme
+import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -666,8 +668,13 @@ private fun SettingsIcon(icon: ImageVector) {
 
 @Composable
 private fun LauncherSettingsTheme(content: @Composable () -> Unit) {
+    val context = LocalContext.current
     val dark = isSystemInDarkTheme()
-    val colorScheme = if (dark) {
+    // Prefer the device's Monet palette on Android 12+ so Settings follows the
+    // same wallpaper-derived color system as the rest of the launcher.
+    val colorScheme = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+        if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+    } else if (dark) {
         darkColorScheme(
             primary = Color(0xFFA8C7FA),
             onPrimary = Color(0xFF0A305F),
