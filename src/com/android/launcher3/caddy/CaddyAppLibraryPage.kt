@@ -150,7 +150,16 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
         val categories = CaddyHomeCardSource.build(context, apps)
         Log.i(TAG, "CaddyAppLibrary categories=${categories.size} apps=${apps.size}")
 
-        content.addView(buildSearchHeader())
+        val cardViews = mutableListOf<Pair<String, View>>()
+        var activeQuery = ""
+        content.addView(buildSearchHeader { query ->
+            activeQuery = query.trim()
+            cardViews.forEach { (searchableText, card) ->
+                card.visibility = if (
+                    activeQuery.isBlank() || searchableText.contains(activeQuery, ignoreCase = true)
+                ) View.VISIBLE else View.GONE
+            }
+        })
         if (categories.isEmpty()) return
 
         val scroll = ScrollView(context)
@@ -177,7 +186,23 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
         categories.forEachIndexed { index, category ->
             val categoryApps = category.appKeys.mapNotNull(resolveApp)
             if (categoryApps.isEmpty()) return@forEachIndexed
-            val card = buildCategoryCard(category.title, categoryApps)
+            val searchableText = buildString {
+                append(category.title)
+                categoryApps.forEach { append(' ').append(it.title) }
+            }
+            val card = buildCategoryCard(category.title, categoryApps) {
+                val matchingApps = if (activeQuery.isBlank()) categoryApps else {
+                    categoryApps.filter { it.title.toString().contains(activeQuery, ignoreCase = true) }
+                }
+                boundLauncher?.let { launcher ->
+                    CaddyCategoryPanel.show(
+                        launcher,
+                        category.title,
+                        matchingApps.ifEmpty { categoryApps },
+                    )
+                }
+            }
+            cardViews.add(searchableText to card)
             val params = GridLayout.LayoutParams(
                 GridLayout.spec(index / 2),
                 GridLayout.spec(index % 2, 1f),
@@ -195,7 +220,7 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
         mIsOpen = true
     }
 
-    private fun buildSearchHeader(): View {
+    private fun buildSearchHeader(onQueryChanged: (String) -> Unit): View {
         val header = LinearLayout(context).apply {
             orientation = VERTICAL
             setPadding(dp(20f), dp(8f), dp(20f), dp(12f))
@@ -218,13 +243,23 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
             contentDescription = null
         }
         search.addView(magnifier, LinearLayout.LayoutParams(dp(22f), dp(22f)))
-        val label = TextView(context).apply {
-            text = context.getString(R.string.caddy_app_library_title)
-            gravity = Gravity.CENTER
+        val label = EditText(context).apply {
+            hint = "Search apps"
+            gravity = Gravity.CENTER_VERTICAL
+            setSingleLine(true)
             setTextColor(CaddyMaterialYou.onSurface(context))
-            alpha = 1f
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f)
+            setHintTextColor(CaddyMaterialYou.onSurfaceVariant(context))
+            textSize = 17f
+            background = ColorDrawable(Color.TRANSPARENT)
             setPadding(dp(8f), 0, 0, 0)
+            imeOptions = android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH
+            addTextChangedListener(object : TextWatcher {
+                override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+                override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                    onQueryChanged(s?.toString().orEmpty())
+                }
+                override fun afterTextChanged(s: Editable?) = Unit
+            })
         }
         search.addView(label, LinearLayout.LayoutParams(0, dp(54f), 1f))
         val addCategory = TextView(context).apply {
@@ -248,7 +283,11 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
         return header
     }
 
-    private fun buildCategoryCard(title: String, apps: List<AppInfo>): View {
+    private fun buildCategoryCard(
+        title: String,
+        apps: List<AppInfo>,
+        onOpen: () -> Unit,
+    ): View {
         // Keep each preview in a measured card host. The Lawnchair renderer owns the
         // icon grid and scales the real BubbleTextView drawable to its measured cell.
         val host = FrameLayout(context).apply {
@@ -263,7 +302,7 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
             apps = apps,
             cardClick = {
                 Log.i(TAG, "Caddy category card clicked title=$title")
-                boundLauncher?.let { CaddyCategoryPanel.show(it, title, apps) }
+                onOpen()
             },
             cardLongClick = {
                 showCategoryEditor(title, apps)
@@ -275,9 +314,7 @@ class CaddyAppLibraryPage @JvmOverloads constructor(
                 // grid then provides normal launch and drag interactions.
                 icon.setOnClickListener {
                     Log.i(TAG, "Caddy category icon clicked title=$title")
-                    boundLauncher?.let { launcher ->
-                        CaddyCategoryPanel.show(launcher, title, apps)
-                    }
+                    onOpen()
                 }
                 icon.setOnLongClickListener(CaddyCardIconLongClick.LISTENER)
             },
